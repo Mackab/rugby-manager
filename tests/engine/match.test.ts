@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
-import { calculateTeamRatings, selectMatchdaySquad, simulateMatch } from '../../src/engine/match';
+import {
+  calculateTeamRatings,
+  isForwardPosition,
+  scaleRatingsForNumbers,
+  selectMatchdaySquad,
+  simulateMatch,
+  STARTING_POSITIONS,
+} from '../../src/engine/match';
 import { createRng } from '../../src/engine/rng';
-import { SCORING } from '../../src/engine/config';
+import { MATCH, SCORING } from '../../src/engine/config';
+
+const SIN_BIN_MINUTES = MATCH.sinBinMinutes;
 import type { ClubId, Fixture, FixtureId, MatchEvent, WorldState } from '../../src/engine/types';
 
 const world = loadWorld();
@@ -53,24 +62,40 @@ describe('selectMatchdaySquad', () => {
     expect(squad.starters).toHaveLength(15);
     expect(squad.bench.length).toBeGreaterThan(0);
 
-    const ids = [...squad.starters, ...squad.bench].map((p) => p.id);
+    const ids = [...squad.starters, ...squad.bench].map((s) => s.player.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('never selects an injured player', () => {
     for (const club of Object.values(world.clubs)) {
       const squad = selectMatchdaySquad(club!, world);
-      for (const player of [...squad.starters, ...squad.bench]) {
+      for (const { player } of [...squad.starters, ...squad.bench]) {
         expect(player.injury.status).toBe('fit');
       }
     }
   });
 
-  it('puts specialists in their own positions', () => {
+  it('fills every jersey with a player who actually plays there', () => {
+    // Positional fit has to beat raw ability, or a great winger ends up at 7.
+    for (const club of Object.values(world.clubs)) {
+      const squad = selectMatchdaySquad(club!, world);
+      for (const { player, position } of squad.starters) {
+        expect(player.positions).toContain(position);
+      }
+    }
+  });
+
+  it('assigns the jerseys in shirt-number order', () => {
     const squad = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
-    // Shirt 9 and 10 are the most specialised roles on the field.
-    expect(squad.starters[8]!.positions).toContain('SH');
-    expect(squad.starters[9]!.positions).toContain('FH');
+    expect(squad.starters.map((s) => s.position)).toEqual([...STARTING_POSITIONS]);
+  });
+
+  it('fields exactly eight forwards', () => {
+    for (const club of Object.values(world.clubs)) {
+      const squad = selectMatchdaySquad(club!, world);
+      const forwards = squad.starters.filter((s) => isForwardPosition(s.position));
+      expect(forwards).toHaveLength(8);
+    }
   });
 
   it('is deterministic', () => {
@@ -95,6 +120,34 @@ describe('calculateTeamRatings', () => {
     for (const value of Object.values(ratings)) {
       expect(Number.isNaN(value)).toBe(false);
     }
+  });
+
+  it('makes a short-handed side weaker, not merely equal on averages', () => {
+    const { starters } = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
+    const full = calculateTeamRatings(starters);
+
+    // The same players, but only four of them on the field.
+    const shortHanded = scaleRatingsForNumbers(full, 4);
+    expect(shortHanded.attack).toBeLessThan(full.attack);
+    expect(shortHanded.defence).toBeLessThan(full.defence);
+    expect(shortHanded.setPiece).toBeLessThan(full.setPiece);
+
+    // Fifteen on the field is unscaled.
+    expect(scaleRatingsForNumbers(full, 15).attack).toBeCloseTo(full.attack, 6);
+  });
+
+  it('splits the pack from the backline by assigned jersey, not listed position', () => {
+    const { starters } = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
+    const ratings = calculateTeamRatings(starters);
+
+    // Move a specialist winger into the back row and the set piece should
+    // notice, because he now packs down regardless of his profile.
+    const winger = starters.find((s) => s.position === 'W')!;
+    const withWingerInPack = starters.map((s) =>
+      s.player.id === winger.player.id ? { ...s, position: 'FL' as const } : s,
+    );
+
+    expect(calculateTeamRatings(withWingerInPack).setPiece).not.toBeCloseTo(ratings.setPiece, 6);
   });
 });
 
@@ -169,7 +222,7 @@ describe('simulateMatch', () => {
       ...selectMatchdaySquad(world.clubs[fixture.awayClubId]!, world).starters,
     ];
 
-    for (const player of starters) {
+    for (const { player } of starters) {
       const rating = result.playerRatings[player.id];
       expect(rating).toBeDefined();
       expect(rating!).toBeGreaterThanOrEqual(1);
@@ -189,6 +242,77 @@ describe('simulateMatch', () => {
         expect(fromEvents).toContain(id);
       }
     }
+  });
+
+  it('takes a carded player off the field for the rest of his sanction', () => {
+    // A red-carded player must not keep contributing; a yellow-carded one must
+    // not contribute during his ten minutes off.
+    for (let seed = 0; seed < 400; seed++) {
+      const { events } = simulate(seed);
+
+      for (const [index, event] of events.entries()) {
+        if (event.type !== 'card') {
+          continue;
+        }
+        const banUntil =
+          event.card === 'red' ? Number.POSITIVE_INFINITY : event.minute + SIN_BIN_MINUTES;
+
+        for (const later of events.slice(index + 1)) {
+          if (later.minute >= banUntil) {
+            break;
+          }
+          const involved =
+            (later.type === 'try' && later.scorerId === event.playerId) ||
+            ((later.type === 'conversion' ||
+              later.type === 'penaltyGoal' ||
+              later.type === 'dropGoal') &&
+              later.kickerId === event.playerId);
+          expect(involved).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('never sends the same player off twice', () => {
+    for (let seed = 0; seed < 400; seed++) {
+      const { events } = simulate(seed);
+      const sentOff = new Set<string>();
+      for (const event of events) {
+        if (event.type === 'card' && event.card === 'red') {
+          expect(sentOff.has(event.playerId)).toBe(false);
+          sentOff.add(event.playerId);
+        }
+      }
+    }
+  });
+
+  it('brings a replacement on when a player is injured', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const { events } = simulate(seed);
+      const injuries = events.filter((e) => e.type === 'injury');
+      const subs = events.filter((e) => e.type === 'substitution');
+
+      // Every substitution here is injury-driven, and matches an injury for
+      // the same player at the same minute.
+      for (const sub of subs) {
+        if (sub.type !== 'substitution') continue;
+        expect(
+          injuries.some(
+            (i) => i.type === 'injury' && i.playerId === sub.playerOffId && i.minute === sub.minute,
+          ),
+        ).toBe(true);
+      }
+      expect(subs.length).toBeLessThanOrEqual(injuries.length);
+    }
+  });
+
+  it('separates territory from possession', () => {
+    // Territory used to be a byte-for-byte copy of possession because the
+    // rating behind it saturated for every club.
+    const differing = Array.from({ length: 100 }, (_, seed) => simulate(seed)).filter(
+      (r) => r.home.territoryPercent !== r.home.possessionPercent,
+    );
+    expect(differing.length).toBeGreaterThan(0);
   });
 
   it('throws when a fixture names a club that is not in the world', () => {

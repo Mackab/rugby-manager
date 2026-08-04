@@ -11,7 +11,7 @@
 import type { Club, Player, Position, WorldState } from '../types';
 
 /** The 15 starting jerseys, in shirt-number order. */
-const STARTING_POSITIONS: readonly Position[] = [
+export const STARTING_POSITIONS: readonly Position[] = [
   'LH',
   'HK',
   'TH',
@@ -30,53 +30,66 @@ const STARTING_POSITIONS: readonly Position[] = [
 ];
 
 /** Bench cover, in the conventional order. */
-const BENCH_POSITIONS: readonly Position[] = ['HK', 'LH', 'TH', 'L5', 'FL', 'SH', 'FH', 'IC'];
+export const BENCH_POSITIONS: readonly Position[] = ['HK', 'LH', 'TH', 'L5', 'FL', 'SH', 'FH', 'IC'];
+
+/** A player together with the jersey they were picked in, which is not always
+ *  one of their listed positions when a squad is stretched. */
+export interface SelectedPlayer {
+  player: Player;
+  position: Position;
+}
 
 export interface MatchdaySquad {
-  starters: Player[];
-  bench: Player[];
+  starters: SelectedPlayer[];
+  bench: SelectedPlayer[];
 }
 
 function isAvailable(player: Player): boolean {
   return player.injury.status === 'fit';
 }
 
-/** Higher is better. A specialist beats a more able player out of position. */
+/**
+ * Higher is better. Positional fit dominates ability: a genuine openside is
+ * picked at 7 ahead of a better winger, because ability only decides between
+ * players who can actually do the job. The tiers are spaced wider than the
+ * 1-200 ability scale so they cannot be outweighed by it.
+ */
 function suitability(player: Player, position: Position): number {
   const index = player.positions.indexOf(position);
-  if (index === 0) {
-    return player.currentAbility + 40;
-  }
-  if (index > 0) {
-    return player.currentAbility + 20;
-  }
-  return player.currentAbility;
+  const tier = index === 0 ? 2 : index > 0 ? 1 : 0;
+  return tier * 1000 + player.currentAbility;
 }
 
-function pickBest(candidates: Player[], position: Position): Player | undefined {
-  let best: Player | undefined;
+function pickBest(candidates: SelectedPlayer[], position: Position): number {
+  let bestIndex = -1;
   let bestScore = -Infinity;
-  for (const candidate of candidates) {
-    const score = suitability(candidate, position);
+  for (let i = 0; i < candidates.length; i++) {
+    const candidate = candidates[i] as SelectedPlayer;
+    const score = suitability(candidate.player, position);
     // Ties break on id so selection stays deterministic regardless of the
     // order players happen to arrive in.
-    if (score > bestScore || (score === bestScore && best && candidate.id < best.id)) {
-      best = candidate;
+    if (
+      score > bestScore ||
+      (score === bestScore &&
+        bestIndex >= 0 &&
+        candidate.player.id < (candidates[bestIndex] as SelectedPlayer).player.id)
+    ) {
+      bestIndex = i;
       bestScore = score;
     }
   }
-  return best;
+  return bestIndex;
 }
 
-function fill(positions: readonly Position[], pool: Player[]): Player[] {
-  const chosen: Player[] = [];
+function fill(positions: readonly Position[], pool: SelectedPlayer[]): SelectedPlayer[] {
+  const chosen: SelectedPlayer[] = [];
   for (const position of positions) {
-    const player = pickBest(pool, position);
-    if (!player) {
+    const index = pickBest(pool, position);
+    if (index < 0) {
       break;
     }
-    chosen.push(player);
-    pool.splice(pool.indexOf(player), 1);
+    const [picked] = pool.splice(index, 1) as [SelectedPlayer];
+    chosen.push({ player: picked.player, position });
   }
   return chosen;
 }
@@ -87,9 +100,10 @@ function fill(positions: readonly Position[], pool: Player[]): Player[] {
  * part of a season, and the simulator copes with whoever turns up.
  */
 export function selectMatchdaySquad(club: Club, world: WorldState): MatchdaySquad {
-  const pool = club.squadPlayerIds
+  const pool: SelectedPlayer[] = club.squadPlayerIds
     .map((id) => world.players[id])
-    .filter((player): player is Player => player !== undefined && isAvailable(player));
+    .filter((player): player is Player => player !== undefined && isAvailable(player))
+    .map((player) => ({ player, position: player.positions[0] as Position }));
 
   const starters = fill(STARTING_POSITIONS, pool);
   const bench = fill(BENCH_POSITIONS, pool);

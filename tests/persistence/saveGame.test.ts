@@ -3,6 +3,7 @@ import { loadWorld } from '../../src/data/loadWorld';
 import { createNewGame } from '../../src/engine/newGame';
 import { CURRENT_SAVE_VERSION } from '../../src/engine/saveVersion';
 import type { ClubId } from '../../src/engine/types';
+import { WorldIntegrityError } from '../../src/engine/worldIntegrity';
 import { migrateSave, SaveMigrationError } from '../../src/persistence/migrations';
 import { deserializeSave, serializeSave } from '../../src/persistence/serialization';
 
@@ -61,6 +62,19 @@ describe('save round-trip', () => {
   it('rejects a save whose contents do not match the schema', () => {
     const corrupt = { ...newSave(), currentDate: { season: 'soon' } };
     expect(() => deserializeSave(JSON.stringify(corrupt))).toThrow();
+  });
+
+  it('rejects a schema-valid save whose entities disagree with each other', () => {
+    // Every entity here is individually well-formed, so schema validation
+    // passes; only a cross-reference check catches it. Without that, the
+    // player silently disappears from his club's squad screens.
+    const save = JSON.parse(serializeSave(newSave())) as Record<string, unknown>;
+    const world = save.world as Record<string, Record<string, Record<string, unknown>>>;
+    const club = Object.values(world.clubs!)[0]!;
+    const squad = club.squadPlayerIds as string[];
+    club.squadPlayerIds = squad.slice(1);
+
+    expect(() => deserializeSave(JSON.stringify(save))).toThrow(WorldIntegrityError);
   });
 });
 

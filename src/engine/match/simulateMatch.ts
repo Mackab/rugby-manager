@@ -9,9 +9,14 @@
 // real per-phase data to show, and commentary can be layered on later without
 // touching this file (design brief; code style guide §3).
 //
+// Players genuinely leave the field: a yellow card empties a shirt for ten
+// minutes, a second yellow or a straight red ends the player's match, and an
+// injury brings a replacement off the bench. A side playing short has its
+// ratings scaled down accordingly, so cards and injuries cost something.
+//
 // All randomness comes from the injected Rng: same fixture + same world +
 // same seed produces the same match, every time (code style guide §5).
-import { INJURY, MATCH, PLAYER_MATCH_RATING, SCORING } from '../config';
+import { INJURY, MATCH, MATCH_PHASE_FRACTIONS, PLAYER_MATCH_RATING, SCORING } from '../config';
 import { pickWeighted, randomChance, randomInt, type Rng } from '../rng';
 import type {
   Club,
@@ -25,16 +30,31 @@ import type {
   TeamMatchStats,
   WorldState,
 } from '../types';
-import { calculateTeamRatings, isForward, selectGoalKicker, type TeamRatings } from './ratings';
-import { selectMatchdaySquad } from './selection';
+import {
+  calculateTeamRatings,
+  isForwardPosition,
+  scaleRatingsForNumbers,
+  selectGoalKicker,
+  type TeamRatings,
+} from './ratings';
+import { selectMatchdaySquad, type SelectedPlayer } from './selection';
 
 type Side = 'home' | 'away';
 
+interface SinBinEntry {
+  selected: SelectedPlayer;
+  returnMinute: number;
+}
+
 interface TeamState {
   club: Club;
-  starters: Player[];
-  ratings: TeamRatings;
-  goalKicker: Player | undefined;
+  /** The starting XV as picked, whether or not still on the field. */
+  selected: SelectedPlayer[];
+  onField: SelectedPlayer[];
+  bench: SelectedPlayer[];
+  sinBin: SinBinEntry[];
+  yellowCards: Map<PlayerId, number>;
+  baseRatings: TeamRatings;
   stats: TeamMatchStats;
   score: number;
 }
@@ -56,6 +76,10 @@ function emptyStats(): TeamMatchStats {
   };
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
 /**
  * Scales a base probability by how far one rating outclasses another. A side
  * 20 points better than its opponent gets roughly a 12% relative uplift, not a
@@ -64,10 +88,6 @@ function emptyStats(): TeamMatchStats {
 function scaleByRatings(base: number, attacking: number, defending: number): number {
   const edge = (attacking - defending) / 100;
   return clamp(base * (1 + MATCH.ratingInfluence * edge), 0, 1);
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }
 
 /** Place-kicking success, centred on the base rate for an average kicker. */
@@ -80,43 +100,56 @@ function kickSuccessProbability(base: number, kicker: Player | undefined): numbe
   return clamp(base + (skill - 10) * MATCH.kickingSkillInfluence, 0.05, 0.98);
 }
 
+/** Ratings as they stand right now, accounting for anyone off the field. */
+function currentRatings(team: TeamState): TeamRatings {
+  return scaleRatingsForNumbers(team.baseRatings, team.onField.length);
+}
+
+/** The best place kicker currently on the field, which changes if he is binned. */
+function currentGoalKicker(team: TeamState): Player | undefined {
+  return selectGoalKicker(team.onField);
+}
+
 /**
  * Backs score most tries, but forwards score plenty from close range, so this
  * weights rather than excludes.
  */
-function pickTryScorer(rng: Rng, players: readonly Player[]): Player {
-  return pickWeighted(rng, players, (player) => {
+function pickTryScorer(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
+  return pickWeighted(rng, onField, ({ player, position }) => {
     const finishing =
       player.attributes.physical.pace * 0.6 + player.attributes.physical.acceleration * 0.4;
-    return isForward(player) ? finishing * 0.5 : finishing;
+    return isForwardPosition(position) ? finishing * 0.5 : finishing;
   });
 }
 
 /** Ill-discipline is concentrated in the players with the worst discipline. */
-function pickOffender(rng: Rng, players: readonly Player[]): Player {
-  return pickWeighted(rng, players, (player) => 21 - player.attributes.mental.discipline);
+function pickOffender(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
+  return pickWeighted(rng, onField, ({ player }) => 21 - player.attributes.mental.discipline);
 }
 
-function pickInjuryVictim(rng: Rng, players: readonly Player[]): Player {
+function pickInjuryVictim(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
   // Forwards take far more contact, so they pick up more knocks.
-  return pickWeighted(rng, players, (player) => (isForward(player) ? 2 : 1));
+  return pickWeighted(rng, onField, ({ position }) => (isForwardPosition(position) ? 2 : 1));
 }
 
 function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
-  const { starters } = selectMatchdaySquad(club, world);
+  const { starters, bench } = selectMatchdaySquad(club, world);
   const ratings = calculateTeamRatings(starters);
   const homeBoost = isHome ? MATCH.homeAdvantage : 0;
 
   return {
     club,
-    starters,
-    ratings: {
+    selected: starters,
+    onField: [...starters],
+    bench: [...bench],
+    sinBin: [],
+    yellowCards: new Map(),
+    baseRatings: {
       ...ratings,
       attack: ratings.attack + homeBoost,
       defence: ratings.defence + homeBoost,
       setPiece: ratings.setPiece + homeBoost,
     },
-    goalKicker: selectGoalKicker(starters),
     stats: emptyStats(),
     score: 0,
   };
@@ -124,8 +157,8 @@ function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
 
 /** Share of possession the home side wins, as a fraction. */
 function homePossessionShare(home: TeamState, away: TeamState): number {
-  const homeControl = home.ratings.setPiece + home.ratings.attack;
-  const awayControl = away.ratings.setPiece + away.ratings.attack;
+  const homeControl = home.baseRatings.setPiece + home.baseRatings.attack;
+  const awayControl = away.baseRatings.setPiece + away.baseRatings.attack;
   const total = homeControl + awayControl;
   if (total <= 0) {
     return 0.5;
@@ -133,6 +166,26 @@ function homePossessionShare(home: TeamState, away: TeamState): number {
   const rawShare = homeControl / total;
   // Damp it: even a dominant side rarely holds much beyond 60% possession.
   return clamp(0.5 + (rawShare - 0.5) * MATCH.possessionShareInfluence * 2, 0.3, 0.7);
+}
+
+/** Returns anyone whose ten minutes are up. */
+function releaseFromSinBin(team: TeamState, minute: number): void {
+  const returning = team.sinBin.filter((entry) => minute >= entry.returnMinute);
+  if (returning.length === 0) {
+    return;
+  }
+  team.sinBin = team.sinBin.filter((entry) => minute < entry.returnMinute);
+  for (const entry of returning) {
+    team.onField.push(entry.selected);
+  }
+}
+
+function removeFromField(team: TeamState, playerId: PlayerId): SelectedPlayer | undefined {
+  const index = team.onField.findIndex((s) => s.player.id === playerId);
+  if (index < 0) {
+    return undefined;
+  }
+  return (team.onField.splice(index, 1) as [SelectedPlayer])[0];
 }
 
 export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): MatchResult {
@@ -154,6 +207,7 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
 
   const totalPossessions = MATCH.possessionsPerTeam * 2;
   const homeShare = homePossessionShare(home, away);
+  const halfTimeMinute = Math.round(MATCH.matchMinutes * MATCH_PHASE_FRACTIONS.HT);
   let homePossessions = 0;
 
   events.push({ type: 'kickoff', minute: 0 });
@@ -164,10 +218,13 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
   for (let index = 0; index < totalPossessions; index++) {
     const minute = Math.floor((index / totalPossessions) * MATCH.matchMinutes);
 
-    if (minute >= MATCH.matchMinutes / 2 && !halftimeRecorded) {
-      events.push({ type: 'halftime', minute: MATCH.matchMinutes / 2 });
+    if (minute >= halfTimeMinute && !halftimeRecorded) {
+      events.push({ type: 'halftime', minute: halfTimeMinute });
       halftimeRecorded = true;
     }
+
+    releaseFromSinBin(home, minute);
+    releaseFromSinBin(away, minute);
 
     const side: Side = randomChance(rng, homeShare) ? 'home' : 'away';
     const attacking = teams[side];
@@ -204,7 +261,7 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
     home: home.stats,
     away: away.stats,
     events,
-    playerRatings: buildPlayerRatings([...home.starters, ...away.starters], {
+    playerRatings: buildPlayerRatings([home, away], {
       tryScorers,
       successfulKicks,
       cardedPlayers,
@@ -227,26 +284,25 @@ interface PossessionContext {
 
 function resolvePossession(context: PossessionContext): void {
   const { rng, attacking, defending } = context;
-  if (attacking.starters.length === 0) {
+  if (attacking.onField.length === 0) {
     return;
   }
 
-  const tryChance = scaleByRatings(
-    MATCH.baseTryProbability,
-    attacking.ratings.attack,
-    defending.ratings.defence,
-  );
+  const attackRatings = currentRatings(attacking);
+  const defenceRatings = currentRatings(defending);
 
-  if (randomChance(rng, tryChance)) {
+  if (
+    randomChance(rng, scaleByRatings(MATCH.baseTryProbability, attackRatings.attack, defenceRatings.defence))
+  ) {
     scoreTry(context);
   } else if (
     randomChance(
       rng,
       scaleByRatings(
         MATCH.basePenaltyWonProbability,
-        attacking.ratings.attack,
+        attackRatings.attack,
         // A poorly disciplined defence concedes more penalties.
-        defending.ratings.discipline,
+        defenceRatings.discipline,
       ),
     )
   ) {
@@ -261,20 +317,20 @@ function resolvePossession(context: PossessionContext): void {
 
 function scoreTry(context: PossessionContext): void {
   const { rng, minute, attacking, events, tryScorers, successfulKicks } = context;
-  const scorer = pickTryScorer(rng, attacking.starters);
+  const scorer = pickTryScorer(rng, attacking.onField);
 
   attacking.stats.tries++;
   attacking.score += SCORING.try;
-  tryScorers.set(scorer.id, (tryScorers.get(scorer.id) ?? 0) + 1);
+  tryScorers.set(scorer.player.id, (tryScorers.get(scorer.player.id) ?? 0) + 1);
   events.push({
     type: 'try',
     minute,
     teamClubId: attacking.club.id,
-    scorerId: scorer.id,
+    scorerId: scorer.player.id,
     assistId: null,
   });
 
-  const kicker = attacking.goalKicker;
+  const kicker = currentGoalKicker(attacking);
   if (!kicker) {
     return;
   }
@@ -298,7 +354,7 @@ function scoreTry(context: PossessionContext): void {
 
 function attemptPenalty(context: PossessionContext): void {
   const { rng, minute, attacking, events, successfulKicks } = context;
-  const kicker = attacking.goalKicker;
+  const kicker = currentGoalKicker(attacking);
   if (!kicker || !randomChance(rng, MATCH.penaltyKickAtGoalProbability)) {
     // Penalty won but kicked to the corner instead - no points this possession.
     return;
@@ -324,7 +380,7 @@ function attemptPenalty(context: PossessionContext): void {
 
 function attemptDropGoal(context: PossessionContext): void {
   const { rng, minute, attacking, events, successfulKicks } = context;
-  const kicker = attacking.goalKicker;
+  const kicker = currentGoalKicker(attacking);
   if (!kicker || !randomChance(rng, kickSuccessProbability(MATCH.dropGoalBaseProbability, kicker))) {
     return;
   }
@@ -337,30 +393,50 @@ function attemptDropGoal(context: PossessionContext): void {
 
 function maybeCard(context: PossessionContext): void {
   const { rng, minute, defending, events, cardedPlayers } = context;
-  if (defending.starters.length === 0) {
+  if (defending.onField.length === 0) {
     return;
   }
 
   // Cards are conceded by the defending side, and worse discipline means more
-  // of them: a rating of 100 halves the base rate, a rating of 0 doubles it.
-  const disciplineFactor = 2 - defending.ratings.discipline / 100;
-  if (!randomChance(rng, MATCH.baseCardProbabilityPerPossession * disciplineFactor)) {
+  // of them: at influence 1.5 a rating of 100 halves the base rate and a
+  // rating of 0 doubles it.
+  const disciplineFactor =
+    1 + MATCH.disciplineInfluence * (0.5 - defending.baseRatings.discipline / 100);
+  if (!randomChance(rng, MATCH.baseCardProbabilityPerPossession * Math.max(0, disciplineFactor))) {
     return;
   }
 
-  const offender = pickOffender(rng, defending.starters);
-  const card = randomChance(rng, MATCH.redCardShare) ? 'red' : 'yellow';
+  const offender = pickOffender(rng, defending.onField);
+  const playerId = offender.player.id;
+  const priorYellows = defending.yellowCards.get(playerId) ?? 0;
+
+  // A second yellow is a red: the player's match is over either way.
+  const isStraightRed = randomChance(rng, MATCH.redCardShare);
+  const card = isStraightRed || priorYellows >= 1 ? 'red' : 'yellow';
+
   if (card === 'red') {
     defending.stats.redCards++;
+    // A red also counts the second yellow that produced it.
+    if (!isStraightRed) {
+      defending.stats.yellowCards++;
+      defending.yellowCards.set(playerId, priorYellows + 1);
+    }
+    removeFromField(defending, playerId);
   } else {
     defending.stats.yellowCards++;
+    defending.yellowCards.set(playerId, priorYellows + 1);
+    const removed = removeFromField(defending, playerId);
+    if (removed) {
+      defending.sinBin.push({ selected: removed, returnMinute: minute + MATCH.sinBinMinutes });
+    }
   }
-  cardedPlayers.set(offender.id, (cardedPlayers.get(offender.id) ?? 0) + 1);
+
+  cardedPlayers.set(playerId, (cardedPlayers.get(playerId) ?? 0) + 1);
   events.push({
     type: 'card',
     minute,
     teamClubId: defending.club.id,
-    playerId: offender.id,
+    playerId,
     card,
   });
 }
@@ -369,31 +445,47 @@ function maybeInjury(context: PossessionContext): void {
   const { rng, minute, attacking, defending, events, injured } = context;
 
   for (const team of [attacking, defending]) {
-    if (team.starters.length === 0) {
+    if (team.onField.length === 0) {
       continue;
     }
 
     // INJURY.baseMatchInjuryProbability is a per-player, per-match chance, so
     // spread it across the possessions a side is involved in to get the odds
     // that *someone* on this team goes down during this one.
-    const teamInjuriesPerMatch = INJURY.baseMatchInjuryProbability * team.starters.length;
+    const teamInjuriesPerMatch = INJURY.baseMatchInjuryProbability * team.onField.length;
     const perPossession = teamInjuriesPerMatch / (MATCH.possessionsPerTeam * 2);
     if (!randomChance(rng, perPossession)) {
       continue;
     }
 
-    const victim = pickInjuryVictim(rng, team.starters);
-    if (injured.includes(victim.id)) {
+    const victim = pickInjuryVictim(rng, team.onField);
+    if (injured.includes(victim.player.id)) {
       continue;
     }
-    injured.push(victim.id);
+    injured.push(victim.player.id);
     events.push({
       type: 'injury',
       minute,
       teamClubId: team.club.id,
-      playerId: victim.id,
+      playerId: victim.player.id,
       severity: rollInjurySeverity(rng),
     });
+
+    removeFromField(team, victim.player.id);
+
+    // Bring on cover if there is any; otherwise the side plays short.
+    const replacement = team.bench.shift();
+    if (replacement) {
+      const arriving: SelectedPlayer = { player: replacement.player, position: victim.position };
+      team.onField.push(arriving);
+      events.push({
+        type: 'substitution',
+        minute,
+        teamClubId: team.club.id,
+        playerOffId: victim.player.id,
+        playerOnId: replacement.player.id,
+      });
+    }
   }
 }
 
@@ -409,26 +501,27 @@ function recordPhaseScore(
   homeScore: number,
   awayScore: number,
 ): void {
-  const checkpoints: { phase: MatchPhaseScore['phase']; atMinute: number }[] = [
-    { phase: '20', atMinute: 20 },
-    { phase: 'HT', atMinute: 40 },
-    { phase: '60', atMinute: 60 },
-  ];
-
-  for (const checkpoint of checkpoints) {
-    if (minute >= checkpoint.atMinute && !phaseScores.some((p) => p.phase === checkpoint.phase)) {
-      phaseScores.push({ phase: checkpoint.phase, homeScore, awayScore });
+  for (const [phase, fraction] of Object.entries(MATCH_PHASE_FRACTIONS)) {
+    const atMinute = Math.round(MATCH.matchMinutes * fraction);
+    if (
+      minute >= atMinute &&
+      !phaseScores.some((p) => p.phase === (phase as MatchPhaseScore['phase']))
+    ) {
+      phaseScores.push({ phase: phase as MatchPhaseScore['phase'], homeScore, awayScore });
     }
   }
 }
 
-/** Backfills any checkpoint the loop never reached, then closes out at FT. */
+/**
+ * Backfills any checkpoint the loop never reached, then closes out at FT.
+ * Order matters: staged reveal replays these in sequence.
+ */
 function finalisePhaseScores(
   phaseScores: MatchPhaseScore[],
   homeScore: number,
   awayScore: number,
 ): void {
-  for (const phase of ['20', 'HT', '60'] as const) {
+  for (const phase of Object.keys(MATCH_PHASE_FRACTIONS) as MatchPhaseScore['phase'][]) {
     if (!phaseScores.some((p) => p.phase === phase)) {
       phaseScores.push({ phase, homeScore, awayScore });
     }
@@ -446,9 +539,12 @@ function applyPossessionStats(
   home.stats.possessionPercent = round1(homePercent);
   away.stats.possessionPercent = round1(100 - homePercent);
 
-  // Territory tracks possession but is pulled towards the better kicking side,
-  // which is what actually wins the field-position battle.
-  const kickingEdge = (home.ratings.goalKicking - away.ratings.goalKicking) / 10;
+  // Territory tracks possession but is pulled towards the side that kicks
+  // better out of hand, which is what actually wins the field-position battle.
+  // Deliberately not goal kicking, which saturates at the top of the scale.
+  const kickingEdge =
+    (home.baseRatings.tacticalKicking - away.baseRatings.tacticalKicking) *
+    MATCH.territoryKickingInfluence;
   const homeTerritory = clamp(homePercent + kickingEdge, 5, 95);
   home.stats.territoryPercent = round1(homeTerritory);
   away.stats.territoryPercent = round1(100 - homeTerritory);
@@ -465,21 +561,16 @@ function simulateSetPieces(rng: Rng, home: TeamState, away: TeamState): void {
   ] as const) {
     const scrums = randomInt(rng, 5, 12);
     const lineouts = randomInt(rng, 8, 18);
-    const scrumSuccess = clamp(
-      0.85 + (team.ratings.setPiece - opponent.ratings.setPiece) / 400,
-      0.5,
-      0.99,
-    );
-    const lineoutSuccess = clamp(
-      0.85 + (team.ratings.setPiece - opponent.ratings.setPiece) / 400,
+    const successRate = clamp(
+      0.85 + (team.baseRatings.setPiece - opponent.baseRatings.setPiece) / 400,
       0.5,
       0.99,
     );
 
     team.stats.scrumsTotal = scrums;
     team.stats.lineoutsTotal = lineouts;
-    team.stats.scrumsWon = countSuccesses(rng, scrums, scrumSuccess);
-    team.stats.lineoutsWon = countSuccesses(rng, lineouts, lineoutSuccess);
+    team.stats.scrumsWon = countSuccesses(rng, scrums, successRate);
+    team.stats.lineoutsWon = countSuccesses(rng, lineouts, successRate);
   }
 }
 
@@ -494,7 +585,7 @@ function countSuccesses(rng: Rng, attempts: number, probability: number): number
 }
 
 function buildPlayerRatings(
-  players: readonly Player[],
+  teams: readonly TeamState[],
   contributions: {
     tryScorers: Map<PlayerId, number>;
     successfulKicks: Map<PlayerId, number>;
@@ -502,15 +593,20 @@ function buildPlayerRatings(
   },
 ): Record<PlayerId, number> {
   const ratings = {} as Record<PlayerId, number>;
-  for (const player of players) {
-    const score =
-      PLAYER_MATCH_RATING.base +
-      (contributions.tryScorers.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perTryScored +
-      (contributions.successfulKicks.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perSuccessfulKick +
-      (contributions.cardedPlayers.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perCard;
-    ratings[player.id] = round1(
-      clamp(score, PLAYER_MATCH_RATING.min, PLAYER_MATCH_RATING.max),
-    );
+  for (const team of teams) {
+    // Everyone who took the field, including replacements and anyone sent off.
+    const appeared = [...team.selected, ...team.onField, ...team.sinBin.map((e) => e.selected)];
+    for (const { player } of appeared) {
+      if (ratings[player.id] !== undefined) {
+        continue;
+      }
+      const score =
+        PLAYER_MATCH_RATING.base +
+        (contributions.tryScorers.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perTryScored +
+        (contributions.successfulKicks.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perSuccessfulKick +
+        (contributions.cardedPlayers.get(player.id) ?? 0) * PLAYER_MATCH_RATING.perCard;
+      ratings[player.id] = round1(clamp(score, PLAYER_MATCH_RATING.min, PLAYER_MATCH_RATING.max));
+    }
   }
   return ratings;
 }

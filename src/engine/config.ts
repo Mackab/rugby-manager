@@ -67,9 +67,25 @@ export const MATCH = {
    */
   kickingSkillInfluence: 0.015,
 
-  baseCardProbabilityPerPossession: 0.012,
+  baseCardProbabilityPerPossession: 0.026,
   /** Share of cards that are straight reds rather than yellows. */
   redCardShare: 0.05,
+  /** Minutes a yellow-carded player spends in the sin bin. */
+  sinBinMinutes: 10,
+  /**
+   * How far discipline swings the card rate. At 1.5, a rating of 100 halves
+   * the base rate and a rating of 0 doubles it.
+   */
+  disciplineInfluence: 1.5,
+  /** How strongly a tactical-kicking edge pulls territory away from possession. */
+  territoryKickingInfluence: 0.25,
+} as const;
+
+/** Fractions of the match at which staged-reveal scores are captured. */
+export const MATCH_PHASE_FRACTIONS = {
+  '20': 0.25,
+  HT: 0.5,
+  '60': 0.75,
 } as const;
 
 export const PLAYER_MATCH_RATING = {

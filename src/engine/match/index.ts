@@ -1,3 +1,16 @@
 export { simulateMatch } from './simulateMatch';
-export { selectMatchdaySquad, type MatchdaySquad } from './selection';
-export { calculateTeamRatings, selectGoalKicker, isForward, type TeamRatings } from './ratings';
+export {
+  selectMatchdaySquad,
+  STARTING_POSITIONS,
+  BENCH_POSITIONS,
+  type MatchdaySquad,
+  type SelectedPlayer,
+} from './selection';
+export {
+  calculateTeamRatings,
+  scaleRatingsForNumbers,
+  selectGoalKicker,
+  isForwardPosition,
+  FULL_TEAM_SIZE,
+  type TeamRatings,
+} from './ratings';

@@ -5,6 +5,11 @@
 // is the forwards' job, the backline creates most attacking threat, and goal
 // kicking rests on one specialist rather than the average of the XV. Ratings
 // come out on a 0-100 scale so rating differences read as percentages.
+//
+// Units are decided by the jersey a player was picked in, not the positions
+// he lists: a winger covering at flanker packs down in the scrum regardless of
+// what his profile says he is.
+import { STARTING_POSITIONS, type SelectedPlayer } from './selection';
 import type { Player, Position } from '../types';
 
 export interface TeamRatings {
@@ -13,15 +18,19 @@ export interface TeamRatings {
   setPiece: number;
   /** Quality of the designated goal kicker, not the team average. */
   goalKicking: number;
+  /** Kicking out of hand - what actually wins the field-position battle. */
+  tacticalKicking: number;
   discipline: number;
   fitness: number;
 }
 
 const FORWARD_POSITIONS: readonly Position[] = ['LH', 'HK', 'TH', 'L4', 'L5', 'FL', 'N8'];
 
-export function isForward(player: Player): boolean {
-  const primary = player.positions[0];
-  return primary !== undefined && FORWARD_POSITIONS.includes(primary);
+/** A full XV fields eight forwards; used to scale a short side's ratings. */
+export const FULL_TEAM_SIZE = STARTING_POSITIONS.length;
+
+export function isForwardPosition(position: Position): boolean {
+  return FORWARD_POSITIONS.includes(position);
 }
 
 /** Attributes are 1-20; ratings are 0-100. */
@@ -40,17 +49,27 @@ function mean(players: readonly Player[], pick: (player: Player) => number): num
   return average(players.map(pick));
 }
 
-export function calculateTeamRatings(starters: readonly Player[]): TeamRatings {
-  if (starters.length === 0) {
+export function calculateTeamRatings(selected: readonly SelectedPlayer[]): TeamRatings {
+  const empty: TeamRatings = {
+    attack: 0,
+    defence: 0,
+    setPiece: 0,
+    goalKicking: 0,
+    tacticalKicking: 0,
+    discipline: 0,
+    fitness: 0,
+  };
+  if (selected.length === 0) {
     // A club with nobody available still has to be given a match to lose.
-    return { attack: 0, defence: 0, setPiece: 0, goalKicking: 0, discipline: 0, fitness: 0 };
+    return empty;
   }
 
-  const forwards = starters.filter(isForward);
-  const backs = starters.filter((player) => !isForward(player));
-  // Fall back to the whole XV if a shortage left one unit empty.
-  const pack = forwards.length > 0 ? forwards : starters;
-  const backline = backs.length > 0 ? backs : starters;
+  const all = selected.map((s) => s.player);
+  const forwards = selected.filter((s) => isForwardPosition(s.position)).map((s) => s.player);
+  const backs = selected.filter((s) => !isForwardPosition(s.position)).map((s) => s.player);
+  // Fall back to the whole side if a shortage left one unit empty.
+  const pack = forwards.length > 0 ? forwards : all;
+  const backline = backs.length > 0 ? backs : all;
 
   const attack = toRating(
     average([
@@ -65,9 +84,9 @@ export function calculateTeamRatings(starters: readonly Player[]): TeamRatings {
 
   const defence = toRating(
     average([
-      mean(starters, (p) => p.attributes.technical.tackling),
-      mean(starters, (p) => p.attributes.mental.workRate),
-      mean(starters, (p) => p.attributes.mental.positioning),
+      mean(all, (p) => p.attributes.technical.tackling),
+      mean(all, (p) => p.attributes.mental.workRate),
+      mean(all, (p) => p.attributes.mental.positioning),
     ]),
   );
 
@@ -80,17 +99,32 @@ export function calculateTeamRatings(starters: readonly Player[]): TeamRatings {
     ]),
   );
 
-  const goalKicking = toRating(
-    Math.max(...starters.map((player) => player.attributes.technical.placeKicking)),
-  );
-
   return {
     attack,
     defence,
     setPiece,
-    goalKicking,
-    discipline: toRating(mean(starters, (p) => p.attributes.mental.discipline)),
-    fitness: toRating(mean(starters, (p) => p.attributes.physical.stamina)),
+    goalKicking: toRating(Math.max(...all.map((p) => p.attributes.technical.placeKicking))),
+    // The half-backs and fullback do the territorial kicking, but averaging
+    // the backline keeps it from hinging on one man's presence.
+    tacticalKicking: toRating(mean(backline, (p) => p.attributes.technical.kickingFromHand)),
+    discipline: toRating(mean(all, (p) => p.attributes.mental.discipline)),
+    fitness: toRating(mean(all, (p) => p.attributes.physical.stamina)),
+  };
+}
+
+/**
+ * Scales the ratings that depend on having bodies on the field. A side down to
+ * fourteen men is measurably weaker than the same fifteen players' averages
+ * suggest, and without this a raft of injuries or a red card would cost a team
+ * nothing at all.
+ */
+export function scaleRatingsForNumbers(ratings: TeamRatings, onField: number): TeamRatings {
+  const factor = Math.min(1, Math.max(0, onField / FULL_TEAM_SIZE));
+  return {
+    ...ratings,
+    attack: ratings.attack * factor,
+    defence: ratings.defence * factor,
+    setPiece: ratings.setPiece * factor,
   };
 }
 
@@ -98,9 +132,9 @@ export function calculateTeamRatings(starters: readonly Player[]): TeamRatings {
  * The player who takes shots at goal: the best place kicker on the field.
  * Ties break on id to stay deterministic.
  */
-export function selectGoalKicker(starters: readonly Player[]): Player | undefined {
+export function selectGoalKicker(selected: readonly SelectedPlayer[]): Player | undefined {
   let best: Player | undefined;
-  for (const player of starters) {
+  for (const { player } of selected) {
     if (
       !best ||
       player.attributes.technical.placeKicking > best.attributes.technical.placeKicking ||

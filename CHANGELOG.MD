@@ -4,6 +4,53 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-04 — Match engine correctness pass
+Findings from code review of the Phase 2 diff.
+
+### Added
+- Sin bin and dismissals. A yellow card removes the player for ten minutes, a
+  second yellow or a straight red ends his match, and an injury brings a
+  replacement off the bench (emitting the previously unused `substitution`
+  event). Previously a red-carded player kept playing and could score — the
+  event log could read "red card, 22'" then "try, 55'" for the same man.
+- `scaleRatingsForNumbers`: a side's attack, defence, and set piece now scale
+  with bodies on the field, so playing short actually costs something. Ratings
+  were pure means, which made a club fielding four players rate identically to
+  a full XV of the same quality and an injury crisis entirely free.
+- `assertWorldIntegrity` (`/src/engine/worldIntegrity.ts`), extracted from
+  `loadWorld` and now also run on every deserialized save. Saves embed a whole
+  `WorldState` but skipped every cross-reference check applied to shipped JSON,
+  so a save whose player pointed at a club that no longer listed him loaded
+  clean and then vanished from squad screens.
+- `TeamRatings.tacticalKicking`, derived from kicking out of hand.
+
+### Fixed
+- Selection put the best player in the shirt rather than the best fit: the
+  out-of-position penalty was ~40 points on the 1-200 ability scale, so
+  Leinster fielded winger James Lowe at openside flanker and No. 8 Jack Conan
+  at fullback. Positional fit is now tiered above ability, which only breaks
+  ties between players who can do the job.
+- Ratings split the pack from the backline using each player's *listed*
+  position rather than the jersey he was picked in, so a winger covering at
+  flanker was averaged into the backline and left out of the set piece.
+  Selection now carries the assigned jersey through to ratings.
+- `territoryPercent` was a byte-for-byte copy of `possessionPercent`: it keyed
+  off goal kicking, which saturates at 100 for every club that has a
+  20-rated kicker. It now keys off tactical kicking, which actually varies
+  (Leinster 88.6, Munster 75.7).
+- The card discipline factor gave 1.0 at rating 100 rather than the 0.5 its
+  comment claimed, inflating cards ~23% above the tuned base and leaving
+  almost no spread between well- and poorly-disciplined sides.
+- Staged-reveal checkpoints hardcoded minutes 20/40/60 while half-time derived
+  from `matchMinutes`, so the two disagreed for any other match length and an
+  odd value produced a fractional minute that failed schema validation. Both
+  now derive from `MATCH_PHASE_FRACTIONS`.
+
+### Changed
+- Recalibrated after the discipline fix: ~0.96 yellows and 0.06 reds a match
+  (5.8% of matches feature a red), with the better-disciplined side visibly
+  conceding fewer. Scoring is unchanged at ~25 points and ~2.8 tries a side.
+
 ## 2026-08-04 — Phase 2: match engine
 ### Added
 - Box-score match simulator (`/src/engine/match`). A match runs as a sequence
