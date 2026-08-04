@@ -3,67 +3,76 @@
     "id": "leinster-leo-cullen",
     "firstName": "Leo",
     "lastName": "Cullen",
-    "age": 48,
+    "age": 47,
     "nationality": "Ireland",
     "clubId": "leinster",
-    "reputation": 18,
     "role": "coach",
-    "speciality": "head",
     "coaching": {
-      "attack": 16,
-      "defence": 16,
-      "setPiece": 17,
-      "fitness": 15,
-      "manManagement": 18
-    }
+      "attack": 68,
+      "defence": 70,
+      "setPiece": 78,
+      "technical": 67,
+      "manManagement": 77
+    },
+    "speciality": "head"
   },
   {
     "id": "leinster-jacques-nienaber",
     "firstName": "Jacques",
     "lastName": "Nienaber",
-    "age": 53,
+    "age": 52,
     "nationality": "South Africa",
     "clubId": "leinster",
-    "reputation": 19,
     "role": "coach",
-    "speciality": "defence",
     "coaching": {
-      "attack": 13,
-      "defence": 20,
-      "setPiece": 15,
-      "fitness": 17,
-      "manManagement": 16
-    }
+      "attack": 78,
+      "defence": 76,
+      "setPiece": 78,
+      "technical": 69,
+      "manManagement": 76
+    },
+    "speciality": "defence"
   },
   {
-    "id": "leinster-scout-donal-byrne",
-    "firstName": "Donal",
-    "lastName": "Byrne",
-    "age": 44,
-    "nationality": "Ireland",
-    "clubId": "leinster",
-    "reputation": 13,
-    "role": "scout",
-    "homeRegion": "Ireland",
-    "scouting": {
-      "judgingPlayerAbility": 15,
-      "judgingPlayerPotential": 14,
-      "regionKnowledge": 18
-    }
-  },
-  {
-    "id": "leinster-physio-aoife-clarke",
-    "firstName": "Aoife",
-    "lastName": "Clarke",
+    "id": "leinster-cillian-reardon",
+    "firstName": "Cillian",
+    "lastName": "Reardon",
     "age": 38,
     "nationality": "Ireland",
     "clubId": "leinster",
-    "reputation": 12,
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 78,
+      "recovery": 82
+    }
+  },
+  {
+    "id": "leinster-garreth-farrell",
+    "firstName": "Garreth",
+    "lastName": "Farrell",
+    "age": 41,
+    "nationality": "Ireland",
+    "clubId": "leinster",
     "role": "physio",
     "medical": {
-      "physiotherapy": 17,
-      "injuryPrevention": 16
+      "treatment": 72,
+      "injuryPrevention": 67
     }
+  },
+  {
+    "id": "leinster-peter-smyth",
+    "firstName": "Peter",
+    "lastName": "Smyth",
+    "age": 49,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 71,
+      "judgingPotential": 79,
+      "regionKnowledge": 72
+    },
+    "homeRegion": "Ireland"
   },
   {
     "id": "munster-ian-costello",
@@ -72,129 +81,147 @@
     "age": 45,
     "nationality": "Ireland",
     "clubId": "munster",
-    "reputation": 14,
     "role": "coach",
-    "speciality": "head",
     "coaching": {
-      "attack": 14,
-      "defence": 15,
-      "setPiece": 15,
-      "fitness": 14,
-      "manManagement": 16
-    }
+      "attack": 66,
+      "defence": 70,
+      "setPiece": 69,
+      "technical": 60,
+      "manManagement": 65
+    },
+    "speciality": "head"
   },
   {
-    "id": "munster-coach-mike-prendergast",
-    "firstName": "Mike",
-    "lastName": "Prendergast",
+    "id": "munster-denis-leamy",
+    "firstName": "Denis",
+    "lastName": "Leamy",
     "age": 43,
     "nationality": "Ireland",
     "clubId": "munster",
-    "reputation": 14,
     "role": "coach",
-    "speciality": "attack",
     "coaching": {
-      "attack": 17,
-      "defence": 12,
-      "setPiece": 13,
-      "fitness": 13,
-      "manManagement": 15
+      "attack": 66,
+      "defence": 61,
+      "setPiece": 60,
+      "technical": 59,
+      "manManagement": 70
+    },
+    "speciality": "defence"
+  },
+  {
+    "id": "munster-aled-walters",
+    "firstName": "Aled",
+    "lastName": "Walters",
+    "age": 42,
+    "nationality": "Wales",
+    "clubId": "munster",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 60,
+      "recovery": 72
     }
   },
   {
-    "id": "munster-scout-fergal-hoey",
-    "firstName": "Fergal",
-    "lastName": "Hoey",
-    "age": 51,
+    "id": "munster-damien-mordan",
+    "firstName": "Damien",
+    "lastName": "Mordan",
+    "age": 40,
     "nationality": "Ireland",
     "clubId": "munster",
-    "reputation": 11,
-    "role": "scout",
-    "homeRegion": "Ireland",
-    "scouting": {
-      "judgingPlayerAbility": 13,
-      "judgingPlayerPotential": 15,
-      "regionKnowledge": 16
-    }
-  },
-  {
-    "id": "munster-physio-sean-mcnamara",
-    "firstName": "Sean",
-    "lastName": "McNamara",
-    "age": 41,
-    "nationality": "Ireland",
-    "clubId": "munster",
-    "reputation": 11,
     "role": "physio",
     "medical": {
-      "physiotherapy": 15,
-      "injuryPrevention": 14
+      "treatment": 61,
+      "injuryPrevention": 60
     }
+  },
+  {
+    "id": "munster-fergal-duffy",
+    "firstName": "Fergal",
+    "lastName": "Duffy",
+    "age": 46,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 65,
+      "judgingPotential": 64,
+      "regionKnowledge": 61
+    },
+    "homeRegion": "Ireland"
   },
   {
     "id": "toulouse-ugo-mola",
     "firstName": "Ugo",
     "lastName": "Mola",
-    "age": 53,
+    "age": 52,
     "nationality": "France",
     "clubId": "toulouse",
-    "reputation": 19,
     "role": "coach",
-    "speciality": "head",
     "coaching": {
-      "attack": 19,
-      "defence": 16,
-      "setPiece": 16,
-      "fitness": 16,
-      "manManagement": 18
-    }
+      "attack": 79,
+      "defence": 78,
+      "setPiece": 71,
+      "technical": 83,
+      "manManagement": 77
+    },
+    "speciality": "head"
   },
   {
-    "id": "toulouse-coach-jean-bouilhou",
-    "firstName": "Jean",
-    "lastName": "Bouilhou",
-    "age": 46,
+    "id": "toulouse-clement-poitrenaud",
+    "firstName": "Clement",
+    "lastName": "Poitrenaud",
+    "age": 43,
     "nationality": "France",
     "clubId": "toulouse",
-    "reputation": 14,
     "role": "coach",
-    "speciality": "set-piece",
     "coaching": {
-      "attack": 13,
-      "defence": 15,
-      "setPiece": 18,
-      "fitness": 14,
-      "manManagement": 15
+      "attack": 73,
+      "defence": 70,
+      "setPiece": 73,
+      "technical": 83,
+      "manManagement": 77
+    },
+    "speciality": "attack"
+  },
+  {
+    "id": "toulouse-nicolas-antoine",
+    "firstName": "Nicolas",
+    "lastName": "Antoine",
+    "age": 39,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 84,
+      "recovery": 81
     }
   },
   {
-    "id": "toulouse-scout-remi-lasserre",
-    "firstName": "Remi",
-    "lastName": "Lasserre",
-    "age": 47,
+    "id": "toulouse-julien-bardy",
+    "firstName": "Julien",
+    "lastName": "Bardy",
+    "age": 37,
     "nationality": "France",
     "clubId": "toulouse",
-    "reputation": 14,
-    "role": "scout",
-    "homeRegion": "France",
-    "scouting": {
-      "judgingPlayerAbility": 16,
-      "judgingPlayerPotential": 17,
-      "regionKnowledge": 18
-    }
-  },
-  {
-    "id": "toulouse-physio-camille-durand",
-    "firstName": "Camille",
-    "lastName": "Durand",
-    "age": 36,
-    "nationality": "France",
-    "clubId": "toulouse",
-    "reputation": 13,
     "role": "physio",
     "medical": {
-      "physiotherapy": 17,
-      "injuryPrevention": 17
+      "treatment": 81,
+      "injuryPrevention": 84
     }
+  },
+  {
+    "id": "toulouse-bernard-goutta",
+    "firstName": "Bernard",
+    "lastName": "Goutta",
+    "age": 48,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 78,
+      "judgingPotential": 74,
+      "regionKnowledge": 71
+    },
+    "homeRegion": "France"
   }
 ]

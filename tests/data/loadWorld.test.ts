@@ -6,15 +6,26 @@ describe('loadWorld', () => {
     const world = loadWorld();
 
     expect(Object.keys(world.clubs)).toHaveLength(3);
-    expect(Object.keys(world.players)).toHaveLength(73);
-    expect(Object.keys(world.staff)).toHaveLength(12);
+    expect(Object.keys(world.players)).toHaveLength(74);
+    expect(Object.keys(world.staff)).toHaveLength(15);
     expect(Object.keys(world.competitions)).toHaveLength(3);
-    expect(Object.keys(world.fixtures)).toHaveLength(1);
+    expect(Object.keys(world.seasons)).toHaveLength(1);
+    expect(Object.keys(world.fixtures)).toHaveLength(3);
 
     // Nothing simulated yet - these fill up during a career.
     expect(world.matchResults).toEqual({});
-    expect(world.transferOffers).toEqual({});
+    expect(world.negotiationOffers).toEqual({});
+    expect(world.newsItems).toEqual({});
+    expect(world.contracts).toEqual({});
     expect(world.managers).toEqual({});
+  });
+
+  it('derives each fixture game day from its authored real date', () => {
+    const world = loadWorld();
+    for (const fixture of Object.values(world.fixtures)) {
+      expect(fixture!.date.day).toBeGreaterThanOrEqual(1);
+      expect(fixture!.realDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it('keys every collection by the entity id', () => {

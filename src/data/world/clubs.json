@@ -6,17 +6,16 @@
     "leagueCompetitionId": "urc",
     "colorPrimary": "#00337F",
     "colorSecondary": "#FFFFFF",
-    "budget": {
-      "transfer": 4200000,
-      "wageRemaining": 24000
+    "finances": {
+      "wageBudgetPerWeek": 230000,
+      "availableFunds": 4200000
     },
-    "reputation": 19,
-    "boardExpectation": "title-challenge",
     "facilities": {
-      "training": 19,
-      "youth": 18,
-      "medical": 18
+      "training": 93,
+      "youth": 90,
+      "medical": 90
     },
+    "reputation": 92,
     "squadPlayerIds": [
       "leinster-jamison-gibson-park",
       "leinster-luke-mcgrath",
@@ -47,8 +46,9 @@
     "staffIds": [
       "leinster-leo-cullen",
       "leinster-jacques-nienaber",
-      "leinster-scout-donal-byrne",
-      "leinster-physio-aoife-clarke"
+      "leinster-cillian-reardon",
+      "leinster-garreth-farrell",
+      "leinster-peter-smyth"
     ]
   },
   {
@@ -58,17 +58,16 @@
     "leagueCompetitionId": "urc",
     "colorPrimary": "#C8102E",
     "colorSecondary": "#1D1D1B",
-    "budget": {
-      "transfer": 3200000,
-      "wageRemaining": 17000
+    "finances": {
+      "wageBudgetPerWeek": 175000,
+      "availableFunds": 3200000
     },
-    "reputation": 17,
-    "boardExpectation": "title-challenge",
     "facilities": {
-      "training": 17,
-      "youth": 17,
-      "medical": 16
+      "training": 84,
+      "youth": 84,
+      "medical": 80
     },
+    "reputation": 84,
     "squadPlayerIds": [
       "munster-conor-murray",
       "munster-craig-casey",
@@ -80,6 +79,7 @@
       "munster-calvin-nash",
       "munster-shane-daly",
       "munster-patrick-campbell",
+      "munster-mike-haley",
       "munster-niall-scannell",
       "munster-diarmuid-barron",
       "munster-dave-kilcoyne",
@@ -97,9 +97,10 @@
     ],
     "staffIds": [
       "munster-ian-costello",
-      "munster-coach-mike-prendergast",
-      "munster-scout-fergal-hoey",
-      "munster-physio-sean-mcnamara"
+      "munster-denis-leamy",
+      "munster-aled-walters",
+      "munster-damien-mordan",
+      "munster-fergal-duffy"
     ]
   },
   {
@@ -109,17 +110,16 @@
     "leagueCompetitionId": "top14",
     "colorPrimary": "#CC0000",
     "colorSecondary": "#000000",
-    "budget": {
-      "transfer": 6500000,
-      "wageRemaining": 32000
+    "finances": {
+      "wageBudgetPerWeek": 290000,
+      "availableFunds": 6500000
     },
-    "reputation": 20,
-    "boardExpectation": "trophy-required",
     "facilities": {
-      "training": 20,
-      "youth": 19,
-      "medical": 19
+      "training": 96,
+      "youth": 94,
+      "medical": 93
     },
+    "reputation": 96,
     "squadPlayerIds": [
       "toulouse-antoine-dupont",
       "toulouse-paul-graou",
@@ -148,9 +148,10 @@
     ],
     "staffIds": [
       "toulouse-ugo-mola",
-      "toulouse-coach-jean-bouilhou",
-      "toulouse-scout-remi-lasserre",
-      "toulouse-physio-camille-durand"
+      "toulouse-clement-poitrenaud",
+      "toulouse-nicolas-antoine",
+      "toulouse-julien-bardy",
+      "toulouse-bernard-goutta"
     ]
   }
 ]

@@ -4,6 +4,79 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-05 — Data model rework for design brief v2
+`rugby-manager-design-brief-v2.md` supersedes the original brief and changes
+the domain model substantially. Taken as one breaking change while no UI and no
+real saves existed, so correctness was prioritised over migration convenience.
+
+### Changed
+- **Attributes**: 23 on a 1-20 scale become 10 on 0-99, modelled as a
+  discriminated union on `unit` — forwards carry scrummaging, lineout,
+  carrying and breakdown; backs carry passing, kicking and ball handling; both
+  share six general attributes. Reading a back's scrummaging is now a compile
+  error rather than a meaningless zero.
+- **Positions**: 13 codes collapse to 10, grouping close variants (props,
+  locks, centres). A player has one position; a teamsheet still has 15
+  jerseys, which stay a separate concept.
+- **Overall rating is derived, never stored.** `currentAbility` is gone;
+  `calculateOverall` weights attributes per position, and those weights are
+  asserted to sum to 1 so ratings stay comparable across positions. This
+  closes the known simplification recorded in ROADMAP — development now moves
+  attributes and the rating follows, instead of the two drifting apart.
+- **Condition splits in two**: Fitness is persistent on the player, Energy is
+  in-match only and never persisted. Matches report `minutesPlayed` and
+  `fitnessDeltas` rather than mutating anyone.
+- **Recruitment loses transfer fees entirely**, matching rugby's actual model.
+  `TransferOffer` becomes `NegotiationOffer` with a start date and a response
+  deadline; a player can only be approached once his deal is expiring, and a
+  pre-contract cannot begin before it ends.
+- Contracts cover staff as well as players, through a subject union.
+- Club finances reshaped to a weekly wage budget and available funds; board
+  expectations dropped as v2 scope. Facilities and reputation are retained as
+  schema fields but nothing reads them, which the schema now says out loud.
+- `Manager` reshaped to name, age, nationality, background and club.
+- Save version 3.
+
+### Added
+- Persistent injuries with a duration in days and a severity, embedded on the
+  player rather than kept as a separate keyed collection — a standalone record
+  would need its `playerId` to agree with the player it hangs off, and
+  embedding makes that disagreement unrepresentable.
+- `internationalEligibility` on Player, international windows on Season, and
+  squad selection that leaves released players out.
+- Season entity and real-calendar fixtures for 2025/26. `realDate` is
+  authored, `date` is derived by `loadWorld` from the season anchor, and
+  `assertWorldIntegrity` asserts the two agree. Date arithmetic is integer
+  based rather than going through JS `Date`, which would drag in timezone
+  behaviour that could shift a fixture across a day boundary.
+- `TacticSet` and the tactics matchup matrix in `config.ts`. **The matrix is
+  not yet wired into `simulateMatch`** — that is follow-up.
+- `NewsItem`, `fitnessTrainer` as a fourth staff category, and staff quality
+  helpers per category.
+- Integrity checks for the new relationships: position/unit agreement, one
+  contract per subject across players and staff, fixture date consistency,
+  non-overlapping international windows, and offer deadlines.
+- 172 tests, including new suites for the derived overall rating and the
+  calendar.
+
+### Removed
+- `/src/engine/market/transfers.ts` in full — asking prices, offer evaluation
+  and squad-cover reasoning all modelled club-to-club fee negotiation, which
+  the game no longer has. Market value went with it; wage demands remain.
+
+### Migration
+- The v2 → v3 migration **refuses old saves** with an explanation rather than
+  converting them. Nothing carries across faithfully: the attribute system,
+  its scale, the position list and the entire transfer mechanic all changed. A
+  best-effort mapping would fabricate attribute values nobody authored and
+  return a save that looks migrated but is invented. Refusing is explicit,
+  which is what the style guide asks for — silent breakage is what it forbids.
+
+### Verification
+Calibration held through the rewrite: 2,000 sims give ~24.2 points and ~2.81
+tries a side, 78% conversions, 58.8% home wins, 2.1% draws, 0.86 yellows and
+0.94 injuries a match — materially unchanged from before the attribute remap.
+
 ## 2026-08-04 — Phase 3: transfers and contracts
 Completes Phase 3 (Squad Management).
 

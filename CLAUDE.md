@@ -10,10 +10,13 @@ a squad: selection, tactics, training, transfers/contracts, and match outcomes,
 without directly controlling on-field action.
 
 ## Design documents (read these)
-Three companion docs at the repo root govern this project and should be treated
+Companion docs at the repo root govern this project and should be treated
 as binding, not aspirational:
-- `rugby-manager-design-brief.md` — game design: core loop, v1 feature list,
-  what's explicitly out of scope, and the data model sketch.
+- **`rugby-manager-design-brief-v2.md` — the current brief. It supersedes the
+  original entirely; where they disagree, v2 wins.** Core loop, v1 feature
+  list, what's out of scope, the tactics matrix, and the data model sketch.
+- `rugby-manager-design-brief.md` — the superseded original. Kept for history
+  only; do not build against it.
 - `rugby-manager-style-guide-ui.md` — UI design tokens and component rules
   ("Floodlit matchday" direction, color tokens, the hoop device, layout).
 - `rugby-manager-style-guide-code.md` — the authoritative source for stack,
@@ -56,16 +59,17 @@ Repo structure (code style guide §2):
 ```
 /src
   /engine        Pure TypeScript simulation. NO React, NO DOM, NO imports from /ui.
-    /match       Box-score simulator, event generation
-    /season      Calendar, fixtures, tables, cup draws
-    /market      Transfers, contracts, AI club behavior
-    /people      Player development, aging, retirement, regens
+    /match       Box-score simulator, selection, team ratings
+    /season      Calendar (real date <-> game day), international windows
+    /market      Wages, contracts, negotiation offers
+    /people      Development, training, staff quality, derived overall rating
     /rng         Seeded random (mulberry32)
     types.ts     Domain types - single source of truth, derived from /data/schemas
-    config.ts    Tuning constants (fatigue, injury, attribute weights) - no magic numbers
+    config.ts    Tuning constants (fitness, energy, injury, tactics, weights)
+    worldIntegrity.ts  Cross-reference checks, run on content AND on saves
   /data
     /schemas     Zod schemas - the actual contract; types.ts re-exports z.infer of these
-    /world       JSON world data (competitions, clubs, players, fixtures)
+    /world       JSON world data (competitions, seasons, clubs, players, staff, fixtures)
   /state         Zustand stores; the bridge between engine and UI
   /ui
     /components  Reusable pieces (DataTable, PlayerCard, Hoop, Panel...)
@@ -77,35 +81,52 @@ Repo structure (code style guide §2):
 
 IDs are branded (`PlayerId`, `ClubId`, etc., via Zod `.brand()`) to prevent
 cross-assignment. Anything with variants uses a discriminated union with an
-exhaustive switch (`MatchEvent`, `Competition['type']`, `TransferOffer['status']`).
+exhaustive switch (`MatchEvent`, `Competition['type']`,
+`NegotiationOffer['status']`, `PlayerAttributes['unit']`).
 World state is treated as immutable — engine functions return new objects.
 Game dates are `{ season, day }`, never JS `Date` (that's reserved for
-real-world save timestamps).
+real-world save timestamps); `Fixture.realDate` is an ISO **string**.
+
+### Model rules that are easy to get wrong
+- **Attributes are 0-99 and split by unit.** `PlayerAttributes` is a
+  discriminated union: forwards carry `scrummaging/lineout/carrying/breakdown`,
+  backs carry `passing/kicking/ballHandling`, and both share six general
+  attributes. Narrow on `attributes.unit` before reading a unit-specific one.
+- **Overall rating is derived, never stored.** `calculateOverall(player)` in
+  `/engine/people/overall.ts` weights attributes per position using
+  `POSITION_ATTRIBUTE_WEIGHTS`. Those weights must sum to 1 per position —
+  `assertWeightsNormalised()` checks it, and a test enforces it.
+- **Fitness and Energy are different things.** Fitness is persistent, 0-100,
+  on the player, and matches report a `fitnessDeltas` cost. Energy is in-match
+  only and is *never* written back to a player or a save.
+- **A player has one position; a teamsheet has 15 jerseys.** `SelectedPlayer`
+  carries the shirt he was picked in, which is what ratings split the pack by.
+- **No transfer fees, no mid-contract transfers.** Recruitment is contract
+  negotiation only: a player is approachable once his deal is expiring, and a
+  pre-contract cannot start before it ends. There is no market *value* in the
+  codebase, only wage demands.
+- **`Fixture.realDate` is authored; `Fixture.date` is derived** by `loadWorld`
+  from the season anchor, and `assertWorldIntegrity` asserts they agree.
 
 Build order (code style guide §10): engine + data model → headless season sim
 passing tests → box-score match engine → transfers/scouting → UI screens →
 polish.
 
-Phase 1 (Core Foundations) is complete: project setup, directory structure,
-domain types + Zod schemas, stub JSON data for 3 real clubs, the seeded RNG,
-tuning config, `loadWorld()`, `createNewGame()`, and the save/load system with
-versioned migrations.
+**Current state.** The data model is on design brief v2 (save version 3).
+Working: world loading and integrity checks, the seeded RNG, derived overall
+ratings, the calendar (real date ↔ game day, international windows), the
+box-score match engine with Energy/Fitness/minutes/injury durations, player
+development and training, wages, contracts (players *and* staff), and contract
+negotiation. `createNewGame()` generates contracts at kickoff.
 
-Phase 2 (Match Engine) has its simulator: `simulateMatch(fixture, world, rng)`
-is a pure function returning a `MatchResult`, with matchday selection and team
-ratings in `/src/engine/match`. It does not apply results — fatigue, injuries,
-and table movement are Phase 4 season-loop work.
+Not built: the day-by-day advance loop and halt conditions, league tables,
+applying match results to the world, tactics wired into match outcomes,
+scouting behaviour, news generation, and the entire UI and state layer.
 
-Phase 3 (Squad Management) is complete: age-curve development and training
-focus in `/src/engine/people`, and valuation, contracts, and AI transfer
-negotiation in `/src/engine/market`. Contracts are generated at new-game time
-rather than shipped as content. Negotiation is single-round — applying an
-accepted transfer, AI-initiated bids, and scouting all need the season clock,
-so they belong with Phase 4. No season calendar, UI, or state management yet.
-
-Money is weekly throughout (`Contract.wagePerWeek`, `Club.budget.wageRemaining`)
-and deliberately rugby-scale: top wages around €11k/week, fees topping out near
-€1.3M, because union fees are modest and many moves happen at contract expiry.
+Money is weekly throughout (`Contract.wagePerWeek`,
+`Club.finances.wageBudgetPerWeek`) and deliberately rugby-scale: top wages
+around €10k/week (~€510k/year), because union money is modest and nearly all
+moves happen at contract expiry for no fee.
 
 ## Workflow
 - Before implementing a feature of meaningful size, enter plan mode and write/update
@@ -115,11 +136,17 @@ and deliberately rugby-scale: top wages around €11k/week, fees topping out nea
 - Prefer running single/targeted tests over the full suite during iteration.
 
 ## Match simulation
-- Match results are generated by a stats-driven box-score sim engine, not manual
-  play or visual/text commentary — staged reveal (20'/HT/60'/FT) instead.
-- The engine emits an ordered `MatchEvent[]` log even though v1 only renders
-  aggregates, so staged reveal works now and commentary can be layered on later
-  without changing the simulator.
+- Match results are generated by a stats-driven box-score sim engine. You never
+  watch or intervene: you pick a 23, set tactics, simulate, and get a score, a
+  box score and an ordered event list.
+- The box score is **derived from** the ordered `MatchEvent[]` log rather than
+  rolled alongside it, so the two can never disagree and the post-match event
+  list is real rather than reconstructed. Do not collapse the engine to "just
+  final numbers".
+- Tactics counter each other through a matchup matrix
+  (`ATTACK_VS_DEFENCE`, `BREAKDOWN_VS_ATTACK`, `GAMEPLAN_EFFECTS` in
+  `config.ts`), never as flat bonuses. The matrix exists but **is not yet wired
+  into `simulateMatch`** — that is the next piece of match-engine work.
 - See ROADMAP.md "Match Engine" section for current design status.
 
 ## Gotchas / decisions
@@ -130,11 +157,18 @@ and deliberately rugby-scale: top wages around €11k/week, fees topping out nea
 - Rugby bonus-point scoring for league competitions: 4 pts win / 2 draw / 0
   loss, +1 try bonus at 4+ tries, +1 losing bonus within a losing margin
   (values are per-competition, see `/src/data/world/competitions.json`).
-- Attribute values render on a 1–20 scale; current/potential ability use a
-  wider 1–200 scale (FM-style overall rating) — these are deliberately
-  different scales, don't conflate them.
+- Everything player-facing is one 0–99 scale: attributes, `potential`, staff
+  ratings, club reputation, and the derived overall. There is no second scale
+  to conflate it with any more.
 - `Club.leagueCompetitionId` is the club's *league* only. Cup participation is
   derived from qualification rules each season, never stored on the club.
+- `Club.facilities` and `Club.reputation` are retained schema fields that
+  nothing reads in v1 — club star ratings are out of scope. Don't go looking
+  for the consumer.
+- Injury is embedded on the player rather than being its own keyed collection,
+  even though the brief's sketch lists it separately. A standalone record would
+  need `injury.playerId` to agree with the player it hangs off; embedding makes
+  that disagreement unrepresentable.
 - Two unrelated version numbers exist in persistence: Dexie's `version(1)` is
   the IndexedDB table schema, while `saveVersion` is the shape of the game data
   inside the row. Only `saveVersion` needs a migration when the domain model

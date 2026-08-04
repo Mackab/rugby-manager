@@ -1,14 +1,34 @@
 [
   {
-    "id": "fx-leinster-munster-r1",
+    "id": "urc-r1-leinster-munster",
     "competitionId": "urc",
+    "seasonNumber": 1,
     "round": 1,
-    "date": {
-      "season": 1,
-      "day": 1
-    },
+    "realDate": "2025-10-04",
     "homeClubId": "leinster",
     "awayClubId": "munster",
+    "status": "scheduled",
+    "resultId": null
+  },
+  {
+    "id": "urc-r2-munster-leinster",
+    "competitionId": "urc",
+    "seasonNumber": 1,
+    "round": 2,
+    "realDate": "2025-12-27",
+    "homeClubId": "munster",
+    "awayClubId": "leinster",
+    "status": "scheduled",
+    "resultId": null
+  },
+  {
+    "id": "cc-r1-toulouse-leinster",
+    "competitionId": "champions-cup",
+    "seasonNumber": 1,
+    "round": 1,
+    "realDate": "2026-01-17",
+    "homeClubId": "toulouse",
+    "awayClubId": "leinster",
     "status": "scheduled",
     "resultId": null
   }

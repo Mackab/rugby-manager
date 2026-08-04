@@ -4,12 +4,10 @@
 // cannot drift (code style guide §6).
 import type { z } from 'zod';
 import type {
-  abilityRangeSchema,
-  abilityValueSchema,
+  attackTacticSchema,
   attributeRangeSchema,
   attributeValueSchema,
-  boardExpectationSchema,
-  careerStintSchema,
+  breakdownTacticSchema,
   clubFacilitiesSchema,
   clubIdSchema,
   clubSchema,
@@ -19,39 +17,51 @@ import type {
   competitionSchema,
   contractIdSchema,
   contractSchema,
+  contractSubjectSchema,
+  defenceTacticSchema,
+  fitnessAttributesSchema,
   fixtureIdSchema,
   fixtureSchema,
   fixtureStatusSchema,
   gameDateSchema,
+  gameplanTacticSchema,
+  generatedInjurySchema,
+  injurySchema,
+  injurySeveritySchema,
+  internationalWindowSchema,
   leaguePointsSystemSchema,
+  managerBackgroundSchema,
   managerIdSchema,
   managerSchema,
   matchEventSchema,
-  matchFormResultSchema,
   matchPhaseScoreSchema,
   matchResultIdSchema,
   matchResultSchema,
   medicalAttributesSchema,
-  mentalAttributesSchema,
-  physicalAttributesSchema,
+  negotiationOfferIdSchema,
+  negotiationOfferSchema,
+  newsItemIdSchema,
+  newsItemSchema,
+  newsItemTypeSchema,
   playerAttributesSchema,
   playerIdSchema,
-  playerInjuryStatusSchema,
   playerSchema,
   positionSchema,
   promotionRelegationRulesSchema,
+  realDateSchema,
   saveGameIdSchema,
   saveGameSchema,
   scoutedAttributesSchema,
   scoutingAttributesSchema,
   scoutReportIdSchema,
   scoutReportSchema,
+  seasonIdSchema,
+  seasonSchema,
   staffIdSchema,
   staffSchema,
+  tacticSetSchema,
   teamMatchStatsSchema,
-  technicalAttributesSchema,
-  transferOfferIdSchema,
-  transferOfferSchema,
+  unitSchema,
   worldStateSchema,
 } from '../data/schemas';
 
@@ -60,70 +70,82 @@ export type PlayerId = z.infer<typeof playerIdSchema>;
 export type StaffId = z.infer<typeof staffIdSchema>;
 export type ClubId = z.infer<typeof clubIdSchema>;
 export type CompetitionId = z.infer<typeof competitionIdSchema>;
+export type SeasonId = z.infer<typeof seasonIdSchema>;
 export type ContractId = z.infer<typeof contractIdSchema>;
 export type FixtureId = z.infer<typeof fixtureIdSchema>;
 export type MatchResultId = z.infer<typeof matchResultIdSchema>;
-export type TransferOfferId = z.infer<typeof transferOfferIdSchema>;
+export type NegotiationOfferId = z.infer<typeof negotiationOfferIdSchema>;
 export type ScoutReportId = z.infer<typeof scoutReportIdSchema>;
+export type NewsItemId = z.infer<typeof newsItemIdSchema>;
 export type ManagerId = z.infer<typeof managerIdSchema>;
 export type SaveGameId = z.infer<typeof saveGameIdSchema>;
 
 // --- Shared primitives ---
 export type GameDate = z.infer<typeof gameDateSchema>;
+export type RealDate = z.infer<typeof realDateSchema>;
 export type Position = z.infer<typeof positionSchema>;
+export type Unit = z.infer<typeof unitSchema>;
 export type AttributeValue = z.infer<typeof attributeValueSchema>;
 export type AttributeRange = z.infer<typeof attributeRangeSchema>;
-export type AbilityValue = z.infer<typeof abilityValueSchema>;
-export type AbilityRange = z.infer<typeof abilityRangeSchema>;
-export type PhysicalAttributes = z.infer<typeof physicalAttributesSchema>;
-export type TechnicalAttributes = z.infer<typeof technicalAttributesSchema>;
-export type MentalAttributes = z.infer<typeof mentalAttributesSchema>;
-export type PlayerAttributes = z.infer<typeof playerAttributesSchema>;
-export type MatchFormResult = z.infer<typeof matchFormResultSchema>;
 
 // --- Player ---
-export type PlayerInjuryStatus = z.infer<typeof playerInjuryStatusSchema>;
+export type PlayerAttributes = z.infer<typeof playerAttributesSchema>;
+export type ForwardAttributes = Extract<PlayerAttributes, { unit: 'forward' }>;
+export type BackAttributes = Extract<PlayerAttributes, { unit: 'back' }>;
+export type InjurySeverity = z.infer<typeof injurySeveritySchema>;
+export type Injury = z.infer<typeof injurySchema>;
 export type Player = z.infer<typeof playerSchema>;
 
 // --- Staff ---
 export type CoachSpeciality = z.infer<typeof coachSpecialitySchema>;
 export type CoachingAttributes = z.infer<typeof coachingAttributesSchema>;
-export type ScoutingAttributes = z.infer<typeof scoutingAttributesSchema>;
+export type FitnessAttributes = z.infer<typeof fitnessAttributesSchema>;
 export type MedicalAttributes = z.infer<typeof medicalAttributesSchema>;
+export type ScoutingAttributes = z.infer<typeof scoutingAttributesSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 
 // --- Club ---
-export type BoardExpectation = z.infer<typeof boardExpectationSchema>;
 export type ClubFacilities = z.infer<typeof clubFacilitiesSchema>;
 export type Club = z.infer<typeof clubSchema>;
 
-// --- Competition ---
+// --- Competition and season ---
 export type LeaguePointsSystem = z.infer<typeof leaguePointsSystemSchema>;
 export type PromotionRelegationRules = z.infer<typeof promotionRelegationRulesSchema>;
 export type Competition = z.infer<typeof competitionSchema>;
+export type InternationalWindow = z.infer<typeof internationalWindowSchema>;
+export type Season = z.infer<typeof seasonSchema>;
 
-// --- Contract ---
+// --- Contracts and recruitment ---
+export type ContractSubject = z.infer<typeof contractSubjectSchema>;
 export type Contract = z.infer<typeof contractSchema>;
+export type NegotiationOffer = z.infer<typeof negotiationOfferSchema>;
 
 // --- Fixture ---
 export type FixtureStatus = z.infer<typeof fixtureStatusSchema>;
 export type Fixture = z.infer<typeof fixtureSchema>;
 
-// --- Match result ---
+// --- Match ---
 export type MatchEvent = z.infer<typeof matchEventSchema>;
 export type MatchPhaseScore = z.infer<typeof matchPhaseScoreSchema>;
 export type TeamMatchStats = z.infer<typeof teamMatchStatsSchema>;
+export type GeneratedInjury = z.infer<typeof generatedInjurySchema>;
 export type MatchResult = z.infer<typeof matchResultSchema>;
 
-// --- Transfers ---
-export type TransferOffer = z.infer<typeof transferOfferSchema>;
+// --- Tactics ---
+export type AttackTactic = z.infer<typeof attackTacticSchema>;
+export type DefenceTactic = z.infer<typeof defenceTacticSchema>;
+export type BreakdownTactic = z.infer<typeof breakdownTacticSchema>;
+export type GameplanTactic = z.infer<typeof gameplanTacticSchema>;
+export type TacticSet = z.infer<typeof tacticSetSchema>;
 
 // --- Scouting ---
 export type ScoutedAttributes = z.infer<typeof scoutedAttributesSchema>;
 export type ScoutReport = z.infer<typeof scoutReportSchema>;
 
-// --- Manager ---
-export type CareerStint = z.infer<typeof careerStintSchema>;
+// --- News and manager ---
+export type NewsItemType = z.infer<typeof newsItemTypeSchema>;
+export type NewsItem = z.infer<typeof newsItemSchema>;
+export type ManagerBackground = z.infer<typeof managerBackgroundSchema>;
 export type Manager = z.infer<typeof managerSchema>;
 
 // --- Save data ---

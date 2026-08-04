@@ -5,50 +5,24 @@
     "lastName": "Dupont",
     "age": 29,
     "nationality": "France",
-    "positions": [
-      "SH"
-    ],
+    "position": "SH",
     "attributes": {
-      "physical": {
-        "pace": 17,
-        "acceleration": 16,
-        "strength": 12,
-        "stamina": 17,
-        "agility": 19,
-        "jumpReach": 12
-      },
-      "technical": {
-        "passing": 20,
-        "catching": 17,
-        "tackling": 17,
-        "rucking": 18,
-        "kickingFromHand": 17,
-        "placeKicking": 10,
-        "scrummaging": 9,
-        "lineoutThrowing": 17,
-        "lineoutJumping": 12,
-        "offload": 18
-      },
-      "mental": {
-        "workRate": 20,
-        "decisionMaking": 20,
-        "positioning": 17,
-        "composure": 17,
-        "leadership": 18,
-        "discipline": 17,
-        "determination": 16
-      }
+      "unit": "back",
+      "stamina": 92,
+      "speed": 86,
+      "strength": 70,
+      "intelligence": 94,
+      "defence": 78,
+      "tackling": 83,
+      "passing": 99,
+      "kicking": 83,
+      "ballHandling": 96
     },
-    "currentAbility": 194,
-    "potentialAbility": 198,
-    "fatigue": 0,
-    "morale": 80,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 93,
+    "fitness": 89,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-paul-graou",
@@ -56,50 +30,24 @@
     "lastName": "Graou",
     "age": 24,
     "nationality": "France",
-    "positions": [
-      "SH"
-    ],
+    "position": "SH",
     "attributes": {
-      "physical": {
-        "pace": 11,
-        "acceleration": 11,
-        "strength": 6,
-        "stamina": 10,
-        "agility": 14,
-        "jumpReach": 4
-      },
-      "technical": {
-        "passing": 19,
-        "catching": 10,
-        "tackling": 10,
-        "rucking": 11,
-        "kickingFromHand": 10,
-        "placeKicking": 10,
-        "scrummaging": 3,
-        "lineoutThrowing": 11,
-        "lineoutJumping": 4,
-        "offload": 12
-      },
-      "mental": {
-        "workRate": 16,
-        "decisionMaking": 16,
-        "positioning": 12,
-        "composure": 11,
-        "leadership": 11,
-        "discipline": 12,
-        "determination": 10
-      }
+      "unit": "back",
+      "stamina": 62,
+      "speed": 65,
+      "strength": 42,
+      "intelligence": 74,
+      "defence": 54,
+      "tackling": 59,
+      "passing": 77,
+      "kicking": 58,
+      "ballHandling": 70
     },
-    "currentAbility": 134,
-    "potentialAbility": 137,
-    "fatigue": 0,
-    "morale": 79,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 73,
+    "fitness": 97,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-romain-ntamack",
@@ -107,50 +55,24 @@
     "lastName": "Ntamack",
     "age": 26,
     "nationality": "France",
-    "positions": [
-      "FH"
-    ],
+    "position": "FH",
     "attributes": {
-      "physical": {
-        "pace": 16,
-        "acceleration": 18,
-        "strength": 12,
-        "stamina": 16,
-        "agility": 16,
-        "jumpReach": 13
-      },
-      "technical": {
-        "passing": 20,
-        "catching": 17,
-        "tackling": 16,
-        "rucking": 17,
-        "kickingFromHand": 20,
-        "placeKicking": 20,
-        "scrummaging": 8,
-        "lineoutThrowing": 18,
-        "lineoutJumping": 11,
-        "offload": 16
-      },
-      "mental": {
-        "workRate": 16,
-        "decisionMaking": 20,
-        "positioning": 18,
-        "composure": 17,
-        "leadership": 17,
-        "discipline": 17,
-        "determination": 17
-      }
+      "unit": "back",
+      "stamina": 82,
+      "speed": 84,
+      "strength": 72,
+      "intelligence": 99,
+      "defence": 79,
+      "tackling": 76,
+      "passing": 96,
+      "kicking": 99,
+      "ballHandling": 90
     },
-    "currentAbility": 187,
-    "potentialAbility": 192,
-    "fatigue": 0,
-    "morale": 71,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 95,
+    "fitness": 91,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-thomas-ramos",
@@ -158,51 +80,24 @@
     "lastName": "Ramos",
     "age": 29,
     "nationality": "France",
-    "positions": [
-      "FH",
-      "FB"
-    ],
+    "position": "FB",
     "attributes": {
-      "physical": {
-        "pace": 16,
-        "acceleration": 18,
-        "strength": 13,
-        "stamina": 16,
-        "agility": 18,
-        "jumpReach": 13
-      },
-      "technical": {
-        "passing": 20,
-        "catching": 16,
-        "tackling": 16,
-        "rucking": 16,
-        "kickingFromHand": 20,
-        "placeKicking": 20,
-        "scrummaging": 9,
-        "lineoutThrowing": 17,
-        "lineoutJumping": 11,
-        "offload": 16
-      },
-      "mental": {
-        "workRate": 17,
-        "decisionMaking": 20,
-        "positioning": 16,
-        "composure": 16,
-        "leadership": 18,
-        "discipline": 17,
-        "determination": 17
-      }
+      "unit": "back",
+      "stamina": 83,
+      "speed": 95,
+      "strength": 81,
+      "intelligence": 89,
+      "defence": 94,
+      "tackling": 87,
+      "passing": 84,
+      "kicking": 94,
+      "ballHandling": 97
     },
-    "currentAbility": 185,
-    "potentialAbility": 187,
-    "fatigue": 0,
-    "morale": 60,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 93,
+    "fitness": 98,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-pita-ahki",
@@ -210,50 +105,24 @@
     "lastName": "Ahki",
     "age": 30,
     "nationality": "New Zealand",
-    "positions": [
-      "IC"
-    ],
+    "position": "C",
     "attributes": {
-      "physical": {
-        "pace": 17,
-        "acceleration": 14,
-        "strength": 16,
-        "stamina": 14,
-        "agility": 13,
-        "jumpReach": 14
-      },
-      "technical": {
-        "passing": 18,
-        "catching": 15,
-        "tackling": 17,
-        "rucking": 14,
-        "kickingFromHand": 14,
-        "placeKicking": 11,
-        "scrummaging": 7,
-        "lineoutThrowing": 15,
-        "lineoutJumping": 7,
-        "offload": 14
-      },
-      "mental": {
-        "workRate": 15,
-        "decisionMaking": 16,
-        "positioning": 13,
-        "composure": 15,
-        "leadership": 15,
-        "discipline": 14,
-        "determination": 14
-      }
+      "unit": "back",
+      "stamina": 75,
+      "speed": 80,
+      "strength": 76,
+      "intelligence": 75,
+      "defence": 80,
+      "tackling": 83,
+      "passing": 78,
+      "kicking": 61,
+      "ballHandling": 72
     },
-    "currentAbility": 158,
-    "potentialAbility": 160,
-    "fatigue": 0,
-    "morale": 83,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 78,
+    "fitness": 94,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-pierre-louis-barassi",
@@ -261,51 +130,24 @@
     "lastName": "Barassi",
     "age": 26,
     "nationality": "France",
-    "positions": [
-      "OC",
-      "IC"
-    ],
+    "position": "C",
     "attributes": {
-      "physical": {
-        "pace": 17,
-        "acceleration": 14,
-        "strength": 15,
-        "stamina": 15,
-        "agility": 14,
-        "jumpReach": 13
-      },
-      "technical": {
-        "passing": 19,
-        "catching": 14,
-        "tackling": 18,
-        "rucking": 14,
-        "kickingFromHand": 15,
-        "placeKicking": 10,
-        "scrummaging": 6,
-        "lineoutThrowing": 13,
-        "lineoutJumping": 8,
-        "offload": 15
-      },
-      "mental": {
-        "workRate": 13,
-        "decisionMaking": 17,
-        "positioning": 15,
-        "composure": 14,
-        "leadership": 14,
-        "discipline": 14,
-        "determination": 14
-      }
+      "unit": "back",
+      "stamina": 74,
+      "speed": 79,
+      "strength": 71,
+      "intelligence": 74,
+      "defence": 81,
+      "tackling": 81,
+      "passing": 77,
+      "kicking": 62,
+      "ballHandling": 74
     },
-    "currentAbility": 172,
-    "potentialAbility": 174,
-    "fatigue": 0,
-    "morale": 69,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 82,
+    "fitness": 89,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-matthis-lebel",
@@ -313,50 +155,24 @@
     "lastName": "Lebel",
     "age": 26,
     "nationality": "France",
-    "positions": [
-      "W"
-    ],
+    "position": "W",
     "attributes": {
-      "physical": {
-        "pace": 20,
-        "acceleration": 20,
-        "strength": 12,
-        "stamina": 14,
-        "agility": 19,
-        "jumpReach": 15
-      },
-      "technical": {
-        "passing": 14,
-        "catching": 17,
-        "tackling": 14,
-        "rucking": 14,
-        "kickingFromHand": 15,
-        "placeKicking": 11,
-        "scrummaging": 5,
-        "lineoutThrowing": 14,
-        "lineoutJumping": 9,
-        "offload": 15
-      },
-      "mental": {
-        "workRate": 13,
-        "decisionMaking": 15,
-        "positioning": 14,
-        "composure": 13,
-        "leadership": 15,
-        "discipline": 13,
-        "determination": 13
-      }
+      "unit": "back",
+      "stamina": 72,
+      "speed": 89,
+      "strength": 71,
+      "intelligence": 72,
+      "defence": 71,
+      "tackling": 71,
+      "passing": 63,
+      "kicking": 57,
+      "ballHandling": 80
     },
-    "currentAbility": 151,
-    "potentialAbility": 153,
-    "fatigue": 0,
-    "morale": 62,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 82,
+    "fitness": 99,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-ange-capuozzo",
@@ -364,51 +180,24 @@
     "lastName": "Capuozzo",
     "age": 25,
     "nationality": "Italy",
-    "positions": [
-      "W",
-      "FB"
-    ],
+    "position": "W",
     "attributes": {
-      "physical": {
-        "pace": 20,
-        "acceleration": 20,
-        "strength": 14,
-        "stamina": 18,
-        "agility": 20,
-        "jumpReach": 18
-      },
-      "technical": {
-        "passing": 16,
-        "catching": 20,
-        "tackling": 17,
-        "rucking": 17,
-        "kickingFromHand": 19,
-        "placeKicking": 11,
-        "scrummaging": 7,
-        "lineoutThrowing": 16,
-        "lineoutJumping": 11,
-        "offload": 18
-      },
-      "mental": {
-        "workRate": 18,
-        "decisionMaking": 16,
-        "positioning": 17,
-        "composure": 17,
-        "leadership": 16,
-        "discipline": 17,
-        "determination": 16
-      }
+      "unit": "back",
+      "stamina": 83,
+      "speed": 99,
+      "strength": 82,
+      "intelligence": 81,
+      "defence": 83,
+      "tackling": 86,
+      "passing": 74,
+      "kicking": 74,
+      "ballHandling": 97
     },
-    "currentAbility": 178,
-    "potentialAbility": 183,
-    "fatigue": 0,
-    "morale": 70,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 94,
+    "fitness": 93,
+    "injury": null,
+    "internationalEligibility": "Italy",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-juan-cruz-mallia",
@@ -416,51 +205,24 @@
     "lastName": "Mallia",
     "age": 27,
     "nationality": "Argentina",
-    "positions": [
-      "FB",
-      "W"
-    ],
+    "position": "FB",
     "attributes": {
-      "physical": {
-        "pace": 20,
-        "acceleration": 20,
-        "strength": 12,
-        "stamina": 15,
-        "agility": 18,
-        "jumpReach": 13
-      },
-      "technical": {
-        "passing": 14,
-        "catching": 19,
-        "tackling": 13,
-        "rucking": 13,
-        "kickingFromHand": 16,
-        "placeKicking": 14,
-        "scrummaging": 5,
-        "lineoutThrowing": 14,
-        "lineoutJumping": 8,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 14,
-        "decisionMaking": 13,
-        "positioning": 14,
-        "composure": 15,
-        "leadership": 14,
-        "discipline": 15,
-        "determination": 15
-      }
+      "unit": "back",
+      "stamina": 74,
+      "speed": 83,
+      "strength": 68,
+      "intelligence": 75,
+      "defence": 81,
+      "tackling": 75,
+      "passing": 72,
+      "kicking": 85,
+      "ballHandling": 82
     },
-    "currentAbility": 159,
-    "potentialAbility": 163,
-    "fatigue": 0,
-    "morale": 75,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 84,
+    "fitness": 95,
+    "injury": null,
+    "internationalEligibility": "Argentina",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-dimitri-delibes",
@@ -468,50 +230,24 @@
     "lastName": "Delibes",
     "age": 24,
     "nationality": "France",
-    "positions": [
-      "W"
-    ],
+    "position": "W",
     "attributes": {
-      "physical": {
-        "pace": 18,
-        "acceleration": 18,
-        "strength": 9,
-        "stamina": 10,
-        "agility": 15,
-        "jumpReach": 11
-      },
-      "technical": {
-        "passing": 11,
-        "catching": 16,
-        "tackling": 10,
-        "rucking": 11,
-        "kickingFromHand": 13,
-        "placeKicking": 11,
-        "scrummaging": 1,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 5,
-        "offload": 10
-      },
-      "mental": {
-        "workRate": 11,
-        "decisionMaking": 10,
-        "positioning": 11,
-        "composure": 10,
-        "leadership": 12,
-        "discipline": 11,
-        "determination": 10
-      }
+      "unit": "back",
+      "stamina": 60,
+      "speed": 81,
+      "strength": 53,
+      "intelligence": 60,
+      "defence": 60,
+      "tackling": 58,
+      "passing": 52,
+      "kicking": 50,
+      "ballHandling": 66
     },
-    "currentAbility": 126,
-    "potentialAbility": 127,
-    "fatigue": 0,
-    "morale": 63,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 71,
+    "fitness": 89,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-julien-marchand",
@@ -519,50 +255,25 @@
     "lastName": "Marchand",
     "age": 28,
     "nationality": "France",
-    "positions": [
-      "HK"
-    ],
+    "position": "HK",
     "attributes": {
-      "physical": {
-        "pace": 10,
-        "acceleration": 13,
-        "strength": 20,
-        "stamina": 15,
-        "agility": 15,
-        "jumpReach": 15
-      },
-      "technical": {
-        "passing": 15,
-        "catching": 16,
-        "tackling": 19,
-        "rucking": 15,
-        "kickingFromHand": 8,
-        "placeKicking": 6,
-        "scrummaging": 20,
-        "lineoutThrowing": 20,
-        "lineoutJumping": 16,
-        "offload": 16
-      },
-      "mental": {
-        "workRate": 17,
-        "decisionMaking": 15,
-        "positioning": 17,
-        "composure": 15,
-        "leadership": 16,
-        "discipline": 15,
-        "determination": 17
-      }
+      "unit": "forward",
+      "stamina": 81,
+      "speed": 71,
+      "strength": 94,
+      "intelligence": 87,
+      "defence": 88,
+      "tackling": 87,
+      "scrummaging": 96,
+      "lineout": 99,
+      "carrying": 86,
+      "breakdown": 90
     },
-    "currentAbility": 182,
-    "potentialAbility": 187,
-    "fatigue": 0,
-    "morale": 83,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 92,
+    "fitness": 97,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-peato-mauvaka",
@@ -570,50 +281,25 @@
     "lastName": "Mauvaka",
     "age": 27,
     "nationality": "France",
-    "positions": [
-      "HK"
-    ],
+    "position": "HK",
     "attributes": {
-      "physical": {
-        "pace": 10,
-        "acceleration": 12,
-        "strength": 20,
-        "stamina": 16,
-        "agility": 16,
-        "jumpReach": 17
-      },
-      "technical": {
-        "passing": 16,
-        "catching": 16,
-        "tackling": 19,
-        "rucking": 15,
-        "kickingFromHand": 8,
-        "placeKicking": 6,
-        "scrummaging": 20,
-        "lineoutThrowing": 20,
-        "lineoutJumping": 15,
-        "offload": 17
-      },
-      "mental": {
-        "workRate": 16,
-        "decisionMaking": 15,
-        "positioning": 15,
-        "composure": 16,
-        "leadership": 16,
-        "discipline": 15,
-        "determination": 17
-      }
+      "unit": "forward",
+      "stamina": 78,
+      "speed": 69,
+      "strength": 94,
+      "intelligence": 88,
+      "defence": 87,
+      "tackling": 85,
+      "scrummaging": 92,
+      "lineout": 99,
+      "carrying": 86,
+      "breakdown": 90
     },
-    "currentAbility": 192,
-    "potentialAbility": 193,
-    "fatigue": 0,
-    "morale": 79,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 95,
+    "fitness": 95,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-cyril-baille",
@@ -621,50 +307,25 @@
     "lastName": "Baille",
     "age": 30,
     "nationality": "France",
-    "positions": [
-      "LH"
-    ],
+    "position": "PR",
     "attributes": {
-      "physical": {
-        "pace": 10,
-        "acceleration": 11,
-        "strength": 20,
-        "stamina": 18,
-        "agility": 12,
-        "jumpReach": 16
-      },
-      "technical": {
-        "passing": 13,
-        "catching": 17,
-        "tackling": 16,
-        "rucking": 16,
-        "kickingFromHand": 9,
-        "placeKicking": 6,
-        "scrummaging": 20,
-        "lineoutThrowing": 16,
-        "lineoutJumping": 16,
-        "offload": 15
-      },
-      "mental": {
-        "workRate": 17,
-        "decisionMaking": 15,
-        "positioning": 16,
-        "composure": 15,
-        "leadership": 16,
-        "discipline": 16,
-        "determination": 16
-      }
+      "unit": "forward",
+      "stamina": 75,
+      "speed": 57,
+      "strength": 99,
+      "intelligence": 76,
+      "defence": 82,
+      "tackling": 84,
+      "scrummaging": 99,
+      "lineout": 66,
+      "carrying": 84,
+      "breakdown": 87
     },
-    "currentAbility": 180,
-    "potentialAbility": 180,
-    "fatigue": 0,
-    "morale": 62,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 91,
+    "fitness": 89,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-rodrigue-neti",
@@ -672,50 +333,25 @@
     "lastName": "Neti",
     "age": 25,
     "nationality": "France",
-    "positions": [
-      "LH"
-    ],
+    "position": "PR",
     "attributes": {
-      "physical": {
-        "pace": 6,
-        "acceleration": 9,
-        "strength": 19,
-        "stamina": 14,
-        "agility": 10,
-        "jumpReach": 13
-      },
-      "technical": {
-        "passing": 9,
-        "catching": 14,
-        "tackling": 13,
-        "rucking": 14,
-        "kickingFromHand": 4,
-        "placeKicking": 4,
-        "scrummaging": 19,
-        "lineoutThrowing": 12,
-        "lineoutJumping": 13,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 14,
-        "decisionMaking": 12,
-        "positioning": 12,
-        "composure": 14,
-        "leadership": 14,
-        "discipline": 12,
-        "determination": 12
-      }
+      "unit": "forward",
+      "stamina": 64,
+      "speed": 49,
+      "strength": 87,
+      "intelligence": 66,
+      "defence": 69,
+      "tackling": 70,
+      "scrummaging": 96,
+      "lineout": 56,
+      "carrying": 75,
+      "breakdown": 70
     },
-    "currentAbility": 153,
-    "potentialAbility": 155,
-    "fatigue": 0,
-    "morale": 84,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 83,
+    "fitness": 96,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-dorian-aldegheri",
@@ -723,50 +359,25 @@
     "lastName": "Aldegheri",
     "age": 27,
     "nationality": "France",
-    "positions": [
-      "TH"
-    ],
+    "position": "PR",
     "attributes": {
-      "physical": {
-        "pace": 6,
-        "acceleration": 8,
-        "strength": 18,
-        "stamina": 15,
-        "agility": 8,
-        "jumpReach": 14
-      },
-      "technical": {
-        "passing": 10,
-        "catching": 12,
-        "tackling": 13,
-        "rucking": 12,
-        "kickingFromHand": 5,
-        "placeKicking": 3,
-        "scrummaging": 19,
-        "lineoutThrowing": 12,
-        "lineoutJumping": 12,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 13,
-        "decisionMaking": 13,
-        "positioning": 12,
-        "composure": 14,
-        "leadership": 12,
-        "discipline": 13,
-        "determination": 13
-      }
+      "unit": "forward",
+      "stamina": 58,
+      "speed": 46,
+      "strength": 92,
+      "intelligence": 68,
+      "defence": 71,
+      "tackling": 68,
+      "scrummaging": 96,
+      "lineout": 56,
+      "carrying": 75,
+      "breakdown": 73
     },
-    "currentAbility": 152,
-    "potentialAbility": 152,
-    "fatigue": 0,
-    "morale": 71,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 85,
+    "fitness": 93,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-sipili-falatea",
@@ -774,53 +385,28 @@
     "lastName": "Falatea",
     "age": 26,
     "nationality": "France",
-    "positions": [
-      "TH"
-    ],
+    "position": "PR",
     "attributes": {
-      "physical": {
-        "pace": 4,
-        "acceleration": 6,
-        "strength": 16,
-        "stamina": 13,
-        "agility": 7,
-        "jumpReach": 10
-      },
-      "technical": {
-        "passing": 7,
-        "catching": 11,
-        "tackling": 11,
-        "rucking": 10,
-        "kickingFromHand": 3,
-        "placeKicking": 1,
-        "scrummaging": 17,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 10,
-        "offload": 10
-      },
-      "mental": {
-        "workRate": 10,
-        "decisionMaking": 11,
-        "positioning": 10,
-        "composure": 10,
-        "leadership": 9,
-        "discipline": 9,
-        "determination": 9
-      }
+      "unit": "forward",
+      "stamina": 51,
+      "speed": 40,
+      "strength": 77,
+      "intelligence": 56,
+      "defence": 55,
+      "tackling": 62,
+      "scrummaging": 83,
+      "lineout": 47,
+      "carrying": 59,
+      "breakdown": 62
     },
-    "currentAbility": 126,
-    "potentialAbility": 130,
-    "fatigue": 0,
-    "morale": 73,
+    "potential": 72,
+    "fitness": 91,
     "injury": {
-      "status": "injured",
-      "description": "Calf strain",
-      "daysRemaining": 10,
-      "severity": "minor"
+      "daysRemaining": 9,
+      "severity": "knock"
     },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-emmanuel-meafou",
@@ -828,50 +414,25 @@
     "lastName": "Meafou",
     "age": 25,
     "nationality": "France",
-    "positions": [
-      "L5"
-    ],
+    "position": "LO",
     "attributes": {
-      "physical": {
-        "pace": 11,
-        "acceleration": 12,
-        "strength": 20,
-        "stamina": 16,
-        "agility": 16,
-        "jumpReach": 20
-      },
-      "technical": {
-        "passing": 15,
-        "catching": 16,
-        "tackling": 16,
-        "rucking": 17,
-        "kickingFromHand": 10,
-        "placeKicking": 6,
-        "scrummaging": 19,
-        "lineoutThrowing": 15,
-        "lineoutJumping": 20,
-        "offload": 17
-      },
-      "mental": {
-        "workRate": 17,
-        "decisionMaking": 16,
-        "positioning": 17,
-        "composure": 15,
-        "leadership": 16,
-        "discipline": 16,
-        "determination": 16
-      }
+      "unit": "forward",
+      "stamina": 79,
+      "speed": 67,
+      "strength": 99,
+      "intelligence": 86,
+      "defence": 85,
+      "tackling": 88,
+      "scrummaging": 88,
+      "lineout": 99,
+      "carrying": 86,
+      "breakdown": 87
     },
-    "currentAbility": 181,
-    "potentialAbility": 186,
-    "fatigue": 0,
-    "morale": 66,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 96,
+    "fitness": 89,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-thibaud-flament",
@@ -879,51 +440,25 @@
     "lastName": "Flament",
     "age": 28,
     "nationality": "France",
-    "positions": [
-      "L4",
-      "L5"
-    ],
+    "position": "LO",
     "attributes": {
-      "physical": {
-        "pace": 8,
-        "acceleration": 9,
-        "strength": 18,
-        "stamina": 13,
-        "agility": 13,
-        "jumpReach": 20
-      },
-      "technical": {
-        "passing": 12,
-        "catching": 12,
-        "tackling": 12,
-        "rucking": 14,
-        "kickingFromHand": 7,
-        "placeKicking": 6,
-        "scrummaging": 16,
-        "lineoutThrowing": 12,
-        "lineoutJumping": 20,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 13,
-        "decisionMaking": 14,
-        "positioning": 14,
-        "composure": 13,
-        "leadership": 14,
-        "discipline": 13,
-        "determination": 13
-      }
+      "unit": "forward",
+      "stamina": 68,
+      "speed": 58,
+      "strength": 84,
+      "intelligence": 73,
+      "defence": 75,
+      "tackling": 73,
+      "scrummaging": 82,
+      "lineout": 94,
+      "carrying": 72,
+      "breakdown": 71
     },
-    "currentAbility": 164,
-    "potentialAbility": 167,
-    "fatigue": 0,
-    "morale": 84,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 82,
+    "fitness": 91,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-richie-arnold",
@@ -931,50 +466,25 @@
     "lastName": "Arnold",
     "age": 35,
     "nationality": "Australia",
-    "positions": [
-      "L5"
-    ],
+    "position": "LO",
     "attributes": {
-      "physical": {
-        "pace": 5,
-        "acceleration": 5,
-        "strength": 15,
-        "stamina": 9,
-        "agility": 10,
-        "jumpReach": 17
-      },
-      "technical": {
-        "passing": 11,
-        "catching": 10,
-        "tackling": 10,
-        "rucking": 11,
-        "kickingFromHand": 3,
-        "placeKicking": 3,
-        "scrummaging": 13,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 16,
-        "offload": 10
-      },
-      "mental": {
-        "workRate": 9,
-        "decisionMaking": 10,
-        "positioning": 11,
-        "composure": 11,
-        "leadership": 9,
-        "discipline": 10,
-        "determination": 10
-      }
+      "unit": "forward",
+      "stamina": 52,
+      "speed": 43,
+      "strength": 73,
+      "intelligence": 60,
+      "defence": 57,
+      "tackling": 62,
+      "scrummaging": 71,
+      "lineout": 81,
+      "carrying": 62,
+      "breakdown": 62
     },
-    "currentAbility": 145,
-    "potentialAbility": 148,
-    "fatigue": 0,
-    "morale": 61,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 70,
+    "fitness": 94,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-selevasio-tolofua",
@@ -982,51 +492,25 @@
     "lastName": "Tolofua",
     "age": 29,
     "nationality": "France",
-    "positions": [
-      "L5",
-      "L4"
-    ],
+    "position": "LO",
     "attributes": {
-      "physical": {
-        "pace": 5,
-        "acceleration": 6,
-        "strength": 16,
-        "stamina": 10,
-        "agility": 11,
-        "jumpReach": 18
-      },
-      "technical": {
-        "passing": 11,
-        "catching": 9,
-        "tackling": 9,
-        "rucking": 11,
-        "kickingFromHand": 3,
-        "placeKicking": 1,
-        "scrummaging": 14,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 16,
-        "offload": 10
-      },
-      "mental": {
-        "workRate": 9,
-        "decisionMaking": 9,
-        "positioning": 11,
-        "composure": 10,
-        "leadership": 10,
-        "discipline": 11,
-        "determination": 10
-      }
+      "unit": "forward",
+      "stamina": 58,
+      "speed": 47,
+      "strength": 70,
+      "intelligence": 58,
+      "defence": 62,
+      "tackling": 63,
+      "scrummaging": 67,
+      "lineout": 84,
+      "carrying": 64,
+      "breakdown": 58
     },
-    "currentAbility": 139,
-    "potentialAbility": 143,
-    "fatigue": 0,
-    "morale": 75,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 70,
+    "fitness": 100,
+    "injury": null,
+    "internationalEligibility": null,
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-jack-willis",
@@ -1034,50 +518,25 @@
     "lastName": "Willis",
     "age": 28,
     "nationality": "England",
-    "positions": [
-      "FL"
-    ],
+    "position": "FL",
     "attributes": {
-      "physical": {
-        "pace": 18,
-        "acceleration": 17,
-        "strength": 20,
-        "stamina": 20,
-        "agility": 18,
-        "jumpReach": 18
-      },
-      "technical": {
-        "passing": 17,
-        "catching": 17,
-        "tackling": 20,
-        "rucking": 20,
-        "kickingFromHand": 16,
-        "placeKicking": 7,
-        "scrummaging": 16,
-        "lineoutThrowing": 13,
-        "lineoutJumping": 18,
-        "offload": 17
-      },
-      "mental": {
-        "workRate": 20,
-        "decisionMaking": 19,
-        "positioning": 18,
-        "composure": 17,
-        "leadership": 17,
-        "discipline": 16,
-        "determination": 17
-      }
+      "unit": "forward",
+      "stamina": 91,
+      "speed": 80,
+      "strength": 88,
+      "intelligence": 88,
+      "defence": 90,
+      "tackling": 95,
+      "scrummaging": 81,
+      "lineout": 88,
+      "carrying": 87,
+      "breakdown": 96
     },
-    "currentAbility": 180,
-    "potentialAbility": 182,
-    "fatigue": 0,
-    "morale": 65,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 91,
+    "fitness": 100,
+    "injury": null,
+    "internationalEligibility": "England",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-francois-cros",
@@ -1085,50 +544,25 @@
     "lastName": "Cros",
     "age": 29,
     "nationality": "France",
-    "positions": [
-      "FL"
-    ],
+    "position": "FL",
     "attributes": {
-      "physical": {
-        "pace": 14,
-        "acceleration": 13,
-        "strength": 18,
-        "stamina": 19,
-        "agility": 14,
-        "jumpReach": 14
-      },
-      "technical": {
-        "passing": 14,
-        "catching": 14,
-        "tackling": 20,
-        "rucking": 17,
-        "kickingFromHand": 13,
-        "placeKicking": 7,
-        "scrummaging": 14,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 14,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 20,
-        "decisionMaking": 15,
-        "positioning": 13,
-        "composure": 13,
-        "leadership": 14,
-        "discipline": 14,
-        "determination": 14
-      }
+      "unit": "forward",
+      "stamina": 79,
+      "speed": 66,
+      "strength": 79,
+      "intelligence": 74,
+      "defence": 78,
+      "tackling": 85,
+      "scrummaging": 70,
+      "lineout": 72,
+      "carrying": 76,
+      "breakdown": 86
     },
-    "currentAbility": 173,
-    "potentialAbility": 176,
-    "fatigue": 0,
-    "morale": 69,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 80,
+    "fitness": 90,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-alexandre-roumat",
@@ -1136,51 +570,25 @@
     "lastName": "Roumat",
     "age": 25,
     "nationality": "France",
-    "positions": [
-      "FL",
-      "N8"
-    ],
+    "position": "N8",
     "attributes": {
-      "physical": {
-        "pace": 14,
-        "acceleration": 14,
-        "strength": 16,
-        "stamina": 20,
-        "agility": 14,
-        "jumpReach": 15
-      },
-      "technical": {
-        "passing": 14,
-        "catching": 14,
-        "tackling": 20,
-        "rucking": 18,
-        "kickingFromHand": 13,
-        "placeKicking": 7,
-        "scrummaging": 15,
-        "lineoutThrowing": 10,
-        "lineoutJumping": 13,
-        "offload": 13
-      },
-      "mental": {
-        "workRate": 19,
-        "decisionMaking": 17,
-        "positioning": 13,
-        "composure": 15,
-        "leadership": 14,
-        "discipline": 13,
-        "determination": 13
-      }
+      "unit": "forward",
+      "stamina": 78,
+      "speed": 68,
+      "strength": 83,
+      "intelligence": 77,
+      "defence": 78,
+      "tackling": 81,
+      "scrummaging": 70,
+      "lineout": 71,
+      "carrying": 88,
+      "breakdown": 77
     },
-    "currentAbility": 167,
-    "potentialAbility": 169,
-    "fatigue": 0,
-    "morale": 64,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 85,
+    "fitness": 96,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   },
   {
     "id": "toulouse-anthony-jelonch",
@@ -1188,50 +596,24 @@
     "lastName": "Jelonch",
     "age": 29,
     "nationality": "France",
-    "positions": [
-      "FL",
-      "N8"
-    ],
+    "position": "FL",
     "attributes": {
-      "physical": {
-        "pace": 14,
-        "acceleration": 14,
-        "strength": 17,
-        "stamina": 19,
-        "agility": 15,
-        "jumpReach": 14
-      },
-      "technical": {
-        "passing": 13,
-        "catching": 14,
-        "tackling": 19,
-        "rucking": 17,
-        "kickingFromHand": 14,
-        "placeKicking": 7,
-        "scrummaging": 14,
-        "lineoutThrowing": 11,
-        "lineoutJumping": 13,
-        "offload": 14
-      },
-      "mental": {
-        "workRate": 20,
-        "decisionMaking": 16,
-        "positioning": 14,
-        "composure": 14,
-        "leadership": 14,
-        "discipline": 13,
-        "determination": 14
-      }
+      "unit": "forward",
+      "stamina": 77,
+      "speed": 72,
+      "strength": 81,
+      "intelligence": 69,
+      "defence": 75,
+      "tackling": 82,
+      "scrummaging": 70,
+      "lineout": 73,
+      "carrying": 77,
+      "breakdown": 86
     },
-    "currentAbility": 170,
-    "potentialAbility": 172,
-    "fatigue": 0,
-    "morale": 81,
-    "injury": {
-      "status": "fit"
-    },
-    "clubId": "toulouse",
-    "isRegen": false,
-    "form": []
+    "potential": 80,
+    "fitness": 93,
+    "injury": null,
+    "internationalEligibility": "France",
+    "clubId": "toulouse"
   }
 ]

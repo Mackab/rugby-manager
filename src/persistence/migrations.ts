@@ -12,6 +12,8 @@ type RawSave = Record<string, unknown>;
 
 export type Migration = (save: RawSave) => RawSave;
 
+export class SaveMigrationError extends Error {}
+
 /** Keyed by the version being migrated *from*. */
 export const migrations: Record<number, Migration> = {
   // v1 had no staff in the world, and clubs predate both `staffIds` and the
@@ -35,9 +37,28 @@ export const migrations: Record<number, Migration> = {
       world: { ...world, staff: world.staff ?? {}, clubs: migratedClubs },
     };
   },
-};
 
-export class SaveMigrationError extends Error {}
+  // v2 -> v3 is the design brief v2 rework, and it is deliberately a refusal
+  // rather than a conversion.
+  //
+  // Nothing in a v2 save can be faithfully carried across: 23 attributes on a
+  // 1-20 scale became 10 on a 0-99 scale with different names and meanings,
+  // `currentAbility` ceased to exist in favour of a derived rating, positions
+  // collapsed into grouped ones, and every TransferOffer describes transfer
+  // fees, which the game no longer has. A best-effort mapping would invent
+  // attribute values nobody authored and hand back a save that looks migrated
+  // but is fabricated.
+  //
+  // Refusing is still explicit, which is what §6 asks for - it is silent
+  // breakage that is forbidden, not an honest "this cannot be upgraded".
+  2: () => {
+    throw new SaveMigrationError(
+      'This save was made before the squad model changed (save version 2). ' +
+        'Attributes, positions and the transfer system were all reworked, so it ' +
+        'cannot be upgraded - please start a new career.',
+    );
+  },
+};
 
 /**
  * Upgrades a raw save to the current version. Does not validate the result -

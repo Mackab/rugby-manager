@@ -2,6 +2,12 @@
 
 Status values: Not started / In progress / Blocked / Done
 
+> **2026-08-05 — the data model was reworked onto `rugby-manager-design-brief-v2.md`,
+> which supersedes the original brief.** Phases 1-3 below were built against the
+> original and their entries are kept for history; where a note describes the old
+> model (1-20 attributes, stored `currentAbility`, transfer fees), the rework
+> entry at the bottom of this file is what actually shipped.
+
 ## Phase 1 — Core Foundations
 - [x] Project scaffolding: repo structure, TS/Vite/Vitest/ESLint setup, engine/UI
       boundary + no-`Math.random` lint rules
@@ -118,16 +124,60 @@ Status values: Not started / In progress / Blocked / Done
   player's ability jump on first development. Revisit when the dataset is
   generated rather than hand-authored.
 
+## Data model rework — design brief v2 (2026-08-05)
+Done. A breaking change to schemas and world data, taken while no UI and no
+real saves existed, so correctness was prioritised over migration convenience.
+
+- [x] Attributes: 23 on a 1-20 scale → 10 on 0-99, as a discriminated union on
+      `unit`. Forwards carry scrummaging/lineout/carrying/breakdown, backs
+      passing/kicking/ballHandling, both share six general attributes.
+- [x] Positions: 13 codes → 10 grouped ones (props, locks and centres each
+      merge). One position per player; jerseys stay 15 and are a separate idea.
+- [x] `currentAbility` removed. Overall is derived per position from
+      `POSITION_ATTRIBUTE_WEIGHTS`, which are asserted to sum to 1 so ratings
+      stay comparable between a hooker and a fullback. **This closes the known
+      simplification recorded under Phase 3.**
+- [x] Fitness (persistent, on the player) split from Energy (in-match only,
+      never persisted). Matches report `fitnessDeltas` and `minutesPlayed`.
+- [x] Injuries are persistent state with a duration in days and a severity.
+- [x] `internationalEligibility` on Player, plus international windows on
+      Season and squad selection that leaves released players out.
+- [x] Season entity and real-calendar fixtures. `realDate` is authored,
+      `date` is derived, and integrity asserts they agree.
+- [x] `TacticSet`, `NewsItem`, and a reshaped `Manager` (background, age,
+      nationality; board confidence and career history dropped as v2 scope).
+- [x] Transfer fees removed entirely. `TransferOffer` → `NegotiationOffer`
+      with start date and response deadline; `/engine/market/transfers.ts`
+      deleted.
+- [x] Contracts cover staff as well as players, via a subject union.
+- [x] `fitnessTrainer` added as the fourth staff category.
+- [x] Club finances reshaped; facilities and reputation retained but unwired.
+- [x] Save version 3, with an explicitly refusing v2 → v3 migration.
+- [x] World data regenerated: 74 players, 15 staff, 3 clubs, 3 fixtures, the
+      2025/26 season with two international windows.
+
+### Deliberately deferred
+- **Tactics are modelled but not wired into match outcomes.** The matrix
+  constants exist in `config.ts`; `simulateMatch` does not consume them yet.
+  This is the next piece of match-engine work.
+- `ScoutAssignment` and scouting behaviour — needs the season clock.
+- Competition tiebreakers and playoff formats — not modelled speculatively
+  before anything consumes them.
+- Premiership and Challenge Cup — no clubs in the stub set to populate them.
+
 ## Phase 4 — Season Loop
+- [ ] The day-by-day advance loop and its halt conditions (own match day,
+      contract responses, scout reports, injuries, international windows
+      opening/closing, contracts entering their final months, season end)
 - [ ] Fixture scheduling across competitions
 - [ ] Standings/tables
-- [ ] Season-end processing (promotion, awards, player aging)
+- [ ] Applying match results: fitness, injuries, table movement
+- [ ] Season-end processing and the final negotiation window
 
 ## Phase 5 — UI/UX
 - [ ] Squad screen, tactics screen, match-day screen
 - [ ] Save management UI
 
 ## Backlog / Ideas (not scheduled)
-- [ ] International call-ups
-- [ ] Injuries system
-- [ ] Youth academy
+- [ ] Youth academy, regens, multi-season aging (out of scope for v1)
+- [ ] Player morale, and with it the promised-squad-position contract term

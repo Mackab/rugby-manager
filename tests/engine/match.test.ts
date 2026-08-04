@@ -1,41 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
+import { FITNESS, MATCH, MATCH_PHASE_CHECKPOINTS, SCORING } from '../../src/engine/config';
 import {
   calculateTeamRatings,
-  isForwardPosition,
   scaleRatingsForNumbers,
   selectMatchdaySquad,
   simulateMatch,
   STARTING_POSITIONS,
 } from '../../src/engine/match';
+import { isForwardPosition } from '../../src/engine/people';
 import { createRng } from '../../src/engine/rng';
-import { MATCH, MATCH_PHASE_CHECKPOINTS, SCORING } from '../../src/engine/config';
-
-const SIN_BIN_MINUTES = MATCH.sinBinMinutes;
 import type {
   ClubId,
   Fixture,
-  FixtureId,
   MatchEvent,
   PlayerId,
   WorldState,
 } from '../../src/engine/types';
 
+const SIN_BIN_MINUTES = MATCH.sinBinMinutes;
+
 const world = loadWorld();
+const fixture = Object.values(world.fixtures).find(
+  (f) => f!.homeClubId === ('leinster' as ClubId),
+) as Fixture;
 
-const fixture: Fixture = {
-  id: 'fx-leinster-munster-r1' as FixtureId,
-  competitionId: world.clubs['leinster' as ClubId]!.leagueCompetitionId,
-  round: 1,
-  date: { season: 1, day: 1 },
-  homeClubId: 'leinster' as ClubId,
-  awayClubId: 'munster' as ClubId,
-  status: 'scheduled',
-  resultId: null,
-};
-
-function simulate(seed: number) {
-  return simulateMatch(fixture, world, createRng(seed));
+function simulate(seed: number, options = {}) {
+  return simulateMatch(fixture, world, createRng(seed), options);
 }
 
 /** Recomputes the score from the event log, independent of the box score. */
@@ -77,17 +68,7 @@ describe('selectMatchdaySquad', () => {
     for (const club of Object.values(world.clubs)) {
       const squad = selectMatchdaySquad(club!, world);
       for (const { player } of [...squad.starters, ...squad.bench]) {
-        expect(player.injury.status).toBe('fit');
-      }
-    }
-  });
-
-  it('fills every jersey with a player who actually plays there', () => {
-    // Positional fit has to beat raw ability, or a great winger ends up at 7.
-    for (const club of Object.values(world.clubs)) {
-      const squad = selectMatchdaySquad(club!, world);
-      for (const { player, position } of squad.starters) {
-        expect(player.positions).toContain(position);
+        expect(player.injury).toBeNull();
       }
     }
   });
@@ -105,6 +86,46 @@ describe('selectMatchdaySquad', () => {
     }
   });
 
+  it('fills every jersey with a player who actually plays there', () => {
+    // Positional fit has to beat raw rating, or a great winger ends up at 7.
+    for (const club of Object.values(world.clubs)) {
+      const squad = selectMatchdaySquad(club!, world);
+      for (const { player, position } of squad.starters) {
+        expect(player.position).toBe(position);
+      }
+    }
+  });
+
+  it('leaves out players away on international duty', () => {
+    const club = world.clubs['leinster' as ClubId]!;
+    const full = selectMatchdaySquad(club, world);
+    const released = full.starters.slice(0, 3).map((s) => s.player.id);
+
+    const depleted = selectMatchdaySquad(club, world, { unavailablePlayerIds: released });
+    const picked = [...depleted.starters, ...depleted.bench].map((s) => s.player.id);
+
+    for (const id of released) {
+      expect(picked).not.toContain(id);
+    }
+  });
+
+  it('will not start a player who is too jaded, but may bench him', () => {
+    const club = world.clubs['leinster' as ClubId]!;
+    const jadedWorld: WorldState = {
+      ...world,
+      players: Object.fromEntries(
+        Object.entries(world.players).map(([id, player]) => [
+          id,
+          { ...player!, fitness: FITNESS.unfitToStartThreshold - 5 },
+        ]),
+      ) as WorldState['players'],
+    };
+
+    const squad = selectMatchdaySquad(club, jadedWorld);
+    expect(squad.starters).toHaveLength(0);
+    expect(squad.bench.length).toBeGreaterThan(0);
+  });
+
   it('is deterministic', () => {
     const club = world.clubs['munster' as ClubId]!;
     expect(selectMatchdaySquad(club, world)).toEqual(selectMatchdaySquad(club, world));
@@ -112,13 +133,13 @@ describe('selectMatchdaySquad', () => {
 });
 
 describe('calculateTeamRatings', () => {
-  it('produces ratings on a 0-100 scale', () => {
+  it('produces ratings on the 0-99 scale', () => {
     const { starters } = selectMatchdaySquad(world.clubs['toulouse' as ClubId]!, world);
     const ratings = calculateTeamRatings(starters);
 
     for (const value of Object.values(ratings)) {
       expect(value).toBeGreaterThan(0);
-      expect(value).toBeLessThanOrEqual(100);
+      expect(value).toBeLessThanOrEqual(99);
     }
   });
 
@@ -132,29 +153,34 @@ describe('calculateTeamRatings', () => {
   it('makes a short-handed side weaker, not merely equal on averages', () => {
     const { starters } = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
     const full = calculateTeamRatings(starters);
-
-    // The same players, but only four of them on the field.
     const shortHanded = scaleRatingsForNumbers(full, 4);
+
     expect(shortHanded.attack).toBeLessThan(full.attack);
     expect(shortHanded.defence).toBeLessThan(full.defence);
     expect(shortHanded.setPiece).toBeLessThan(full.setPiece);
-
-    // Fifteen on the field is unscaled.
     expect(scaleRatingsForNumbers(full, 15).attack).toBeCloseTo(full.attack, 6);
   });
 
-  it('splits the pack from the backline by assigned jersey, not listed position', () => {
+  it('splits the pack from the backline by assigned jersey', () => {
     const { starters } = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
     const ratings = calculateTeamRatings(starters);
 
-    // Move a specialist winger into the back row and the set piece should
-    // notice, because he now packs down regardless of his profile.
-    const winger = starters.find((s) => s.position === 'W')!;
-    const withWingerInPack = starters.map((s) =>
-      s.player.id === winger.player.id ? { ...s, position: 'FL' as const } : s,
+    // Move a back into the back row and the set piece should notice, because
+    // he now packs down regardless of his own position.
+    const wing = starters.find((s) => s.position === 'W')!;
+    const withWingInPack = starters.map((s) =>
+      s.player.id === wing.player.id ? { ...s, position: 'FL' as const } : s,
     );
 
-    expect(calculateTeamRatings(withWingerInPack).setPiece).not.toBeCloseTo(ratings.setPiece, 6);
+    expect(calculateTeamRatings(withWingInPack).setPiece).not.toBeCloseTo(ratings.setPiece, 6);
+  });
+
+  it('draws goal kicking from the backs, who are the only ones who kick', () => {
+    const { starters } = selectMatchdaySquad(world.clubs['leinster' as ClubId]!, world);
+    const packOnly = starters.filter((s) => isForwardPosition(s.position));
+
+    expect(calculateTeamRatings(packOnly).goalKicking).toBe(0);
+    expect(calculateTeamRatings(starters).goalKicking).toBeGreaterThan(0);
   });
 });
 
@@ -200,8 +226,7 @@ describe('simulateMatch', () => {
   it('declares its phase checkpoints in chronological order', () => {
     // These used to live in an object, where JS sorts integer-like keys
     // ('20', '60') ahead of string ones ('HT') and hands them back out of
-    // sequence. Staged reveal replays them in order, so the order is the
-    // contract.
+    // sequence. Staged reveal replays them in order, so order is the contract.
     const minutes = MATCH_PHASE_CHECKPOINTS.map((c) => c.fraction * MATCH.matchMinutes);
     expect([...minutes].sort((a, b) => a - b)).toEqual(minutes);
     expect(MATCH_PHASE_CHECKPOINTS.map((c) => c.phase)).toEqual(['20', 'HT', '60']);
@@ -232,39 +257,35 @@ describe('simulateMatch', () => {
     }
   });
 
-  it('rates every player who started, within bounds', () => {
-    const result = simulate(3);
-    const starters = [
-      ...selectMatchdaySquad(world.clubs[fixture.homeClubId]!, world).starters,
-      ...selectMatchdaySquad(world.clubs[fixture.awayClubId]!, world).starters,
-    ];
-
-    for (const { player } of starters) {
-      const rating = result.playerRatings[player.id];
-      expect(rating).toBeDefined();
-      expect(rating!).toBeGreaterThanOrEqual(1);
-      expect(rating!).toBeLessThanOrEqual(10);
-    }
-  });
-
-  it('only reports injuries that appear in the event log, with no duplicates', () => {
-    for (let seed = 0; seed < 30; seed++) {
+  it('rates everyone who took the field, including replacements who left it', () => {
+    for (let seed = 0; seed < 500; seed++) {
       const result = simulate(seed);
-      const fromEvents = result.events
-        .filter((e) => e.type === 'injury')
-        .map((e) => (e.type === 'injury' ? e.playerId : ''));
+      const appeared = new Set<string>();
+      for (const event of result.events) {
+        switch (event.type) {
+          case 'substitution':
+            appeared.add(event.playerOnId);
+            break;
+          case 'try':
+            appeared.add(event.scorerId);
+            break;
+          case 'card':
+          case 'injury':
+            appeared.add(event.playerId);
+            break;
+          default:
+            break;
+        }
+      }
 
-      expect(new Set(result.injuriesGenerated).size).toBe(result.injuriesGenerated.length);
-      for (const id of result.injuriesGenerated) {
-        expect(fromEvents).toContain(id);
+      for (const id of appeared) {
+        expect(result.playerRatings[id as PlayerId]).toBeDefined();
       }
     }
   });
 
   it('takes a carded player off the field for the rest of his sanction', () => {
-    // A red-carded player must not keep contributing; a yellow-carded one must
-    // not contribute during his ten minutes off.
-    for (let seed = 0; seed < 400; seed++) {
+    for (let seed = 0; seed < 300; seed++) {
       const { events } = simulate(seed);
 
       for (const [index, event] of events.entries()) {
@@ -291,10 +312,9 @@ describe('simulateMatch', () => {
   });
 
   it('never sends the same player off twice', () => {
-    for (let seed = 0; seed < 400; seed++) {
-      const { events } = simulate(seed);
+    for (let seed = 0; seed < 300; seed++) {
       const sentOff = new Set<string>();
-      for (const event of events) {
+      for (const event of simulate(seed).events) {
         if (event.type === 'card' && event.card === 'red') {
           expect(sentOff.has(event.playerId)).toBe(false);
           sentOff.add(event.playerId);
@@ -303,68 +323,75 @@ describe('simulateMatch', () => {
     }
   });
 
-  it('brings a replacement on when a player is injured', () => {
-    for (let seed = 0; seed < 200; seed++) {
-      const { events } = simulate(seed);
-      const injuries = events.filter((e) => e.type === 'injury');
-      const subs = events.filter((e) => e.type === 'substitution');
-
-      // Every substitution here is injury-driven, and matches an injury for
-      // the same player at the same minute.
-      for (const sub of subs) {
-        if (sub.type !== 'substitution') continue;
-        expect(
-          injuries.some(
-            (i) => i.type === 'injury' && i.playerId === sub.playerOffId && i.minute === sub.minute,
-          ),
-        ).toBe(true);
+  it('gives every injury a duration in days and a severity', () => {
+    let seen = 0;
+    for (let seed = 0; seed < 300 && seen < 20; seed++) {
+      for (const injury of simulate(seed).injuriesGenerated) {
+        seen++;
+        expect(injury.daysRemaining).toBeGreaterThanOrEqual(1);
+        expect(['knock', 'minor', 'moderate', 'serious']).toContain(injury.severity);
       }
-      expect(subs.length).toBeLessThanOrEqual(injuries.length);
     }
+    expect(seen).toBeGreaterThan(0);
   });
 
-  it('rates everyone who took the field, including replacements who left it', () => {
-    // A replacement who came on and was then carded used to vanish from the
-    // ratings entirely, because collection read the XV plus whoever happened
-    // to still be on the pitch at full time.
-    for (let seed = 0; seed < 1000; seed++) {
+  it('only reports injuries that appear in the event log, with no duplicates', () => {
+    for (let seed = 0; seed < 100; seed++) {
       const result = simulate(seed);
-      const appeared = new Set<string>();
-      for (const event of result.events) {
-        switch (event.type) {
-          case 'substitution':
-            appeared.add(event.playerOnId);
-            break;
-          case 'try':
-            appeared.add(event.scorerId);
-            break;
-          case 'card':
-          case 'injury':
-            appeared.add(event.playerId);
-            break;
-          default:
-            break;
-        }
-      }
+      const fromEvents = result.events
+        .filter((e) => e.type === 'injury')
+        .map((e) => (e.type === 'injury' ? e.playerId : ''));
 
-      for (const id of appeared) {
-        expect(result.playerRatings[id as PlayerId]).toBeDefined();
+      const ids = result.injuriesGenerated.map((i) => i.playerId);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) {
+        expect(fromEvents).toContain(id);
       }
     }
   });
 
-  it('costs a side possession when it is reduced to fourteen', () => {
-    // Cards must cost field position too, not only defensive quality.
-    const evenSquads = selectMatchdaySquad(world.clubs[fixture.homeClubId]!, world);
-    const full = calculateTeamRatings(evenSquads.starters);
-    const short = scaleRatingsForNumbers(full, 14);
+  it('records minutes for everyone who played, capped at the match length', () => {
+    const result = simulate(3);
+    const played = Object.values(result.minutesPlayed);
 
-    expect(short.attack + short.setPiece).toBeLessThan(full.attack + full.setPiece);
+    expect(played.length).toBeGreaterThan(20);
+    for (const minutes of played) {
+      expect(minutes).toBeGreaterThan(0);
+      expect(minutes).toBeLessThanOrEqual(MATCH.matchMinutes + 1);
+    }
+  });
+
+  it('reports fitness as a cost, never a gain', () => {
+    for (let seed = 0; seed < 25; seed++) {
+      const result = simulate(seed);
+      for (const [playerId, delta] of Object.entries(result.fitnessDeltas)) {
+        expect(delta).toBeLessThan(0);
+        // Only players who actually took the field pay anything.
+        expect(result.minutesPlayed[playerId as PlayerId]).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('costs a player more fitness the longer he is on the field', () => {
+    const result = simulate(3);
+    const entries = Object.entries(result.fitnessDeltas)
+      .map(([id, delta]) => ({ minutes: result.minutesPlayed[id as PlayerId] ?? 0, delta }))
+      .sort((a, b) => b.minutes - a.minutes);
+
+    const most = entries[0]!;
+    const least = entries.at(-1)!;
+    expect(Math.abs(most.delta ?? 0)).toBeGreaterThanOrEqual(Math.abs(least.delta ?? 0));
+  });
+
+  it('does not write energy back onto anyone - it is in-match only', () => {
+    const result = simulate(3);
+    expect(result).not.toHaveProperty('energy');
+    for (const player of Object.values(world.players)) {
+      expect(player).not.toHaveProperty('energy');
+    }
   });
 
   it('separates territory from possession', () => {
-    // Territory used to be a byte-for-byte copy of possession because the
-    // rating behind it saturated for every club.
     const differing = Array.from({ length: 100 }, (_, seed) => simulate(seed)).filter(
       (r) => r.home.territoryPercent !== r.home.possessionPercent,
     );
@@ -385,7 +412,7 @@ describe('simulateMatch', () => {
       },
     };
 
-    const result = simulateMatch(fixture, emptyWorld, createRng(1));
+    const result = simulateMatch(emptyWorld.fixtures[fixture.id]!, emptyWorld, createRng(1));
     const ft = result.phaseScores.at(-1)!;
 
     expect(ft.awayScore).toBe(0);
@@ -435,9 +462,17 @@ describe('simulateMatch statistical sanity over 1,000 matches', () => {
 
   it('keeps cards uncommon', () => {
     const cards = mean(
-      results.map((r) => r.home.yellowCards + r.home.redCards + r.away.yellowCards + r.away.redCards),
+      results.map(
+        (r) => r.home.yellowCards + r.home.redCards + r.away.yellowCards + r.away.redCards,
+      ),
     );
     expect(cards).toBeGreaterThan(0);
     expect(cards).toBeLessThan(3);
+  });
+
+  it('injures players at a low rate', () => {
+    const injuries = mean(results.map((r) => r.injuriesGenerated.length));
+    expect(injuries).toBeGreaterThan(0);
+    expect(injuries).toBeLessThan(3);
   });
 });

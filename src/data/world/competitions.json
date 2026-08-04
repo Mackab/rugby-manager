@@ -24,7 +24,7 @@
       "win": 4,
       "draw": 2,
       "loss": 0,
-      "tryBonusThreshold": 4,
+      "tryBonusThreshold": 3,
       "tryBonusPoints": 1,
       "losingBonusMargin": 5,
       "losingBonusPoints": 1
@@ -36,10 +36,10 @@
   },
   {
     "id": "champions-cup",
-    "name": "European Rugby Champions Cup",
+    "name": "Investec Champions Cup",
     "type": "cup",
     "country": "Europe",
-    "qualificationCriteria": "Top 8 of the URC and top 8 of the Top 14 by final league position",
+    "qualificationCriteria": "Top finishers in the URC, Premiership and Top 14",
     "drawFormat": "group-then-knockout"
   }
 ]

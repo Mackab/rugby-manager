@@ -7,4 +7,7 @@
 // History:
 //   1 - initial world state
 //   2 - added `world.staff`
-export const CURRENT_SAVE_VERSION = 2;
+//   3 - design brief v2: 0-99 attributes split by unit, derived overall
+//       rating, Fitness/Energy split, persistent injuries, seasons and real
+//       calendar dates, negotiation offers in place of transfer offers
+export const CURRENT_SAVE_VERSION = 3;

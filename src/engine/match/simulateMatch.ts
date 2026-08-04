@@ -5,22 +5,30 @@
 // penalty, a drop goal, or nothing, with cards and injuries layered on top.
 // Real rugby scoring is bursty and possession-driven, and simulating it that
 // way means the box score is *derived* from an ordered event log rather than
-// invented alongside it - so the two can never disagree, staged reveal has
-// real per-phase data to show, and commentary can be layered on later without
-// touching this file (design brief; code style guide §3).
+// invented alongside it - so the two can never disagree and the post-match
+// event list is real rather than reconstructed (design brief v2).
 //
 // Players genuinely leave the field: a yellow card empties a shirt for ten
 // minutes, a second yellow or a straight red ends the player's match, and an
 // injury brings a replacement off the bench. A side playing short has its
 // ratings scaled down accordingly, so cards and injuries cost something.
 //
+// Two separate condition systems (design brief v2):
+//   - Energy runs down across the 80 minutes and degrades what a side can do.
+//     It is in-match only and is never written back to the player.
+//   - Fitness is the persistent one. The match reports what it cost each
+//     player as a delta; applying it is season-loop work.
+//
 // All randomness comes from the injected Rng: same fixture + same world +
 // same seed produces the same match, every time (code style guide §5).
-import { INJURY, MATCH, MATCH_PHASE_CHECKPOINTS, PLAYER_MATCH_RATING, SCORING } from '../config';
+import { ENERGY, FITNESS, INJURY, MATCH, MATCH_PHASE_CHECKPOINTS, PLAYER_MATCH_RATING, SCORING } from '../config';
+import { isForwardPosition } from '../people/overall';
 import { pickWeighted, randomChance, randomInt, type Rng } from '../rng';
 import type {
   Club,
   Fixture,
+  GeneratedInjury,
+  InjurySeverity,
   MatchEvent,
   MatchPhaseScore,
   MatchResult,
@@ -31,8 +39,8 @@ import type {
   WorldState,
 } from '../types';
 import {
+  backAttribute,
   calculateTeamRatings,
-  isForwardPosition,
   scaleRatingsForNumbers,
   selectGoalKicker,
   type TeamRatings,
@@ -40,6 +48,14 @@ import {
 import { selectMatchdaySquad, type SelectedPlayer } from './selection';
 
 type Side = 'home' | 'away';
+
+export interface MatchOptions {
+  /** Captains drain energy more slowly (design brief v2). */
+  homeCaptainId?: PlayerId;
+  awayCaptainId?: PlayerId;
+  /** Players away with their union, or otherwise unavailable. */
+  unavailablePlayerIds?: readonly PlayerId[];
+}
 
 interface SinBinEntry {
   selected: SelectedPlayer;
@@ -60,6 +76,10 @@ interface TeamState {
    * (sin bin), and every one of them still earns a match rating.
    */
   appeared: SelectedPlayer[];
+  /** In-match energy, 0-100, keyed by player. Never persisted. */
+  energy: Map<PlayerId, number>;
+  minutes: Map<PlayerId, number>;
+  captainId: PlayerId | undefined;
   baseRatings: TeamRatings;
   stats: TeamMatchStats;
   score: number;
@@ -101,14 +121,39 @@ function kickSuccessProbability(base: number, kicker: Player | undefined): numbe
   if (!kicker) {
     return base;
   }
-  const skill = kicker.attributes.technical.placeKicking;
-  // 10/20 is an average kicker; each point either side moves the chance.
-  return clamp(base + (skill - 10) * MATCH.kickingSkillInfluence, 0.05, 0.98);
+  // 50/99 is an average kicker; each point either side moves the chance.
+  const skill = backAttribute(kicker, 'kicking');
+  return clamp(base + (skill - 50) * MATCH.kickingSkillInfluence, 0.05, 0.98);
 }
 
-/** Ratings as they stand right now, accounting for anyone off the field. */
+/**
+ * How much of a player's ability is actually available right now. Energy runs
+ * down within the match; fitness is what he brought into it. Both bite.
+ */
+function conditionFactor(team: TeamState, selected: SelectedPlayer): number {
+  const energy = team.energy.get(selected.player.id) ?? ENERGY.startingEnergy;
+  const energyPenalty = ENERGY.maxAttributePenalty * (1 - energy / 100);
+  const fitnessPenalty = FITNESS.maxAttributePenalty * (1 - selected.player.fitness / 100);
+  return clamp(1 - energyPenalty - fitnessPenalty, 0.3, 1);
+}
+
+/** Ratings as they stand right now: fewer bodies, and tireder ones. */
 function currentRatings(team: TeamState): TeamRatings {
-  return scaleRatingsForNumbers(team.baseRatings, team.onField.length);
+  const scaled = scaleRatingsForNumbers(team.baseRatings, team.onField.length);
+  if (team.onField.length === 0) {
+    return scaled;
+  }
+
+  const condition =
+    team.onField.reduce((total, selected) => total + conditionFactor(team, selected), 0) /
+    team.onField.length;
+
+  return {
+    ...scaled,
+    attack: scaled.attack * condition,
+    defence: scaled.defence * condition,
+    setPiece: scaled.setPiece * condition,
+  };
 }
 
 /** The best place kicker currently on the field, which changes if he is binned. */
@@ -122,15 +167,17 @@ function currentGoalKicker(team: TeamState): Player | undefined {
  */
 function pickTryScorer(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
   return pickWeighted(rng, onField, ({ player, position }) => {
-    const finishing =
-      player.attributes.physical.pace * 0.6 + player.attributes.physical.acceleration * 0.4;
-    return isForwardPosition(position) ? finishing * 0.5 : finishing;
+    const finishing = player.attributes.speed * 0.7 + backAttribute(player, 'ballHandling') * 0.3;
+    return isForwardPosition(position) ? Math.max(1, finishing * 0.5) : Math.max(1, finishing);
   });
 }
 
-/** Ill-discipline is concentrated in the players with the worst discipline. */
+/**
+ * Ill-discipline concentrates in the players who read the game least well.
+ * There is no discipline attribute in the v2 model, so intelligence stands in.
+ */
 function pickOffender(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
-  return pickWeighted(rng, onField, ({ player }) => 21 - player.attributes.mental.discipline);
+  return pickWeighted(rng, onField, ({ player }) => Math.max(1, 100 - player.attributes.intelligence));
 }
 
 function pickInjuryVictim(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
@@ -138,10 +185,22 @@ function pickInjuryVictim(rng: Rng, onField: readonly SelectedPlayer[]): Selecte
   return pickWeighted(rng, onField, ({ position }) => (isForwardPosition(position) ? 2 : 1));
 }
 
-function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
-  const { starters, bench } = selectMatchdaySquad(club, world);
+function buildTeam(
+  club: Club,
+  world: WorldState,
+  isHome: boolean,
+  options: MatchOptions,
+): TeamState {
+  const { starters, bench } = selectMatchdaySquad(club, world, {
+    unavailablePlayerIds: options.unavailablePlayerIds,
+  });
   const ratings = calculateTeamRatings(starters);
   const homeBoost = isHome ? MATCH.homeAdvantage : 0;
+
+  const energy = new Map<PlayerId, number>();
+  for (const { player } of [...starters, ...bench]) {
+    energy.set(player.id, ENERGY.startingEnergy);
+  }
 
   return {
     club,
@@ -151,6 +210,9 @@ function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
     sinBin: [],
     yellowCards: new Map(),
     appeared: [...starters],
+    energy,
+    minutes: new Map(),
+    captainId: isHome ? options.homeCaptainId : options.awayCaptainId,
     baseRatings: {
       ...ratings,
       attack: ratings.attack + homeBoost,
@@ -181,6 +243,28 @@ function homePossessionShare(home: TeamState, away: TeamState): number {
   return clamp(0.5 + (rawShare - 0.5) * MATCH.possessionShareInfluence * 2, 0.3, 0.7);
 }
 
+/** Ticks energy and minutes for everyone currently playing. */
+function advanceTimeOnField(team: TeamState, minutesElapsed: number, totalPossessions: number): void {
+  const drainPerPossession = ENERGY.fullMatchDrain / totalPossessions;
+
+  for (const selected of team.onField) {
+    const { player } = selected;
+
+    team.minutes.set(player.id, (team.minutes.get(player.id) ?? 0) + minutesElapsed);
+
+    // Stamina offsets the drain; poor fitness accelerates it.
+    const staminaRelief = 1 - ENERGY.staminaOffset * (player.attributes.stamina / 99);
+    const fitnessPenalty =
+      player.fitness <= FITNESS.unfitToStartThreshold ? ENERGY.lowFitnessDrainMultiplier : 1;
+    const captainRelief =
+      player.id === team.captainId ? ENERGY.captainDrainMultiplier : 1;
+
+    const drain = drainPerPossession * staminaRelief * fitnessPenalty * captainRelief;
+    const current = team.energy.get(player.id) ?? ENERGY.startingEnergy;
+    team.energy.set(player.id, clamp(current - drain, 0, ENERGY.startingEnergy));
+  }
+}
+
 /** Returns anyone whose ten minutes are up. */
 function releaseFromSinBin(team: TeamState, minute: number): void {
   const returning = team.sinBin.filter((entry) => minute >= entry.returnMinute);
@@ -201,24 +285,30 @@ function removeFromField(team: TeamState, playerId: PlayerId): SelectedPlayer | 
   return (team.onField.splice(index, 1) as [SelectedPlayer])[0];
 }
 
-export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): MatchResult {
+export function simulateMatch(
+  fixture: Fixture,
+  world: WorldState,
+  rng: Rng,
+  options: MatchOptions = {},
+): MatchResult {
   const homeClub = world.clubs[fixture.homeClubId];
   const awayClub = world.clubs[fixture.awayClubId];
   if (!homeClub || !awayClub) {
     throw new Error(`Fixture ${fixture.id} references a club missing from the world`);
   }
 
-  const home = buildTeam(homeClub, world, true);
-  const away = buildTeam(awayClub, world, false);
+  const home = buildTeam(homeClub, world, true, options);
+  const away = buildTeam(awayClub, world, false, options);
   const teams: Record<Side, TeamState> = { home, away };
 
   const events: MatchEvent[] = [];
   const tryScorers = new Map<PlayerId, number>();
   const successfulKicks = new Map<PlayerId, number>();
   const cardedPlayers = new Map<PlayerId, number>();
-  const injured: PlayerId[] = [];
+  const injuries: GeneratedInjury[] = [];
 
   const totalPossessions = MATCH.possessionsPerTeam * 2;
+  const minutesPerPossession = MATCH.matchMinutes / totalPossessions;
   const halfTimeFraction =
     MATCH_PHASE_CHECKPOINTS.find((checkpoint) => checkpoint.phase === 'HT')?.fraction ?? 0.5;
   const halfTimeMinute = Math.round(MATCH.matchMinutes * halfTimeFraction);
@@ -239,6 +329,8 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
 
     releaseFromSinBin(home, minute);
     releaseFromSinBin(away, minute);
+    advanceTimeOnField(home, minutesPerPossession, totalPossessions);
+    advanceTimeOnField(away, minutesPerPossession, totalPossessions);
 
     const side: Side = randomChance(rng, homePossessionShare(home, away)) ? 'home' : 'away';
     const attacking = teams[side];
@@ -256,7 +348,7 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
       tryScorers,
       successfulKicks,
       cardedPlayers,
-      injured,
+      injuries,
     });
 
     recordPhaseScore(phaseScores, minute, home.score, away.score);
@@ -280,7 +372,9 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
       successfulKicks,
       cardedPlayers,
     }),
-    injuriesGenerated: injured,
+    minutesPlayed: collectMinutes([home, away]),
+    fitnessDeltas: collectFitnessDeltas([home, away]),
+    injuriesGenerated: injuries,
   };
 }
 
@@ -293,7 +387,7 @@ interface PossessionContext {
   tryScorers: Map<PlayerId, number>;
   successfulKicks: Map<PlayerId, number>;
   cardedPlayers: Map<PlayerId, number>;
-  injured: PlayerId[];
+  injuries: GeneratedInjury[];
 }
 
 function resolvePossession(context: PossessionContext): void {
@@ -306,7 +400,10 @@ function resolvePossession(context: PossessionContext): void {
   const defenceRatings = currentRatings(defending);
 
   if (
-    randomChance(rng, scaleByRatings(MATCH.baseTryProbability, attackRatings.attack, defenceRatings.defence))
+    randomChance(
+      rng,
+      scaleByRatings(MATCH.baseTryProbability, attackRatings.attack, defenceRatings.defence),
+    )
   ) {
     scoreTry(context);
   } else if (
@@ -412,7 +509,7 @@ function maybeCard(context: PossessionContext): void {
   }
 
   // Cards are conceded by the defending side, and worse discipline means more
-  // of them: at influence 1.5 a rating of 100 halves the base rate and a
+  // of them: at influence 1.5 a rating of 99 halves the base rate and a
   // rating of 0 doubles it.
   const disciplineFactor =
     1 + MATCH.disciplineInfluence * (0.5 - defending.baseRatings.discipline / 100);
@@ -456,7 +553,7 @@ function maybeCard(context: PossessionContext): void {
 }
 
 function maybeInjury(context: PossessionContext): void {
-  const { rng, minute, attacking, defending, events, injured } = context;
+  const { rng, minute, attacking, defending, events, injuries } = context;
 
   for (const team of [attacking, defending]) {
     if (team.onField.length === 0) {
@@ -473,16 +570,22 @@ function maybeInjury(context: PossessionContext): void {
     }
 
     const victim = pickInjuryVictim(rng, team.onField);
-    if (injured.includes(victim.player.id)) {
+    if (injuries.some((injury) => injury.playerId === victim.player.id)) {
       continue;
     }
-    injured.push(victim.player.id);
+
+    const severity = rollInjurySeverity(rng);
+    injuries.push({
+      playerId: victim.player.id,
+      severity,
+      daysRemaining: rollInjuryDuration(rng, severity),
+    });
     events.push({
       type: 'injury',
       minute,
       teamClubId: team.club.id,
       playerId: victim.player.id,
-      severity: rollInjurySeverity(rng),
+      severity,
     });
 
     removeFromField(team, victim.player.id);
@@ -504,9 +607,15 @@ function maybeInjury(context: PossessionContext): void {
   }
 }
 
-function rollInjurySeverity(rng: Rng): 'minor' | 'moderate' | 'severe' {
-  const severities = ['minor', 'moderate', 'severe'] as const;
+function rollInjurySeverity(rng: Rng): InjurySeverity {
+  const severities = ['knock', 'minor', 'moderate', 'serious'] as const;
   return pickWeighted(rng, severities, (severity) => INJURY.severityWeights[severity]);
+}
+
+/** Every injury carries a duration in days (design brief v2). */
+function rollInjuryDuration(rng: Rng, severity: InjurySeverity): number {
+  const [min, max] = INJURY.severityDurationDays[severity];
+  return randomInt(rng, min, max);
 }
 
 /**
@@ -600,6 +709,37 @@ function countSuccesses(rng: Rng, attempts: number, probability: number): number
     }
   }
   return won;
+}
+
+function collectMinutes(teams: readonly TeamState[]): Record<PlayerId, number> {
+  const minutes = {} as Record<PlayerId, number>;
+  for (const team of teams) {
+    for (const [playerId, played] of team.minutes) {
+      minutes[playerId] = round1(played);
+    }
+  }
+  return minutes;
+}
+
+/**
+ * What the match cost each player in persistent fitness, as a negative delta.
+ * Driven by minutes played and softened by stamina - applying it to the player
+ * is season-loop work, so the result only reports it.
+ */
+function collectFitnessDeltas(teams: readonly TeamState[]): Record<PlayerId, number> {
+  const deltas = {} as Record<PlayerId, number>;
+  for (const team of teams) {
+    for (const selected of team.appeared) {
+      const played = team.minutes.get(selected.player.id) ?? 0;
+      if (played <= 0) {
+        continue;
+      }
+      const share = played / MATCH.matchMinutes;
+      const staminaRelief = 1 - ENERGY.staminaOffset * (selected.player.attributes.stamina / 99);
+      deltas[selected.player.id] = round1(-FITNESS.fullMatchCost * share * staminaRelief);
+    }
+  }
+  return deltas;
 }
 
 function buildPlayerRatings(

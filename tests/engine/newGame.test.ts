@@ -5,13 +5,16 @@ import { createNewGame } from '../../src/engine/newGame';
 import { CURRENT_SAVE_VERSION } from '../../src/engine/saveVersion';
 import type { ClubId } from '../../src/engine/types';
 
-const NOW = '2026-08-04T12:00:00.000Z';
+const NOW = '2026-08-05T12:00:00.000Z';
 
 function newGame(clubId = 'leinster' as ClubId) {
   return createNewGame({
     world: loadWorld(),
     firstName: 'Alex',
     lastName: 'Kelly',
+    age: 38,
+    nationality: 'Ireland',
+    background: 'former-international',
     clubId,
     seed: 12345,
     now: NOW,
@@ -23,8 +26,9 @@ describe('createNewGame', () => {
     expect(() => saveGameSchema.parse(newGame())).not.toThrow();
   });
 
-  it('starts at day 1 of season 1 with the current save version', () => {
+  it('starts on day 1 of the season with the current save version', () => {
     const save = newGame();
+    // Day 1 is the start of pre-season, two months before the opener.
     expect(save.currentDate).toEqual({ season: 1, day: 1 });
     expect(save.saveVersion).toBe(CURRENT_SAVE_VERSION);
   });
@@ -49,8 +53,14 @@ describe('createNewGame', () => {
 
     expect(manager).toBeDefined();
     expect(manager!.clubId).toBe('munster');
-    expect(manager!.careerHistory).toHaveLength(1);
-    expect(manager!.careerHistory[0]!.outcome).toBe('active');
+    expect(manager!.background).toBe('former-international');
+    expect(manager!.age).toBe(38);
+  });
+
+  it('carries no board confidence or career history - both are out of scope', () => {
+    const manager = newGame().world.managers[newGame().managerId]!;
+    expect(manager).not.toHaveProperty('boardConfidence');
+    expect(manager).not.toHaveProperty('careerHistory');
   });
 
   it('leaves the loaded world otherwise untouched', () => {
@@ -59,6 +69,9 @@ describe('createNewGame', () => {
       world,
       firstName: 'Alex',
       lastName: 'Kelly',
+      age: 38,
+      nationality: 'Ireland',
+      background: 'analyst',
       clubId: 'leinster' as ClubId,
       seed: 1,
       now: NOW,
@@ -66,11 +79,11 @@ describe('createNewGame', () => {
 
     expect(save.world.clubs).toEqual(world.clubs);
     expect(save.world.players).toEqual(world.players);
-    // Only `managers` is replaced; the other collections are shared with the
-    // input world by reference, which is fine because world state is treated
-    // as immutable (code style guide §4) - but it does mean this asserts the
-    // manager was added to a copy, not that the whole world was cloned.
+    // Only `managers` and `contracts` are replaced; the other collections are
+    // shared with the input world by reference, which is fine because world
+    // state is treated as immutable (code style guide §4).
     expect(world.managers).toEqual({});
+    expect(world.contracts).toEqual({});
   });
 
   it('rejects an unknown club', () => {

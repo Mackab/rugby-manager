@@ -5,7 +5,9 @@
 // world came from shipped content or from a player's save, and a save that
 // has drifted (a player whose clubId points at a club that no longer lists
 // him) would otherwise load clean and then silently vanish from squad screens.
-import type { WorldState } from './types';
+import { gameDateToRealDate } from './season/calendar';
+import { unitForPosition } from './people/overall';
+import type { ContractSubject, Season, WorldState } from './types';
 
 // Under noUncheckedIndexedAccess these records read as possibly-undefined
 // per key, which is right for lookups but noise when walking a collection.
@@ -17,6 +19,13 @@ export class WorldIntegrityError extends Error {}
 
 function fail(message: string): never {
   throw new WorldIntegrityError(message);
+}
+
+/** A stable key for a contract or offer subject, for duplicate detection. */
+function subjectKey(subject: ContractSubject): string {
+  return subject.subjectType === 'player'
+    ? `player:${subject.playerId}`
+    : `staff:${subject.staffId}`;
 }
 
 /**
@@ -58,6 +67,14 @@ export function assertWorldIntegrity(world: WorldState): void {
   // does not list them would otherwise load fine and then go missing from
   // every squad screen.
   for (const player of values(world.players)) {
+    // A prop carrying back attributes would read scrummaging as undefined
+    // everywhere it matters, so the two have to agree.
+    if (player.attributes.unit !== unitForPosition(player.position)) {
+      fail(
+        `Player ${player.id} plays ${player.position} but carries ${player.attributes.unit} attributes`,
+      );
+    }
+
     if (player.clubId === null) {
       continue;
     }
@@ -83,6 +100,53 @@ export function assertWorldIntegrity(world: WorldState): void {
     }
   }
 
+  assertSeasonsValid(world);
+  assertFixturesValid(world);
+  assertContractsValid(world);
+  assertOffersValid(world);
+
+  for (const manager of values(world.managers)) {
+    if (manager.clubId !== null && !world.clubs[manager.clubId]) {
+      fail(`Manager ${manager.id} references unknown club ${manager.clubId}`);
+    }
+  }
+}
+
+function assertSeasonsValid(world: WorldState): void {
+  const seenNumbers = new Set<number>();
+  for (const season of values(world.seasons)) {
+    if (seenNumbers.has(season.seasonNumber)) {
+      fail(`More than one season is numbered ${season.seasonNumber}`);
+    }
+    seenNumbers.add(season.seasonNumber);
+
+    for (const competitionId of season.competitionIds) {
+      if (!world.competitions[competitionId]) {
+        fail(`Season ${season.id} references unknown competition ${competitionId}`);
+      }
+    }
+
+    // Overlapping windows would make "is he away?" ambiguous, and an
+    // out-of-order list makes the calendar unreadable.
+    const windows = [...season.internationalWindows].sort((a, b) => a.startDay - b.startDay);
+    for (const [index, window] of windows.entries()) {
+      const previous = windows[index - 1];
+      if (previous && window.startDay <= previous.endDay) {
+        fail(
+          `Season ${season.id} has overlapping international windows: ` +
+            `${previous.name} and ${window.name}`,
+        );
+      }
+    }
+  }
+}
+
+/** The season a game date belongs to, if the world has it. */
+function seasonFor(world: WorldState, seasonNumber: number): Season | undefined {
+  return values(world.seasons).find((season) => season.seasonNumber === seasonNumber);
+}
+
+function assertFixturesValid(world: WorldState): void {
   for (const fixture of values(world.fixtures)) {
     const competition = world.competitions[fixture.competitionId];
     if (!competition) {
@@ -107,38 +171,88 @@ export function assertWorldIntegrity(world: WorldState): void {
         }
       }
     }
-  }
 
-  for (const manager of values(world.managers)) {
-    if (manager.clubId !== null && !world.clubs[manager.clubId]) {
-      fail(`Manager ${manager.id} references unknown club ${manager.clubId}`);
+    // realDate and date are two views of the same day. Storing both buys fast
+    // clock lookups and authorable JSON, but only if they cannot disagree.
+    const season = seasonFor(world, fixture.date.season);
+    if (!season) {
+      fail(`Fixture ${fixture.id} is in season ${fixture.date.season}, which the world has no record of`);
+    }
+    const expected = gameDateToRealDate(season, fixture.date);
+    if (expected !== fixture.realDate) {
+      fail(
+        `Fixture ${fixture.id} says ${fixture.realDate} but day ${fixture.date.day} of ` +
+          `${season.label} is ${expected}`,
+      );
+    }
+    if (fixture.realDate < season.startRealDate || fixture.realDate > season.endRealDate) {
+      fail(`Fixture ${fixture.id} on ${fixture.realDate} falls outside ${season.label}`);
     }
   }
+}
 
+function assertContractsValid(world: WorldState): void {
   // A player can only be under contract to one club at a time, and that has to
-  // be the club whose squad he is in - otherwise wages are paid by one club
-  // for a player turning out for another.
-  const contractedPlayers = new Set<string>();
+  // be the club he plays for - otherwise wages are paid by one club for a
+  // player turning out for another. The same holds for staff.
+  const contracted = new Set<string>();
+
   for (const contract of values(world.contracts)) {
-    const player = world.players[contract.playerId];
-    if (!player) {
-      fail(`Contract ${contract.id} references unknown player ${contract.playerId}`);
+    const key = subjectKey(contract.subject);
+
+    if (contract.subject.subjectType === 'player') {
+      const player = world.players[contract.subject.playerId];
+      if (!player) {
+        fail(`Contract ${contract.id} references unknown player ${contract.subject.playerId}`);
+      }
+      if (player.clubId !== contract.clubId) {
+        fail(
+          `Contract ${contract.id} is with ${contract.clubId} but ${player.id} plays for ${player.clubId}`,
+        );
+      }
+    } else {
+      const member = world.staff[contract.subject.staffId];
+      if (!member) {
+        fail(`Contract ${contract.id} references unknown staff ${contract.subject.staffId}`);
+      }
+      if (member.clubId !== contract.clubId) {
+        fail(
+          `Contract ${contract.id} is with ${contract.clubId} but ${member.id} works for ${member.clubId}`,
+        );
+      }
     }
+
     if (!world.clubs[contract.clubId]) {
       fail(`Contract ${contract.id} references unknown club ${contract.clubId}`);
     }
-    if (player.clubId !== contract.clubId) {
-      fail(
-        `Contract ${contract.id} is with ${contract.clubId} but ${player.id} plays for ${player.clubId}`,
-      );
+    if (contracted.has(key)) {
+      fail(`${key} has more than one contract`);
     }
-    if (contractedPlayers.has(contract.playerId)) {
-      fail(`Player ${contract.playerId} has more than one contract`);
-    }
-    contractedPlayers.add(contract.playerId);
+    contracted.add(key);
 
     if (contract.endDate.season < contract.startDate.season) {
       fail(`Contract ${contract.id} ends before it starts`);
+    }
+  }
+}
+
+function assertOffersValid(world: WorldState): void {
+  for (const offer of values(world.negotiationOffers)) {
+    if (!world.clubs[offer.clubId]) {
+      fail(`Offer ${offer.id} references unknown club ${offer.clubId}`);
+    }
+    if (offer.subject.subjectType === 'player') {
+      if (!world.players[offer.subject.playerId]) {
+        fail(`Offer ${offer.id} references unknown player ${offer.subject.playerId}`);
+      }
+    } else if (!world.staff[offer.subject.staffId]) {
+      fail(`Offer ${offer.id} references unknown staff ${offer.subject.staffId}`);
+    }
+
+    const due = offer.responseDueDate;
+    const offered = offer.offeredDate;
+    if (due.season < offered.season || (due.season === offered.season && due.day < offered.day)) {
+      fail(`Offer ${offer.id} is due for an answer before it was made`);
     }
   }
 }

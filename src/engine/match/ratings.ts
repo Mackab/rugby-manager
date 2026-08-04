@@ -4,13 +4,15 @@
 // Models how a rugby side's strengths are unevenly distributed: the set piece
 // is the forwards' job, the backline creates most attacking threat, and goal
 // kicking rests on one specialist rather than the average of the XV. Ratings
-// come out on a 0-100 scale so rating differences read as percentages.
+// come out on the same 0-99 scale as the attributes feeding them, so rating
+// differences read as percentage-point gaps.
 //
-// Units are decided by the jersey a player was picked in, not the positions
-// he lists: a winger covering at flanker packs down in the scrum regardless of
+// Units are decided by the jersey a player was picked in, not the position he
+// lists: a winger covering at flanker packs down in the scrum regardless of
 // what his profile says he is.
+import { isForwardPosition } from '../people/overall';
+import type { BackAttributes, ForwardAttributes, Player } from '../types';
 import { STARTING_POSITIONS, type SelectedPlayer } from './selection';
-import type { Player, Position } from '../types';
 
 export interface TeamRatings {
   attack: number;
@@ -24,19 +26,8 @@ export interface TeamRatings {
   fitness: number;
 }
 
-const FORWARD_POSITIONS: readonly Position[] = ['LH', 'HK', 'TH', 'L4', 'L5', 'FL', 'N8'];
-
-/** A full XV fields eight forwards; used to scale a short side's ratings. */
+/** A full XV fields fifteen; used to scale a short side's ratings. */
 export const FULL_TEAM_SIZE = STARTING_POSITIONS.length;
-
-export function isForwardPosition(position: Position): boolean {
-  return FORWARD_POSITIONS.includes(position);
-}
-
-/** Attributes are 1-20; ratings are 0-100. */
-function toRating(attributeAverage: number): number {
-  return (attributeAverage / 20) * 100;
-}
 
 function average(values: readonly number[]): number {
   if (values.length === 0) {
@@ -47,6 +38,16 @@ function average(values: readonly number[]): number {
 
 function mean(players: readonly Player[], pick: (player: Player) => number): number {
   return average(players.map(pick));
+}
+
+/** Forward-only attributes, or 0 for a back who has none. */
+function forwardAttribute(player: Player, key: keyof Omit<ForwardAttributes, 'unit'>): number {
+  return player.attributes.unit === 'forward' ? player.attributes[key] : 0;
+}
+
+/** Back-only attributes, or 0 for a forward who has none. */
+function backAttribute(player: Player, key: keyof Omit<BackAttributes, 'unit'>): number {
+  return player.attributes.unit === 'back' ? player.attributes[key] : 0;
 }
 
 export function calculateTeamRatings(selected: readonly SelectedPlayer[]): TeamRatings {
@@ -71,44 +72,42 @@ export function calculateTeamRatings(selected: readonly SelectedPlayer[]): TeamR
   const pack = forwards.length > 0 ? forwards : all;
   const backline = backs.length > 0 ? backs : all;
 
-  const attack = toRating(
-    average([
-      mean(backline, (p) => p.attributes.technical.passing),
-      mean(backline, (p) => p.attributes.technical.offload),
-      mean(backline, (p) => p.attributes.physical.pace),
-      mean(backline, (p) => p.attributes.mental.decisionMaking),
-      mean(pack, (p) => p.attributes.technical.rucking),
-      mean(pack, (p) => p.attributes.physical.strength),
-    ]),
-  );
+  const attack = average([
+    mean(backline, (p) => backAttribute(p, 'passing')),
+    mean(backline, (p) => backAttribute(p, 'ballHandling')),
+    mean(backline, (p) => p.attributes.speed),
+    mean(backline, (p) => p.attributes.intelligence),
+    mean(pack, (p) => forwardAttribute(p, 'carrying')),
+    mean(pack, (p) => p.attributes.strength),
+  ]);
 
-  const defence = toRating(
-    average([
-      mean(all, (p) => p.attributes.technical.tackling),
-      mean(all, (p) => p.attributes.mental.workRate),
-      mean(all, (p) => p.attributes.mental.positioning),
-    ]),
-  );
+  const defence = average([
+    mean(all, (p) => p.attributes.tackling),
+    mean(all, (p) => p.attributes.defence),
+    mean(all, (p) => p.attributes.intelligence),
+  ]);
 
-  const setPiece = toRating(
-    average([
-      mean(pack, (p) => p.attributes.technical.scrummaging),
-      mean(pack, (p) => p.attributes.technical.lineoutJumping),
-      mean(pack, (p) => p.attributes.technical.lineoutThrowing),
-      mean(pack, (p) => p.attributes.physical.jumpReach),
-    ]),
-  );
+  const setPiece = average([
+    mean(pack, (p) => forwardAttribute(p, 'scrummaging')),
+    mean(pack, (p) => forwardAttribute(p, 'lineout')),
+    mean(pack, (p) => forwardAttribute(p, 'breakdown')),
+    mean(pack, (p) => p.attributes.strength),
+  ]);
 
   return {
     attack,
     defence,
     setPiece,
-    goalKicking: toRating(Math.max(...all.map((p) => p.attributes.technical.placeKicking))),
+    goalKicking: Math.max(0, ...all.map((p) => backAttribute(p, 'kicking'))),
     // The half-backs and fullback do the territorial kicking, but averaging
     // the backline keeps it from hinging on one man's presence.
-    tacticalKicking: toRating(mean(backline, (p) => p.attributes.technical.kickingFromHand)),
-    discipline: toRating(mean(all, (p) => p.attributes.mental.discipline)),
-    fitness: toRating(mean(all, (p) => p.attributes.physical.stamina)),
+    tacticalKicking: mean(backline, (p) => backAttribute(p, 'kicking')),
+    // No discipline attribute survives the v2 model, so intelligence stands
+    // in for it: the players who read the game concede fewer needless
+    // penalties. A dedicated attribute would be better if discipline ever
+    // becomes a thing the manager can coach.
+    discipline: mean(all, (p) => p.attributes.intelligence),
+    fitness: mean(all, (p) => p.attributes.stamina),
   };
 }
 
@@ -134,15 +133,15 @@ export function scaleRatingsForNumbers(ratings: TeamRatings, onField: number): T
  */
 export function selectGoalKicker(selected: readonly SelectedPlayer[]): Player | undefined {
   let best: Player | undefined;
+  let bestKicking = -1;
   for (const { player } of selected) {
-    if (
-      !best ||
-      player.attributes.technical.placeKicking > best.attributes.technical.placeKicking ||
-      (player.attributes.technical.placeKicking === best.attributes.technical.placeKicking &&
-        player.id < best.id)
-    ) {
+    const kicking = backAttribute(player, 'kicking');
+    if (kicking > bestKicking || (kicking === bestKicking && best && player.id < best.id)) {
       best = player;
+      bestKicking = kicking;
     }
   }
   return best;
 }
+
+export { backAttribute, forwardAttribute };

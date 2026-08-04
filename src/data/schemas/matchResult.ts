@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { clubIdSchema, fixtureIdSchema, matchResultIdSchema, playerIdSchema } from './ids';
+import { injurySeveritySchema } from './player';
 
 // Ordered event log. v1 only renders aggregates, but the engine emits the
 // full sequence so staged reveal (and future commentary) can be built on
@@ -45,7 +46,7 @@ export const matchEventSchema = z.discriminatedUnion('type', [
     minute: z.number().int().nonnegative(),
     teamClubId: clubIdSchema,
     playerId: playerIdSchema,
-    severity: z.enum(['minor', 'moderate', 'severe']),
+    severity: injurySeveritySchema,
   }),
   z.object({
     type: z.literal('substitution'),
@@ -80,6 +81,17 @@ export const teamMatchStatsSchema = z.object({
   redCards: z.number().int().nonnegative(),
 });
 
+/**
+ * An injury the match produced. Carries its duration so the season loop can
+ * apply it to the player without re-rolling anything (design brief v2: every
+ * injury carries a duration in days).
+ */
+export const generatedInjurySchema = z.object({
+  playerId: playerIdSchema,
+  daysRemaining: z.number().int().min(1),
+  severity: injurySeveritySchema,
+});
+
 export const matchResultSchema = z.object({
   id: matchResultIdSchema,
   fixtureId: fixtureIdSchema,
@@ -88,5 +100,12 @@ export const matchResultSchema = z.object({
   away: teamMatchStatsSchema,
   events: z.array(matchEventSchema),
   playerRatings: z.record(playerIdSchema, z.number().min(0).max(10)),
-  injuriesGenerated: z.array(playerIdSchema),
+  /** Minutes each player was on the field, for development and fitness. */
+  minutesPlayed: z.record(playerIdSchema, z.number().min(0)),
+  /**
+   * Fitness lost by each player, as a negative delta. The match reports what
+   * it cost; applying it to the player is season-loop work.
+   */
+  fitnessDeltas: z.record(playerIdSchema, z.number()),
+  injuriesGenerated: z.array(generatedInjurySchema),
 });

@@ -10,32 +10,37 @@ import {
   fixtureIdSchema,
   managerIdSchema,
   matchResultIdSchema,
+  negotiationOfferIdSchema,
+  newsItemIdSchema,
   playerIdSchema,
   saveGameIdSchema,
   scoutReportIdSchema,
+  seasonIdSchema,
   staffIdSchema,
-  transferOfferIdSchema,
 } from './ids';
 import { managerSchema } from './manager';
 import { matchResultSchema } from './matchResult';
+import { negotiationOfferSchema } from './negotiationOffer';
+import { newsItemSchema } from './news';
 import { playerSchema } from './player';
 import { gameDateSchema } from './primitives';
 import { scoutReportSchema } from './scoutReport';
+import { seasonSchema } from './season';
 import { staffSchema } from './staff';
-import { transferOfferSchema } from './transferOffer';
 
-// A plain data container - no season/calendar logic lives here, that's a
-// later phase. This is just every entity collection keyed by its own id.
+// A plain data container - every entity collection keyed by its own id.
 export const worldStateSchema = z.object({
   clubs: z.record(clubIdSchema, clubSchema),
   players: z.record(playerIdSchema, playerSchema),
   staff: z.record(staffIdSchema, staffSchema),
   competitions: z.record(competitionIdSchema, competitionSchema),
+  seasons: z.record(seasonIdSchema, seasonSchema),
   contracts: z.record(contractIdSchema, contractSchema),
   fixtures: z.record(fixtureIdSchema, fixtureSchema),
   matchResults: z.record(matchResultIdSchema, matchResultSchema),
-  transferOffers: z.record(transferOfferIdSchema, transferOfferSchema),
+  negotiationOffers: z.record(negotiationOfferIdSchema, negotiationOfferSchema),
   scoutReports: z.record(scoutReportIdSchema, scoutReportSchema),
+  newsItems: z.record(newsItemIdSchema, newsItemSchema),
   managers: z.record(managerIdSchema, managerSchema),
 });
 

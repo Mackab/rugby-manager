@@ -4,44 +4,23 @@ import { createNewGame } from '../../src/engine/newGame';
 import { CURRENT_SAVE_VERSION } from '../../src/engine/saveVersion';
 import type { ClubId } from '../../src/engine/types';
 import { WorldIntegrityError } from '../../src/engine/worldIntegrity';
-import { migrateSave, SaveMigrationError } from '../../src/persistence/migrations';
+import { migrateSave, migrations, SaveMigrationError } from '../../src/persistence/migrations';
 import { deserializeSave, serializeSave } from '../../src/persistence/serialization';
 
-const NOW = '2026-08-04T12:00:00.000Z';
+const NOW = '2026-08-05T12:00:00.000Z';
 
 function newSave() {
   return createNewGame({
     world: loadWorld(),
     firstName: 'Alex',
     lastName: 'Kelly',
+    age: 38,
+    nationality: 'Ireland',
+    background: 'former-international',
     clubId: 'leinster' as ClubId,
     seed: 999,
     now: NOW,
   });
-}
-
-/**
- * A save in the genuine v1 shape: no `world.staff`, and clubs carrying the
- * pre-rename `competitionId` with no `staffIds`. Built by degrading a current
- * save rather than checked in as a fixture, but it must degrade *every* field
- * that changed - deriving it from the current shape and only deleting `staff`
- * is what let a broken migration pass review once.
- */
-function legacyV1Save(): Record<string, unknown> {
-  const legacy = JSON.parse(serializeSave(newSave())) as Record<string, unknown>;
-  legacy.saveVersion = 1;
-
-  const world = legacy.world as Record<string, unknown>;
-  delete world.staff;
-
-  const clubs = world.clubs as Record<string, Record<string, unknown>>;
-  for (const club of Object.values(clubs)) {
-    club.competitionId = club.leagueCompetitionId;
-    delete club.leagueCompetitionId;
-    delete club.staffIds;
-  }
-
-  return legacy;
 }
 
 describe('save round-trip', () => {
@@ -80,29 +59,8 @@ describe('save round-trip', () => {
 
 describe('migrateSave', () => {
   it('leaves a current-version save alone', () => {
-    const save = newSave();
-    expect(migrateSave(JSON.parse(serializeSave(save)))).toEqual(
-      JSON.parse(serializeSave(save)),
-    );
-  });
-
-  it('upgrades a v1 save by adding staff and renaming the club league field', () => {
-    const legacy = legacyV1Save();
-
-    const migrated = migrateSave(legacy);
-
-    expect(migrated.saveVersion).toBe(CURRENT_SAVE_VERSION);
-    const world = migrated.world as Record<string, unknown>;
-    expect(world.staff).toEqual({});
-    for (const club of Object.values(world.clubs as Record<string, Record<string, unknown>>)) {
-      expect(club.staffIds).toEqual([]);
-      expect(club.leagueCompetitionId).toBeDefined();
-      expect(club.competitionId).toBeUndefined();
-    }
-  });
-
-  it('produces a v1-migrated save that still validates', () => {
-    expect(() => deserializeSave(JSON.stringify(legacyV1Save()))).not.toThrow();
+    const save = JSON.parse(serializeSave(newSave()));
+    expect(migrateSave(save)).toEqual(save);
   });
 
   it('refuses a save from a newer build', () => {
@@ -114,5 +72,63 @@ describe('migrateSave', () => {
   it('rejects data with no usable version', () => {
     expect(() => migrateSave({ world: {} })).toThrow(SaveMigrationError);
     expect(() => migrateSave(null)).toThrow(SaveMigrationError);
+  });
+});
+
+describe('the v1 -> v2 migration still describes the old format correctly', () => {
+  // v1 saves can no longer reach the current version - the v2 -> v3 step
+  // refuses - but the step itself is still part of the chain and is worth
+  // keeping honest, because a migration must keep describing the format it
+  // was written for even after the types have moved on.
+  it('adds staff and renames the club league field', () => {
+    const legacyV1 = {
+      saveVersion: 1,
+      world: {
+        clubs: {
+          leinster: { id: 'leinster', competitionId: 'urc', squadPlayerIds: [] },
+        },
+      },
+    };
+
+    const migrated = migrations[1]!(legacyV1);
+    const world = migrated.world as Record<string, unknown>;
+    const clubs = world.clubs as Record<string, Record<string, unknown>>;
+
+    expect(migrated.saveVersion).toBe(2);
+    expect(world.staff).toEqual({});
+    expect(clubs.leinster!.leagueCompetitionId).toBe('urc');
+    expect(clubs.leinster!.competitionId).toBeUndefined();
+    expect(clubs.leinster!.staffIds).toEqual([]);
+  });
+});
+
+describe('saves from before the squad model changed', () => {
+  // The v2 -> v3 rework replaced the attribute system, the position list and
+  // the whole transfer mechanic. None of it converts, so the migration says so
+  // rather than fabricating values that were never authored. That refusal is
+  // explicit, which is the point - silent breakage is what §6 forbids.
+  it('are refused with an explanation rather than silently mangled', () => {
+    const legacyV2 = { saveVersion: 2, world: { clubs: {}, players: {} } };
+
+    expect(() => migrateSave(legacyV2)).toThrow(SaveMigrationError);
+    expect(() => migrateSave(legacyV2)).toThrow(/start a new career/i);
+  });
+
+  it('cannot be dragged forward from v1 either', () => {
+    const legacyV1 = { saveVersion: 1, world: { clubs: {} } };
+    expect(() => migrateSave(legacyV1)).toThrow(SaveMigrationError);
+  });
+
+  it('never reports success for a version it cannot actually produce', () => {
+    for (const version of [1, 2]) {
+      let reached: number | undefined;
+      try {
+        reached = migrateSave({ saveVersion: version, world: { clubs: {} } })
+          .saveVersion as number;
+      } catch {
+        reached = undefined;
+      }
+      expect(reached).not.toBe(CURRENT_SAVE_VERSION);
+    }
   });
 });

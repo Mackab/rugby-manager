@@ -1,5 +1,9 @@
 // Builds the starting SaveGame for a new career: the loaded world plus the
-// manager the player created, at day 1 of season 1.
+// manager the player created, at day 1 of the season.
+//
+// A playthrough begins two months before the season opens (design brief v2),
+// which is what day 1 of the season data anchors - so a new career starts in
+// pre-season with contracts to sort out and training to set.
 //
 // `now` is injected rather than read from the clock so this stays a pure
 // function - same inputs, same output (code style guide §5). The real
@@ -7,12 +11,16 @@
 import { generateInitialContracts } from './market';
 import { createRng } from './rng';
 import { CURRENT_SAVE_VERSION } from './saveVersion';
-import type { ClubId, GameDate, Manager, ManagerId, SaveGame, SaveGameId, WorldState } from './types';
-
-// Returned fresh each call rather than shared as a module-level constant:
-// aliasing one object into both `currentDate` and `careerHistory[0].startDate`
-// means any future in-place day advance would silently rewrite career history.
-const newGameStartDate = (): GameDate => ({ season: 1, day: 1 });
+import type {
+  ClubId,
+  GameDate,
+  Manager,
+  ManagerBackground,
+  ManagerId,
+  SaveGame,
+  SaveGameId,
+  WorldState,
+} from './types';
 
 const MANAGER_ID = 'manager-1' as ManagerId;
 const SAVE_ID = 'main' as SaveGameId;
@@ -21,6 +29,10 @@ export interface NewGameOptions {
   world: WorldState;
   firstName: string;
   lastName: string;
+  age: number;
+  nationality: string;
+  /** Affects only how the news feed writes about the manager. */
+  background: ManagerBackground;
   /** The club the player takes charge of. Must exist in `world`. */
   clubId: ClubId;
   /** Seed for the career's PRNG; the whole save replays from this. */
@@ -29,8 +41,25 @@ export interface NewGameOptions {
   now: string;
 }
 
+/**
+ * Day 1 of the world's earliest season. Returned fresh each call rather than
+ * shared as a module-level constant: aliasing one object into both
+ * `currentDate` and a contract's start date means any future in-place day
+ * advance would silently rewrite the other.
+ */
+function startDateFor(world: WorldState): GameDate {
+  const seasonNumbers = Object.values(world.seasons)
+    .filter((season): season is NonNullable<typeof season> => season !== undefined)
+    .map((season) => season.seasonNumber);
+
+  if (seasonNumbers.length === 0) {
+    throw new Error('Cannot start a career in a world with no seasons');
+  }
+  return { season: Math.min(...seasonNumbers), day: 1 };
+}
+
 export function createNewGame(options: NewGameOptions): SaveGame {
-  const { world, firstName, lastName, clubId, seed, now } = options;
+  const { world, firstName, lastName, age, nationality, background, clubId, seed, now } = options;
 
   if (!world.clubs[clubId]) {
     throw new Error(`Cannot start a career at unknown club ${clubId}`);
@@ -40,23 +69,16 @@ export function createNewGame(options: NewGameOptions): SaveGame {
     id: MANAGER_ID,
     firstName,
     lastName,
+    age,
+    nationality,
+    background,
     clubId,
-    // Boards start neutral-positive: a new appointment has credit to spend.
-    boardConfidence: 60,
-    careerHistory: [
-      {
-        clubId,
-        startDate: newGameStartDate(),
-        endDate: null,
-        outcome: 'active',
-      },
-    ],
   };
 
   // The shipped world has no contracts - they're a running-game fact, not
   // content - so a career generates them at kickoff. Without this every
-  // player would read as a free agent and there would be no market at all.
-  const startDate = newGameStartDate();
+  // player and staff member would read as a free agent.
+  const startDate = startDateFor(world);
   const rng = createRng(seed);
   const contracts = generateInitialContracts(world, startDate, rng);
 

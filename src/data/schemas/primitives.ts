@@ -7,78 +7,44 @@ export const gameDateSchema = z.object({
   day: z.number().int().min(1),
 });
 
-// Standard rugby position abbreviations (code style guide §7).
+// A real calendar day, ISO yyyy-mm-dd. Fixtures follow the real 2025/26
+// calendar (design brief v2), but this is a string rather than a JS Date so
+// world data stays diffable, serialisable, and free of timezone behaviour.
+export const realDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
+  message: 'Expected an ISO calendar date, yyyy-mm-dd',
+});
+
+/**
+ * Playing positions, with close variants grouped (design brief v2): loosehead
+ * and tighthead are both PR, the two locks are LO, inside and outside centre
+ * are C. A player has exactly one.
+ *
+ * This is distinct from the shirt a player is picked in - a matchday XV still
+ * has 15 numbered jerseys, and covering out of position is normal.
+ */
 export const positionSchema = z.enum([
-  'LH',
+  'PR',
   'HK',
-  'TH',
-  'L4',
-  'L5',
+  'LO',
   'FL',
   'N8',
   'SH',
   'FH',
+  'C',
   'W',
-  'IC',
-  'OC',
   'FB',
 ]);
 
-// Attribute values render on a 1-20 scale (UI guide §7).
-export const attributeValueSchema = z.number().int().min(1).max(20);
+/** Forwards contest the set piece; backs do not. Drives which attributes apply. */
+export const unitSchema = z.enum(['forward', 'back']);
 
-// Current/potential ability use a wider 1-200 scale, distinct from
-// individual 1-20 attributes - the FM-style overall rating.
-export const abilityValueSchema = z.number().int().min(1).max(200);
-export const abilityRangeSchema = z
-  .object({
-    min: abilityValueSchema,
-    max: abilityValueSchema,
-  })
-  .refine((range) => range.min <= range.max, {
-    message: 'min must be <= max',
-  });
+/** Attributes run 0-99 (design brief v2). */
+export const attributeValueSchema = z.number().int().min(0).max(99);
 
-export const physicalAttributesSchema = z.object({
-  pace: attributeValueSchema,
-  acceleration: attributeValueSchema,
-  strength: attributeValueSchema,
-  stamina: attributeValueSchema,
-  agility: attributeValueSchema,
-  jumpReach: attributeValueSchema,
-});
-
-export const technicalAttributesSchema = z.object({
-  passing: attributeValueSchema,
-  catching: attributeValueSchema,
-  tackling: attributeValueSchema,
-  rucking: attributeValueSchema,
-  kickingFromHand: attributeValueSchema,
-  placeKicking: attributeValueSchema,
-  scrummaging: attributeValueSchema,
-  lineoutThrowing: attributeValueSchema,
-  lineoutJumping: attributeValueSchema,
-  offload: attributeValueSchema,
-});
-
-export const mentalAttributesSchema = z.object({
-  workRate: attributeValueSchema,
-  decisionMaking: attributeValueSchema,
-  positioning: attributeValueSchema,
-  composure: attributeValueSchema,
-  leadership: attributeValueSchema,
-  discipline: attributeValueSchema,
-  determination: attributeValueSchema,
-});
-
-export const playerAttributesSchema = z.object({
-  physical: physicalAttributesSchema,
-  technical: technicalAttributesSchema,
-  mental: mentalAttributesSchema,
-});
-
-// A scouted attribute that isn't fully known yet: a range rather than an
-// exact value (design brief: "revealed attribute ranges").
+/**
+ * A scouted attribute that isn't fully known yet: a range rather than an exact
+ * value (design brief: "revealed attribute ranges").
+ */
 export const attributeRangeSchema = z
   .object({
     min: attributeValueSchema,

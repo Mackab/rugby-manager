@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   clubSchema,
   competitionSchema,
-  fixtureSchema,
   playerSchema,
+  realDateSchema,
+  seasonSchema,
   staffSchema,
 } from '../../src/data/schemas';
 
@@ -21,6 +22,14 @@ describe('stub world data validates against its Zod schemas', () => {
     expect(competitions.length).toBeGreaterThan(0);
     for (const competition of competitions) {
       expect(() => competitionSchema.parse(competition)).not.toThrow();
+    }
+  });
+
+  it('parses seasons.json', () => {
+    const seasons = loadJson('seasons.json') as unknown[];
+    expect(seasons.length).toBeGreaterThan(0);
+    for (const season of seasons) {
+      expect(() => seasonSchema.parse(season)).not.toThrow();
     }
   });
 
@@ -48,27 +57,37 @@ describe('stub world data validates against its Zod schemas', () => {
     }
   });
 
-  it('parses fixtures.json', () => {
-    const fixtures = loadJson('fixtures.json') as unknown[];
+  it('authors fixtures with a real date, leaving the game day to be derived', () => {
+    // fixtures.json is deliberately not a Fixture yet: `date` is computed by
+    // loadWorld from `realDate`, so the two cannot be hand-edited apart.
+    const fixtures = loadJson('fixtures.json') as Record<string, unknown>[];
     expect(fixtures.length).toBeGreaterThan(0);
+
     for (const fixture of fixtures) {
-      expect(() => fixtureSchema.parse(fixture)).not.toThrow();
+      expect(() => realDateSchema.parse(fixture.realDate)).not.toThrow();
+      expect(fixture.seasonNumber).toEqual(expect.any(Number));
+      expect(fixture.date).toBeUndefined();
     }
   });
 });
 
 describe('stub world data is internally consistent', () => {
-  it('every fixture references a real competition and two real clubs', () => {
+  it('every fixture references a real competition, season and two real clubs', () => {
     const competitions = (loadJson('competitions.json') as { id: string }[]).map((c) => c.id);
     const clubs = (loadJson('clubs.json') as { id: string }[]).map((c) => c.id);
+    const seasonNumbers = (loadJson('seasons.json') as { seasonNumber: number }[]).map(
+      (s) => s.seasonNumber,
+    );
     const fixtures = loadJson('fixtures.json') as {
       competitionId: string;
+      seasonNumber: number;
       homeClubId: string;
       awayClubId: string;
     }[];
 
     for (const fixture of fixtures) {
       expect(competitions).toContain(fixture.competitionId);
+      expect(seasonNumbers).toContain(fixture.seasonNumber);
       expect(clubs).toContain(fixture.homeClubId);
       expect(clubs).toContain(fixture.awayClubId);
       expect(fixture.homeClubId).not.toBe(fixture.awayClubId);
@@ -101,6 +120,18 @@ describe('stub world data is internally consistent', () => {
 
       const clubStaffIds = staff.filter((s) => s.clubId === club.id).map((s) => s.id);
       expect([...club.staffIds].sort()).toEqual([...clubStaffIds].sort());
+    }
+  });
+
+  it('gives every club all four staff categories', () => {
+    // Fitness trainers are the category added in the v2 model; a club missing
+    // one would silently develop players more slowly than intended.
+    const clubs = loadJson('clubs.json') as { id: string }[];
+    const staff = loadJson('staff.json') as { clubId: string; role: string }[];
+
+    for (const club of clubs) {
+      const roles = new Set(staff.filter((s) => s.clubId === club.id).map((s) => s.role));
+      expect([...roles].sort()).toEqual(['coach', 'fitnessTrainer', 'physio', 'scout']);
     }
   });
 });
