@@ -1,0 +1,10 @@
+// The save format version describes the shape of WorldState, which the
+// engine owns - so the constant lives here rather than in /persistence,
+// and the migration chain in /persistence imports it. Bump this whenever a
+// breaking change to world-state shape lands, and add the matching
+// migration (code style guide §6).
+//
+// History:
+//   1 - initial world state
+//   2 - added `world.staff`
+export const CURRENT_SAVE_VERSION = 2;

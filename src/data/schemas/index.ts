@@ -1,6 +1,7 @@
 export * from './ids';
 export * from './primitives';
 export * from './player';
+export * from './staff';
 export * from './club';
 export * from './competition';
 export * from './contract';

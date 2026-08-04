@@ -13,29 +13,23 @@ import {
 // Ranged/partial equivalents of the full attribute groups, used while
 // knowledge of a player is incomplete (design brief: "revealed attribute
 // ranges").
-const partialPhysicalAttributesSchema = z
-  .object(
-    Object.fromEntries(
-      Object.keys(physicalAttributesSchema.shape).map((key) => [key, attributeRangeSchema]),
-    ),
-  )
-  .partial();
+//
+// The mapped return type matters: going through a bare Object.fromEntries
+// widens the shape to Record<string, ...>, which silently accepts misspelled
+// attribute names at both compile time and runtime.
+type RangesOf<T extends z.ZodRawShape> = { [K in keyof T]: typeof attributeRangeSchema };
 
+function rangesOf<T extends z.ZodRawShape>(shape: T): RangesOf<T> {
+  return Object.fromEntries(
+    Object.keys(shape).map((key) => [key, attributeRangeSchema]),
+  ) as RangesOf<T>;
+}
+
+const partialPhysicalAttributesSchema = z.object(rangesOf(physicalAttributesSchema.shape)).partial();
 const partialTechnicalAttributesSchema = z
-  .object(
-    Object.fromEntries(
-      Object.keys(technicalAttributesSchema.shape).map((key) => [key, attributeRangeSchema]),
-    ),
-  )
+  .object(rangesOf(technicalAttributesSchema.shape))
   .partial();
-
-const partialMentalAttributesSchema = z
-  .object(
-    Object.fromEntries(
-      Object.keys(mentalAttributesSchema.shape).map((key) => [key, attributeRangeSchema]),
-    ),
-  )
-  .partial();
+const partialMentalAttributesSchema = z.object(rangesOf(mentalAttributesSchema.shape)).partial();
 
 export const scoutedAttributesSchema = z.discriminatedUnion('knowledge', [
   z.object({

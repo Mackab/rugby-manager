@@ -40,6 +40,37 @@ describe('createRng', () => {
   });
 });
 
+describe('rng state', () => {
+  it('resumes the same sequence when recreated from a saved state', () => {
+    const original = createRng(2024);
+    for (let i = 0; i < 10; i++) {
+      original();
+    }
+
+    const saved = original.getState();
+    const expected = Array.from({ length: 10 }, () => original());
+    const resumed = createRng(saved);
+    const actual = Array.from({ length: 10 }, () => resumed());
+
+    expect(actual).toEqual(expected);
+  });
+
+  it('advances its state as numbers are drawn', () => {
+    const rng = createRng(2024);
+    const before = rng.getState();
+    rng();
+    expect(rng.getState()).not.toBe(before);
+  });
+
+  it('reports a state that survives a JSON round-trip', () => {
+    const rng = createRng(2024);
+    rng();
+    const state = rng.getState();
+    expect(Number.isInteger(state)).toBe(true);
+    expect(JSON.parse(JSON.stringify({ state })).state).toBe(state);
+  });
+});
+
 describe('randomInt', () => {
   it('stays within the inclusive range', () => {
     const rng = createRng(5);

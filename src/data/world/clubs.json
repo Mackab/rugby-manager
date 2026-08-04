@@ -3,7 +3,7 @@
     "id": "leinster",
     "name": "Leinster Rugby",
     "shortCode": "LEI",
-    "competitionId": "urc",
+    "leagueCompetitionId": "urc",
     "colorPrimary": "#00337F",
     "colorSecondary": "#FFFFFF",
     "budget": {
@@ -43,13 +43,19 @@
       "leinster-josh-van-der-flier",
       "leinster-caelan-doris",
       "leinster-jack-conan"
+    ],
+    "staffIds": [
+      "leinster-leo-cullen",
+      "leinster-jacques-nienaber",
+      "leinster-scout-donal-byrne",
+      "leinster-physio-aoife-clarke"
     ]
   },
   {
     "id": "munster",
     "name": "Munster Rugby",
     "shortCode": "MUN",
-    "competitionId": "urc",
+    "leagueCompetitionId": "urc",
     "colorPrimary": "#C8102E",
     "colorSecondary": "#1D1D1B",
     "budget": {
@@ -88,13 +94,19 @@
       "munster-john-hodnett",
       "munster-gavin-coombes",
       "munster-jack-o-donoghue"
+    ],
+    "staffIds": [
+      "munster-ian-costello",
+      "munster-coach-mike-prendergast",
+      "munster-scout-fergal-hoey",
+      "munster-physio-sean-mcnamara"
     ]
   },
   {
     "id": "toulouse",
     "name": "Stade Toulousain",
     "shortCode": "TOU",
-    "competitionId": "top14",
+    "leagueCompetitionId": "top14",
     "colorPrimary": "#CC0000",
     "colorSecondary": "#000000",
     "budget": {
@@ -133,6 +145,12 @@
       "toulouse-francois-cros",
       "toulouse-alexandre-roumat",
       "toulouse-anthony-jelonch"
+    ],
+    "staffIds": [
+      "toulouse-ugo-mola",
+      "toulouse-coach-jean-bouilhou",
+      "toulouse-scout-remi-lasserre",
+      "toulouse-physio-camille-durand"
     ]
   }
 ]

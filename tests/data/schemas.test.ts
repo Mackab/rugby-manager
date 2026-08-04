@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clubSchema, competitionSchema, fixtureSchema, playerSchema } from '../../src/data/schemas';
+import {
+  clubSchema,
+  competitionSchema,
+  fixtureSchema,
+  playerSchema,
+  staffSchema,
+} from '../../src/data/schemas';
 
 const WORLD_DIR = join(import.meta.dirname, '../../src/data/world');
 
@@ -34,6 +40,14 @@ describe('stub world data validates against its Zod schemas', () => {
     }
   });
 
+  it('parses staff.json', () => {
+    const staff = loadJson('staff.json') as unknown[];
+    expect(staff.length).toBeGreaterThan(0);
+    for (const member of staff) {
+      expect(() => staffSchema.parse(member)).not.toThrow();
+    }
+  });
+
   it('parses fixtures.json', () => {
     const fixtures = loadJson('fixtures.json') as unknown[];
     expect(fixtures.length).toBeGreaterThan(0);
@@ -61,16 +75,21 @@ describe('stub world data is internally consistent', () => {
     }
   });
 
-  it('every club references a real competition and every squad player exists', () => {
-    const competitions = (loadJson('competitions.json') as { id: string }[]).map((c) => c.id);
+  it('every club references a real league and every squad player exists', () => {
+    const leagues = (loadJson('competitions.json') as { id: string; type: string }[])
+      .filter((c) => c.type === 'league')
+      .map((c) => c.id);
     const clubs = loadJson('clubs.json') as {
       id: string;
-      competitionId: string;
+      leagueCompetitionId: string;
       squadPlayerIds: string[];
+      staffIds: string[];
     }[];
+    const staff = loadJson('staff.json') as { id: string; clubId: string }[];
 
     for (const club of clubs) {
-      expect(competitions).toContain(club.competitionId);
+      expect(leagues).toContain(club.leagueCompetitionId);
+
       const players = loadJson(`players/${club.id}.json`) as { id: string; clubId: string }[];
       const playerIds = players.map((p) => p.id);
       for (const squadId of club.squadPlayerIds) {
@@ -79,6 +98,9 @@ describe('stub world data is internally consistent', () => {
       for (const player of players) {
         expect(player.clubId).toBe(club.id);
       }
+
+      const clubStaffIds = staff.filter((s) => s.clubId === club.id).map((s) => s.id);
+      expect([...club.staffIds].sort()).toEqual([...clubStaffIds].sort());
     }
   });
 });

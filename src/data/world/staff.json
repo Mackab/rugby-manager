@@ -1,0 +1,200 @@
+[
+  {
+    "id": "leinster-leo-cullen",
+    "firstName": "Leo",
+    "lastName": "Cullen",
+    "age": 48,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "reputation": 18,
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 16,
+      "defence": 16,
+      "setPiece": 17,
+      "fitness": 15,
+      "manManagement": 18
+    }
+  },
+  {
+    "id": "leinster-jacques-nienaber",
+    "firstName": "Jacques",
+    "lastName": "Nienaber",
+    "age": 53,
+    "nationality": "South Africa",
+    "clubId": "leinster",
+    "reputation": 19,
+    "role": "coach",
+    "speciality": "defence",
+    "coaching": {
+      "attack": 13,
+      "defence": 20,
+      "setPiece": 15,
+      "fitness": 17,
+      "manManagement": 16
+    }
+  },
+  {
+    "id": "leinster-scout-donal-byrne",
+    "firstName": "Donal",
+    "lastName": "Byrne",
+    "age": 44,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "reputation": 13,
+    "role": "scout",
+    "homeRegion": "Ireland",
+    "scouting": {
+      "judgingPlayerAbility": 15,
+      "judgingPlayerPotential": 14,
+      "regionKnowledge": 18
+    }
+  },
+  {
+    "id": "leinster-physio-aoife-clarke",
+    "firstName": "Aoife",
+    "lastName": "Clarke",
+    "age": 38,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "reputation": 12,
+    "role": "physio",
+    "medical": {
+      "physiotherapy": 17,
+      "injuryPrevention": 16
+    }
+  },
+  {
+    "id": "munster-ian-costello",
+    "firstName": "Ian",
+    "lastName": "Costello",
+    "age": 45,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "reputation": 14,
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 14,
+      "defence": 15,
+      "setPiece": 15,
+      "fitness": 14,
+      "manManagement": 16
+    }
+  },
+  {
+    "id": "munster-coach-mike-prendergast",
+    "firstName": "Mike",
+    "lastName": "Prendergast",
+    "age": 43,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "reputation": 14,
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 17,
+      "defence": 12,
+      "setPiece": 13,
+      "fitness": 13,
+      "manManagement": 15
+    }
+  },
+  {
+    "id": "munster-scout-fergal-hoey",
+    "firstName": "Fergal",
+    "lastName": "Hoey",
+    "age": 51,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "reputation": 11,
+    "role": "scout",
+    "homeRegion": "Ireland",
+    "scouting": {
+      "judgingPlayerAbility": 13,
+      "judgingPlayerPotential": 15,
+      "regionKnowledge": 16
+    }
+  },
+  {
+    "id": "munster-physio-sean-mcnamara",
+    "firstName": "Sean",
+    "lastName": "McNamara",
+    "age": 41,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "reputation": 11,
+    "role": "physio",
+    "medical": {
+      "physiotherapy": 15,
+      "injuryPrevention": 14
+    }
+  },
+  {
+    "id": "toulouse-ugo-mola",
+    "firstName": "Ugo",
+    "lastName": "Mola",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "reputation": 19,
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 19,
+      "defence": 16,
+      "setPiece": 16,
+      "fitness": 16,
+      "manManagement": 18
+    }
+  },
+  {
+    "id": "toulouse-coach-jean-bouilhou",
+    "firstName": "Jean",
+    "lastName": "Bouilhou",
+    "age": 46,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "reputation": 14,
+    "role": "coach",
+    "speciality": "set-piece",
+    "coaching": {
+      "attack": 13,
+      "defence": 15,
+      "setPiece": 18,
+      "fitness": 14,
+      "manManagement": 15
+    }
+  },
+  {
+    "id": "toulouse-scout-remi-lasserre",
+    "firstName": "Remi",
+    "lastName": "Lasserre",
+    "age": 47,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "reputation": 14,
+    "role": "scout",
+    "homeRegion": "France",
+    "scouting": {
+      "judgingPlayerAbility": 16,
+      "judgingPlayerPotential": 17,
+      "regionKnowledge": 18
+    }
+  },
+  {
+    "id": "toulouse-physio-camille-durand",
+    "firstName": "Camille",
+    "lastName": "Durand",
+    "age": 36,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "reputation": 13,
+    "role": "physio",
+    "medical": {
+      "physiotherapy": 17,
+      "injuryPrevention": 17
+    }
+  }
+]

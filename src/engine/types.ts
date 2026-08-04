@@ -13,6 +13,8 @@ import type {
   clubFacilitiesSchema,
   clubIdSchema,
   clubSchema,
+  coachingAttributesSchema,
+  coachSpecialitySchema,
   competitionIdSchema,
   competitionSchema,
   contractIdSchema,
@@ -29,6 +31,7 @@ import type {
   matchPhaseScoreSchema,
   matchResultIdSchema,
   matchResultSchema,
+  medicalAttributesSchema,
   mentalAttributesSchema,
   physicalAttributesSchema,
   playerAttributesSchema,
@@ -40,8 +43,11 @@ import type {
   saveGameIdSchema,
   saveGameSchema,
   scoutedAttributesSchema,
+  scoutingAttributesSchema,
   scoutReportIdSchema,
   scoutReportSchema,
+  staffIdSchema,
+  staffSchema,
   teamMatchStatsSchema,
   technicalAttributesSchema,
   transferOfferIdSchema,
@@ -51,6 +57,7 @@ import type {
 
 // --- Branded IDs ---
 export type PlayerId = z.infer<typeof playerIdSchema>;
+export type StaffId = z.infer<typeof staffIdSchema>;
 export type ClubId = z.infer<typeof clubIdSchema>;
 export type CompetitionId = z.infer<typeof competitionIdSchema>;
 export type ContractId = z.infer<typeof contractIdSchema>;
@@ -77,6 +84,13 @@ export type MatchFormResult = z.infer<typeof matchFormResultSchema>;
 // --- Player ---
 export type PlayerInjuryStatus = z.infer<typeof playerInjuryStatusSchema>;
 export type Player = z.infer<typeof playerSchema>;
+
+// --- Staff ---
+export type CoachSpeciality = z.infer<typeof coachSpecialitySchema>;
+export type CoachingAttributes = z.infer<typeof coachingAttributesSchema>;
+export type ScoutingAttributes = z.infer<typeof scoutingAttributesSchema>;
+export type MedicalAttributes = z.infer<typeof medicalAttributesSchema>;
+export type Staff = z.infer<typeof staffSchema>;
 
 // --- Club ---
 export type BoardExpectation = z.infer<typeof boardExpectationSchema>;

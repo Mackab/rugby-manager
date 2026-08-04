@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { loadWorld } from '../../src/data/loadWorld';
+
+describe('loadWorld', () => {
+  it('assembles every entity collection from the shipped JSON', () => {
+    const world = loadWorld();
+
+    expect(Object.keys(world.clubs)).toHaveLength(3);
+    expect(Object.keys(world.players)).toHaveLength(73);
+    expect(Object.keys(world.staff)).toHaveLength(12);
+    expect(Object.keys(world.competitions)).toHaveLength(3);
+    expect(Object.keys(world.fixtures)).toHaveLength(1);
+
+    // Nothing simulated yet - these fill up during a career.
+    expect(world.matchResults).toEqual({});
+    expect(world.transferOffers).toEqual({});
+    expect(world.managers).toEqual({});
+  });
+
+  it('keys every collection by the entity id', () => {
+    const world = loadWorld();
+    for (const [id, club] of Object.entries(world.clubs)) {
+      expect(club?.id).toBe(id);
+    }
+    for (const [id, player] of Object.entries(world.players)) {
+      expect(player?.id).toBe(id);
+    }
+  });
+
+  it('includes both leagues and the cross-league cup', () => {
+    const world = loadWorld();
+    const byType = Object.values(world.competitions).reduce<Record<string, number>>(
+      (counts, competition) => {
+        const type = competition!.type;
+        return { ...counts, [type]: (counts[type] ?? 0) + 1 };
+      },
+      {},
+    );
+    expect(byType).toEqual({ league: 2, cup: 1 });
+  });
+
+  it('gives every club a squad big enough to field a matchday 23', () => {
+    const world = loadWorld();
+    for (const club of Object.values(world.clubs)) {
+      expect(club!.squadPlayerIds.length).toBeGreaterThanOrEqual(23);
+      expect(club!.staffIds.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('is deterministic - repeated loads produce equal worlds', () => {
+    expect(loadWorld()).toEqual(loadWorld());
+  });
+
+  it('agrees in both directions about who plays for whom', () => {
+    const world = loadWorld();
+
+    for (const player of Object.values(world.players)) {
+      if (player!.clubId === null) {
+        continue;
+      }
+      expect(world.clubs[player!.clubId]!.squadPlayerIds).toContain(player!.id);
+    }
+    for (const member of Object.values(world.staff)) {
+      if (member!.clubId === null) {
+        continue;
+      }
+      expect(world.clubs[member!.clubId]!.staffIds).toContain(member!.id);
+    }
+  });
+
+  it('only assigns clubs to leagues, never to the cup', () => {
+    const world = loadWorld();
+    for (const club of Object.values(world.clubs)) {
+      expect(world.competitions[club!.leagueCompetitionId]!.type).toBe('league');
+    }
+  });
+
+  it('keeps league fixtures within their own league', () => {
+    const world = loadWorld();
+    for (const fixture of Object.values(world.fixtures)) {
+      const competition = world.competitions[fixture!.competitionId]!;
+      if (competition.type !== 'league') {
+        continue;
+      }
+      expect(world.clubs[fixture!.homeClubId]!.leagueCompetitionId).toBe(competition.id);
+      expect(world.clubs[fixture!.awayClubId]!.leagueCompetitionId).toBe(competition.id);
+    }
+  });
+});

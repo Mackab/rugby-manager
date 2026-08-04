@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { clubIdSchema, competitionIdSchema, playerIdSchema } from './ids';
+import { clubIdSchema, competitionIdSchema, playerIdSchema, staffIdSchema } from './ids';
 
 // Real kit colors, carried through the interface (UI guide §3).
 const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
@@ -22,7 +22,9 @@ export const clubSchema = z.object({
   id: clubIdSchema,
   name: z.string(),
   shortCode: z.string().min(2).max(4),
-  competitionId: competitionIdSchema,
+  // The club's home league. Cup participation is derived from qualification
+  // rules each season, so it is deliberately not stored here.
+  leagueCompetitionId: competitionIdSchema,
   colorPrimary: hexColorSchema,
   colorSecondary: hexColorSchema,
   budget: z.object({
@@ -33,4 +35,5 @@ export const clubSchema = z.object({
   boardExpectation: boardExpectationSchema,
   facilities: clubFacilitiesSchema,
   squadPlayerIds: z.array(playerIdSchema),
+  staffIds: z.array(staffIdSchema),
 });

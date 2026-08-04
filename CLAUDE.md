@@ -84,10 +84,13 @@ real-world save timestamps).
 
 Build order (code style guide §10): engine + data model → headless season sim
 passing tests → box-score match engine → transfers/scouting → UI screens →
-polish. As of phase 1 (current state): project setup, directory structure,
-domain types, Zod schemas, stub JSON data for 3 real clubs, the seeded RNG,
-and tuning config exist. No match simulator, season calendar, transfers, UI,
-or state management yet.
+polish.
+
+Phase 1 (Core Foundations) is complete: project setup, directory structure,
+domain types + Zod schemas, stub JSON data for 3 real clubs, the seeded RNG,
+tuning config, `loadWorld()`, `createNewGame()`, and the save/load system with
+versioned migrations. Next up is Phase 2, the match engine. No season calendar,
+transfers, UI, or state management yet.
 
 ## Workflow
 - Before implementing a feature of meaningful size, enter plan mode and write/update
@@ -115,3 +118,12 @@ or state management yet.
 - Attribute values render on a 1–20 scale; current/potential ability use a
   wider 1–200 scale (FM-style overall rating) — these are deliberately
   different scales, don't conflate them.
+- `Club.leagueCompetitionId` is the club's *league* only. Cup participation is
+  derived from qualification rules each season, never stored on the club.
+- Two unrelated version numbers exist in persistence: Dexie's `version(1)` is
+  the IndexedDB table schema, while `saveVersion` is the shape of the game data
+  inside the row. Only `saveVersion` needs a migration when the domain model
+  changes — bump `CURRENT_SAVE_VERSION` in `/src/engine/saveVersion.ts` and add
+  the matching entry to `migrations` in `/src/persistence/migrations.ts`.
+- Engine functions that need the clock take a `now` string parameter rather
+  than calling `new Date()`, to keep them pure and deterministic.

@@ -5,6 +5,7 @@
 import { z } from 'zod';
 
 export const playerIdSchema = z.string().brand<'PlayerId'>();
+export const staffIdSchema = z.string().brand<'StaffId'>();
 export const clubIdSchema = z.string().brand<'ClubId'>();
 export const competitionIdSchema = z.string().brand<'CompetitionId'>();
 export const contractIdSchema = z.string().brand<'ContractId'>();
