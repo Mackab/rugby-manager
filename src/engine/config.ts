@@ -97,6 +97,48 @@ export const PLAYER_MATCH_RATING = {
   max: 10,
 } as const;
 
+// A development "cycle" is one season. All the per-cycle figures below are
+// therefore per-season rates.
+export const DEVELOPMENT = {
+  /** Ages between which a player is at his peak: no growth, no decline. */
+  peakAgeStart: 27,
+  peakAgeEnd: 30,
+  /** Ability points a maximally favoured young player can gain in a season. */
+  maxGrowthPerCycle: 18,
+  /** Ability points an old player loses per year past the peak band. */
+  declinePerYearPastPeak: 1.2,
+  /** Cap on decline in a single cycle, so careers taper rather than collapse. */
+  maxDeclinePerCycle: 8,
+  /**
+   * How much of the growth rate comes from each source. These are shares of
+   * the growth multiplier and are meant to sum to 1.
+   */
+  influence: {
+    potentialGap: 0.4,
+    facilities: 0.13,
+    coaching: 0.17,
+    // Weighted heavily on purpose: game time is a lever the manager actually
+    // pulls, and the design brief wants outcomes to trace back to squad
+    // decisions. Benching a prospect should visibly cost him.
+    playingTime: 0.3,
+  },
+  /** Minutes in a season at which playing-time benefit is maxed out - roughly
+   *  a regular starter across a league campaign. */
+  playingTimeSaturationMinutes: 1800,
+  /** Attribute points moved per point of ability change. */
+  attributePointsPerAbilityPoint: 0.35,
+  /** Random spread applied to each cycle's growth, as a fraction. */
+  variance: 0.35,
+} as const;
+
+/** How a training focus weights which attribute group earns points. */
+export const TRAINING_FOCUS_WEIGHTS = {
+  physical: { physical: 3, technical: 1, mental: 1 },
+  technical: { physical: 1, technical: 3, mental: 1 },
+  mental: { physical: 1, technical: 1, mental: 3 },
+  balanced: { physical: 1, technical: 1, mental: 1 },
+} as const;
+
 export const ATTRIBUTE_WEIGHTS = {
   /** How physical/technical/mental attribute groups combine into current ability. */
   currentAbility: {

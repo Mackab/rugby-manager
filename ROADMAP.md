@@ -64,9 +64,34 @@ Status values: Not started / In progress / Blocked / Done
   exists. Manager-chosen selection and tactics land with the UI.
 
 ## Phase 3 — Squad Management
-- [ ] Player attributes & progression
-- [ ] Training system
+- [x] Player attributes & progression
+  - Age-curve development in `/engine/people`: players below the peak band
+    climb towards their potential, hold through the peak, and decline after it.
+    Rate is driven by the gap to potential, the club's training facilities and
+    coaching staff, and how much rugby the player has actually played.
+  - Growth is expressed as attribute points, not just a rising number: a
+    developing player's individual attributes move, and `currentAbility` moves
+    with them.
+- [x] Training system
+  - A training focus (physical / technical / mental / balanced) steers which
+    attributes the earned points land on, so a manager's choice shows up in
+    the squad over a season.
+  - Calibrated so a cycle is one season: a 185-potential prospect at an elite
+    club peaks around 150 as a regular starter but only ~135 on the bench, so
+    selection visibly shapes development.
 - [ ] Transfers & contracts
+
+### Phase 3 scope notes
+- Development is a pure function over a player plus a context; nothing here
+  mutates world state or advances the calendar. Applying it on a schedule is
+  Phase 4 season-loop work, as is aging, retirement, and regen intake.
+- **Known simplification:** `currentAbility` is stored on the player *and*
+  moved alongside attribute changes, rather than being derived from attributes
+  the way FM does it. Deriving it is cleaner and would make
+  `ATTRIBUTE_WEIGHTS.currentAbility` load-bearing, but the shipped stub data
+  sets the two independently, so switching now would make every existing
+  player's ability jump on first development. Revisit when the dataset is
+  generated rather than hand-authored.
 
 ## Phase 4 — Season Loop
 - [ ] Fixture scheduling across competitions

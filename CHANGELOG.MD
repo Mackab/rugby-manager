@@ -4,6 +4,28 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-04 — Phase 3: player development and training
+### Added
+- Age-curve player development (`/src/engine/people`). Players below the peak
+  band (27-30) climb towards their potential, hold through it, and decline
+  afterwards. Rate is driven by the gap to potential, the club's facilities,
+  its coaching staff, and minutes played. Pure functions — scheduling cycles
+  is Phase 4 season-loop work.
+- Training focus (physical / technical / mental / balanced) steering which
+  attribute group earns the points a development cycle produces, so a
+  manager's choice shows up in the squad over a season.
+- `coachingQuality`: derives a club's 0-100 coaching rating from its actual
+  staff, counting only coaches and weighting the head coach double.
+- 18 development tests covering the age curve, the potential ceiling, focus
+  steering, attribute bounds, immutability, and determinism.
+
+### Changed
+- Calibrated development so one cycle is one season: a 185-potential prospect
+  at an elite club peaks around 150 as a regular starter but only ~135 if he
+  barely plays. Playing time is weighted heavily on purpose — it is a lever
+  the manager actually pulls, and the design brief wants outcomes to trace
+  back to squad decisions.
+
 ## 2026-08-04 — Match engine correctness pass
 Findings from code review of the Phase 2 diff.
 
