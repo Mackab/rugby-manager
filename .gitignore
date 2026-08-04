@@ -1,0 +1,10 @@
+node_modules
+dist
+.vite
+*.local
+.DS_Store
+
+# pnpm is the intended package manager (see CLAUDE.md); this repo only
+# commits pnpm-lock.yaml, not package-lock.json/yarn.lock.
+package-lock.json
+yarn.lock

@@ -9,23 +9,85 @@ club competitions, international test rugby where applicable). The player manage
 a squad: selection, tactics, training, transfers/contracts, and match outcomes,
 without directly controlling on-field action.
 
-## Status
-This repository is currently empty (no source files, no commits). The sections
-below are placeholders to be filled in once the tech stack and initial code exist.
-Re-run a CLAUDE.md review once that scaffolding is in place.
+## Design documents (read these)
+Three companion docs at the repo root govern this project and should be treated
+as binding, not aspirational:
+- `rugby-manager-design-brief.md` — game design: core loop, v1 feature list,
+  what's explicitly out of scope, and the data model sketch.
+- `rugby-manager-style-guide-ui.md` — UI design tokens and component rules
+  ("Floodlit matchday" direction, color tokens, the hoop device, layout).
+- `rugby-manager-style-guide-code.md` — the authoritative source for stack,
+  repo structure, and conventions. Two rules from it are non-negotiable:
+  - **Engine/UI separation** (§3): `/src/engine` is pure TypeScript, no React,
+    no DOM, no imports from `/ui`. The UI never mutates world state directly;
+    it dispatches engine actions through the store. This is enforced by an
+    ESLint rule (`eslint.config.js`), not just convention.
+  - **Determinism** (§5): all randomness goes through the seeded PRNG in
+    `/src/engine/rng`. `Math.random` is banned in `/src/engine` (ESLint rule).
+    Same seed + same inputs = same season.
 
 ## Tech stack
-- [Fill in: language/engine once chosen, e.g. Godot + GDScript, or Python + Textual, or web-based]
-- [Fill in: data storage — SQLite/JSON for save files, etc.]
+Web-based, single package, no monorepo:
+- **React 18 + TypeScript, built with Vite.** Plain browser SPA — no server,
+  no backend in v1 (see code style guide §1).
+- **State:** Zustand for UI/app state. The simulation itself does not live in
+  React state — the engine returns plain data, the store bridges it to the UI.
+- **Tables:** TanStack Table (headless), styled per the UI guide.
+- **Validation:** Zod schemas for all data files and save files; types are
+  derived from schemas via `z.infer` so they can't drift (§6).
+- **Persistence:** IndexedDB via Dexie for the single save slot; static world
+  data ships as JSON in `/src/data/world`.
+- **Testing:** Vitest. Prettier + ESLint (typescript-eslint recommended),
+  default configs — no custom rule bikeshedding beyond the two boundary rules
+  above.
 
 ## Commands
-- [Fill in once a build system exists: build, lint, test, run-single-test]
-
-## Code style
-- [Fill in once first files exist, e.g. naming conventions, module layout]
+- `pnpm install` — install dependencies
+- `pnpm dev` — run the Vite dev server (no UI entry point exists yet as of
+  phase 1 — this won't render anything meaningful until the UI phase)
+- `pnpm build` — production build
+- `pnpm test` — run the full Vitest suite
+- `pnpm test -- <name>` — run a single test file/pattern
+- `pnpm lint` — ESLint across the repo
+- `pnpm typecheck` — `tsc --noEmit`
 
 ## Architecture
-- [Fill in once the initial structure exists: major modules and how they interact]
+Repo structure (code style guide §2):
+```
+/src
+  /engine        Pure TypeScript simulation. NO React, NO DOM, NO imports from /ui.
+    /match       Box-score simulator, event generation
+    /season      Calendar, fixtures, tables, cup draws
+    /market      Transfers, contracts, AI club behavior
+    /people      Player development, aging, retirement, regens
+    /rng         Seeded random (mulberry32)
+    types.ts     Domain types - single source of truth, derived from /data/schemas
+    config.ts    Tuning constants (fatigue, injury, attribute weights) - no magic numbers
+  /data
+    /schemas     Zod schemas - the actual contract; types.ts re-exports z.infer of these
+    /world       JSON world data (competitions, clubs, players, fixtures)
+  /state         Zustand stores; the bridge between engine and UI
+  /ui
+    /components  Reusable pieces (DataTable, PlayerCard, Hoop, Panel...)
+    /screens     One folder per screen (Squad, Transfers, MatchDay...)
+    /theme       Design tokens as CSS custom properties, club-accent logic
+  /persistence   Save/load, Dexie setup, save-version migration
+/tests           Mirrors /src/engine - the engine is the tested surface
+```
+
+IDs are branded (`PlayerId`, `ClubId`, etc., via Zod `.brand()`) to prevent
+cross-assignment. Anything with variants uses a discriminated union with an
+exhaustive switch (`MatchEvent`, `Competition['type']`, `TransferOffer['status']`).
+World state is treated as immutable — engine functions return new objects.
+Game dates are `{ season, day }`, never JS `Date` (that's reserved for
+real-world save timestamps).
+
+Build order (code style guide §10): engine + data model → headless season sim
+passing tests → box-score match engine → transfers/scouting → UI screens →
+polish. As of phase 1 (current state): project setup, directory structure,
+domain types, Zod schemas, stub JSON data for 3 real clubs, the seeded RNG,
+and tuning config exist. No match simulator, season calendar, transfers, UI,
+or state management yet.
 
 ## Workflow
 - Before implementing a feature of meaningful size, enter plan mode and write/update
@@ -35,8 +97,21 @@ Re-run a CLAUDE.md review once that scaffolding is in place.
 - Prefer running single/targeted tests over the full suite during iteration.
 
 ## Match simulation
-- Match results are generated by a stats-driven sim engine, not manual play.
-  See ROADMAP.md "Match Engine" section for current design status.
+- Match results are generated by a stats-driven box-score sim engine, not manual
+  play or visual/text commentary — staged reveal (20'/HT/60'/FT) instead.
+- The engine emits an ordered `MatchEvent[]` log even though v1 only renders
+  aggregates, so staged reveal works now and commentary can be layered on later
+  without changing the simulator.
+- See ROADMAP.md "Match Engine" section for current design status.
 
 ## Gotchas / decisions
-- [Fill in as they come up — e.g. "rugby scoring: try=5, conversion=2, penalty=3, drop goal=3"]
+- Real club names and real player rosters are used (personal project;
+  distribution would require licensing, out of scope). The engine is
+  data-agnostic — all clubs/players/competitions live in editable JSON, so a
+  fictional dataset could be swapped in without code changes.
+- Rugby bonus-point scoring for league competitions: 4 pts win / 2 draw / 0
+  loss, +1 try bonus at 4+ tries, +1 losing bonus within a losing margin
+  (values are per-competition, see `/src/data/world/competitions.json`).
+- Attribute values render on a 1–20 scale; current/potential ability use a
+  wider 1–200 scale (FM-style overall rating) — these are deliberately
+  different scales, don't conflate them.

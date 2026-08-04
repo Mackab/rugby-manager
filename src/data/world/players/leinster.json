@@ -1,0 +1,1284 @@
+[
+  {
+    "id": "leinster-jamison-gibson-park",
+    "firstName": "Jamison",
+    "lastName": "Gibson-Park",
+    "age": 32,
+    "nationality": "New Zealand",
+    "positions": [
+      "SH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 17,
+        "acceleration": 17,
+        "strength": 12,
+        "stamina": 16,
+        "agility": 20,
+        "jumpReach": 11
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 17,
+        "tackling": 17,
+        "rucking": 17,
+        "kickingFromHand": 16,
+        "placeKicking": 18,
+        "scrummaging": 9,
+        "lineoutThrowing": 18,
+        "lineoutJumping": 12,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 20,
+        "positioning": 18,
+        "composure": 18,
+        "leadership": 17,
+        "discipline": 17,
+        "determination": 17
+      }
+    },
+    "currentAbility": 185,
+    "potentialAbility": 188,
+    "fatigue": 0,
+    "morale": 83,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-luke-mcgrath",
+    "firstName": "Luke",
+    "lastName": "McGrath",
+    "age": 31,
+    "nationality": "Ireland",
+    "positions": [
+      "SH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 14,
+        "acceleration": 14,
+        "strength": 10,
+        "stamina": 14,
+        "agility": 16,
+        "jumpReach": 8
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 14,
+        "tackling": 15,
+        "rucking": 15,
+        "kickingFromHand": 13,
+        "placeKicking": 13,
+        "scrummaging": 7,
+        "lineoutThrowing": 15,
+        "lineoutJumping": 7,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 19,
+        "decisionMaking": 20,
+        "positioning": 13,
+        "composure": 15,
+        "leadership": 14,
+        "discipline": 14,
+        "determination": 14
+      }
+    },
+    "currentAbility": 155,
+    "potentialAbility": 158,
+    "fatigue": 0,
+    "morale": 62,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-sam-prendergast",
+    "firstName": "Sam",
+    "lastName": "Prendergast",
+    "age": 21,
+    "nationality": "Ireland",
+    "positions": [
+      "FH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 15,
+        "acceleration": 13,
+        "strength": 11,
+        "stamina": 14,
+        "agility": 14,
+        "jumpReach": 9
+      },
+      "technical": {
+        "passing": 18,
+        "catching": 14,
+        "tackling": 14,
+        "rucking": 13,
+        "kickingFromHand": 20,
+        "placeKicking": 20,
+        "scrummaging": 4,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 7,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 13,
+        "decisionMaking": 20,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 15,
+        "discipline": 13,
+        "determination": 14
+      }
+    },
+    "currentAbility": 150,
+    "potentialAbility": 157,
+    "fatigue": 0,
+    "morale": 75,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-ross-byrne",
+    "firstName": "Ross",
+    "lastName": "Byrne",
+    "age": 29,
+    "nationality": "Ireland",
+    "positions": [
+      "FH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 10,
+        "acceleration": 10,
+        "strength": 6,
+        "stamina": 11,
+        "agility": 10,
+        "jumpReach": 7
+      },
+      "technical": {
+        "passing": 15,
+        "catching": 11,
+        "tackling": 11,
+        "rucking": 12,
+        "kickingFromHand": 19,
+        "placeKicking": 18,
+        "scrummaging": 1,
+        "lineoutThrowing": 11,
+        "lineoutJumping": 3,
+        "offload": 10
+      },
+      "mental": {
+        "workRate": 10,
+        "decisionMaking": 17,
+        "positioning": 12,
+        "composure": 10,
+        "leadership": 11,
+        "discipline": 11,
+        "determination": 11
+      }
+    },
+    "currentAbility": 128,
+    "potentialAbility": 129,
+    "fatigue": 0,
+    "morale": 81,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-garry-ringrose",
+    "firstName": "Garry",
+    "lastName": "Ringrose",
+    "age": 30,
+    "nationality": "Ireland",
+    "positions": [
+      "OC"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 18,
+        "strength": 20,
+        "stamina": 18,
+        "agility": 16,
+        "jumpReach": 17
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 18,
+        "tackling": 20,
+        "rucking": 16,
+        "kickingFromHand": 17,
+        "placeKicking": 15,
+        "scrummaging": 8,
+        "lineoutThrowing": 17,
+        "lineoutJumping": 11,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 18,
+        "decisionMaking": 19,
+        "positioning": 17,
+        "composure": 17,
+        "leadership": 17,
+        "discipline": 16,
+        "determination": 17
+      }
+    },
+    "currentAbility": 183,
+    "potentialAbility": 185,
+    "fatigue": 0,
+    "morale": 66,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-robbie-henshaw",
+    "firstName": "Robbie",
+    "lastName": "Henshaw",
+    "age": 32,
+    "nationality": "Ireland",
+    "positions": [
+      "IC"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 18,
+        "acceleration": 14,
+        "strength": 15,
+        "stamina": 15,
+        "agility": 15,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 18,
+        "catching": 14,
+        "tackling": 18,
+        "rucking": 13,
+        "kickingFromHand": 13,
+        "placeKicking": 11,
+        "scrummaging": 7,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 8,
+        "offload": 15
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 15,
+        "positioning": 14,
+        "composure": 13,
+        "leadership": 14,
+        "discipline": 13,
+        "determination": 14
+      }
+    },
+    "currentAbility": 151,
+    "potentialAbility": 156,
+    "fatigue": 0,
+    "morale": 79,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-jamie-osborne",
+    "firstName": "Jamie",
+    "lastName": "Osborne",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "IC",
+      "FB"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 17,
+        "acceleration": 14,
+        "strength": 15,
+        "stamina": 13,
+        "agility": 14,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 18,
+        "catching": 14,
+        "tackling": 18,
+        "rucking": 14,
+        "kickingFromHand": 15,
+        "placeKicking": 10,
+        "scrummaging": 6,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 8,
+        "offload": 15
+      },
+      "mental": {
+        "workRate": 15,
+        "decisionMaking": 15,
+        "positioning": 13,
+        "composure": 15,
+        "leadership": 14,
+        "discipline": 15,
+        "determination": 13
+      }
+    },
+    "currentAbility": 167,
+    "potentialAbility": 170,
+    "fatigue": 0,
+    "morale": 79,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-jordan-larmour",
+    "firstName": "Jordan",
+    "lastName": "Larmour",
+    "age": 28,
+    "nationality": "Ireland",
+    "positions": [
+      "W",
+      "FB"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 20,
+        "strength": 12,
+        "stamina": 14,
+        "agility": 18,
+        "jumpReach": 14
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 18,
+        "tackling": 14,
+        "rucking": 14,
+        "kickingFromHand": 17,
+        "placeKicking": 15,
+        "scrummaging": 5,
+        "lineoutThrowing": 15,
+        "lineoutJumping": 8,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 15,
+        "decisionMaking": 13,
+        "positioning": 15,
+        "composure": 13,
+        "leadership": 14,
+        "discipline": 13,
+        "determination": 13
+      }
+    },
+    "currentAbility": 158,
+    "potentialAbility": 163,
+    "fatigue": 0,
+    "morale": 72,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-james-lowe",
+    "firstName": "James",
+    "lastName": "Lowe",
+    "age": 32,
+    "nationality": "Ireland",
+    "positions": [
+      "W"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 20,
+        "strength": 13,
+        "stamina": 18,
+        "agility": 20,
+        "jumpReach": 17
+      },
+      "technical": {
+        "passing": 18,
+        "catching": 20,
+        "tackling": 17,
+        "rucking": 17,
+        "kickingFromHand": 19,
+        "placeKicking": 18,
+        "scrummaging": 9,
+        "lineoutThrowing": 18,
+        "lineoutJumping": 10,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 17,
+        "positioning": 16,
+        "composure": 18,
+        "leadership": 17,
+        "discipline": 17,
+        "determination": 17
+      }
+    },
+    "currentAbility": 191,
+    "potentialAbility": 192,
+    "fatigue": 0,
+    "morale": 84,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-tommy-o-brien",
+    "firstName": "Tommy",
+    "lastName": "O'Brien",
+    "age": 26,
+    "nationality": "Ireland",
+    "positions": [
+      "W"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 18,
+        "acceleration": 17,
+        "strength": 7,
+        "stamina": 12,
+        "agility": 16,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 11,
+        "catching": 15,
+        "tackling": 11,
+        "rucking": 11,
+        "kickingFromHand": 14,
+        "placeKicking": 11,
+        "scrummaging": 2,
+        "lineoutThrowing": 11,
+        "lineoutJumping": 5,
+        "offload": 11
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 10,
+        "positioning": 11,
+        "composure": 11,
+        "leadership": 12,
+        "discipline": 12,
+        "determination": 12
+      }
+    },
+    "currentAbility": 142,
+    "potentialAbility": 143,
+    "fatigue": 0,
+    "morale": 71,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-hugo-keenan",
+    "firstName": "Hugo",
+    "lastName": "Keenan",
+    "age": 28,
+    "nationality": "Ireland",
+    "positions": [
+      "FB"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 20,
+        "strength": 15,
+        "stamina": 17,
+        "agility": 20,
+        "jumpReach": 17
+      },
+      "technical": {
+        "passing": 17,
+        "catching": 20,
+        "tackling": 17,
+        "rucking": 17,
+        "kickingFromHand": 20,
+        "placeKicking": 17,
+        "scrummaging": 8,
+        "lineoutThrowing": 16,
+        "lineoutJumping": 11,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 18,
+        "positioning": 17,
+        "composure": 18,
+        "leadership": 18,
+        "discipline": 18,
+        "determination": 18
+      }
+    },
+    "currentAbility": 186,
+    "potentialAbility": 187,
+    "fatigue": 0,
+    "morale": 66,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-dan-sheehan",
+    "firstName": "Dan",
+    "lastName": "Sheehan",
+    "age": 26,
+    "nationality": "Ireland",
+    "positions": [
+      "HK"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 11,
+        "acceleration": 11,
+        "strength": 20,
+        "stamina": 16,
+        "agility": 16,
+        "jumpReach": 16
+      },
+      "technical": {
+        "passing": 15,
+        "catching": 16,
+        "tackling": 19,
+        "rucking": 15,
+        "kickingFromHand": 9,
+        "placeKicking": 7,
+        "scrummaging": 20,
+        "lineoutThrowing": 20,
+        "lineoutJumping": 15,
+        "offload": 16
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 16,
+        "positioning": 15,
+        "composure": 15,
+        "leadership": 16,
+        "discipline": 16,
+        "determination": 17
+      }
+    },
+    "currentAbility": 191,
+    "potentialAbility": 191,
+    "fatigue": 0,
+    "morale": 75,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-ronan-kelleher",
+    "firstName": "Ronan",
+    "lastName": "Kelleher",
+    "age": 27,
+    "nationality": "Ireland",
+    "positions": [
+      "HK"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 8,
+        "acceleration": 9,
+        "strength": 18,
+        "stamina": 14,
+        "agility": 13,
+        "jumpReach": 12
+      },
+      "technical": {
+        "passing": 12,
+        "catching": 13,
+        "tackling": 15,
+        "rucking": 13,
+        "kickingFromHand": 7,
+        "placeKicking": 4,
+        "scrummaging": 17,
+        "lineoutThrowing": 20,
+        "lineoutJumping": 14,
+        "offload": 12
+      },
+      "mental": {
+        "workRate": 12,
+        "decisionMaking": 13,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 13,
+        "discipline": 13,
+        "determination": 13
+      }
+    },
+    "currentAbility": 167,
+    "potentialAbility": 169,
+    "fatigue": 0,
+    "morale": 78,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-andrew-porter",
+    "firstName": "Andrew",
+    "lastName": "Porter",
+    "age": 29,
+    "nationality": "Ireland",
+    "positions": [
+      "LH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 10,
+        "acceleration": 12,
+        "strength": 20,
+        "stamina": 18,
+        "agility": 13,
+        "jumpReach": 15
+      },
+      "technical": {
+        "passing": 13,
+        "catching": 15,
+        "tackling": 16,
+        "rucking": 15,
+        "kickingFromHand": 8,
+        "placeKicking": 7,
+        "scrummaging": 20,
+        "lineoutThrowing": 17,
+        "lineoutJumping": 16,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 16,
+        "positioning": 16,
+        "composure": 15,
+        "leadership": 15,
+        "discipline": 16,
+        "determination": 16
+      }
+    },
+    "currentAbility": 194,
+    "potentialAbility": 196,
+    "fatigue": 0,
+    "morale": 76,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-cian-healy",
+    "firstName": "Cian",
+    "lastName": "Healy",
+    "age": 37,
+    "nationality": "Ireland",
+    "positions": [
+      "LH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 4,
+        "acceleration": 5,
+        "strength": 17,
+        "stamina": 12,
+        "agility": 6,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 6,
+        "catching": 10,
+        "tackling": 9,
+        "rucking": 10,
+        "kickingFromHand": 2,
+        "placeKicking": 1,
+        "scrummaging": 17,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 9,
+        "offload": 9
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 9,
+        "positioning": 11,
+        "composure": 10,
+        "leadership": 9,
+        "discipline": 10,
+        "determination": 10
+      }
+    },
+    "currentAbility": 137,
+    "potentialAbility": 140,
+    "fatigue": 0,
+    "morale": 79,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-jack-boyle",
+    "firstName": "Jack",
+    "lastName": "Boyle",
+    "age": 24,
+    "nationality": "Ireland",
+    "positions": [
+      "LH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 3,
+        "acceleration": 6,
+        "strength": 17,
+        "stamina": 11,
+        "agility": 5,
+        "jumpReach": 11
+      },
+      "technical": {
+        "passing": 6,
+        "catching": 11,
+        "tackling": 11,
+        "rucking": 10,
+        "kickingFromHand": 2,
+        "placeKicking": 1,
+        "scrummaging": 18,
+        "lineoutThrowing": 9,
+        "lineoutJumping": 9,
+        "offload": 9
+      },
+      "mental": {
+        "workRate": 10,
+        "decisionMaking": 9,
+        "positioning": 9,
+        "composure": 9,
+        "leadership": 11,
+        "discipline": 10,
+        "determination": 11
+      }
+    },
+    "currentAbility": 140,
+    "potentialAbility": 140,
+    "fatigue": 0,
+    "morale": 70,
+    "injury": {
+      "status": "injured",
+      "description": "Ankle sprain",
+      "daysRemaining": 18,
+      "severity": "minor"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-tadhg-furlong",
+    "firstName": "Tadhg",
+    "lastName": "Furlong",
+    "age": 33,
+    "nationality": "Ireland",
+    "positions": [
+      "TH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 10,
+        "acceleration": 11,
+        "strength": 20,
+        "stamina": 18,
+        "agility": 11,
+        "jumpReach": 16
+      },
+      "technical": {
+        "passing": 12,
+        "catching": 16,
+        "tackling": 17,
+        "rucking": 15,
+        "kickingFromHand": 7,
+        "placeKicking": 7,
+        "scrummaging": 20,
+        "lineoutThrowing": 15,
+        "lineoutJumping": 15,
+        "offload": 16
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 17,
+        "positioning": 16,
+        "composure": 17,
+        "leadership": 17,
+        "discipline": 15,
+        "determination": 17
+      }
+    },
+    "currentAbility": 186,
+    "potentialAbility": 189,
+    "fatigue": 0,
+    "morale": 65,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-michael-ala-alatoa",
+    "firstName": "Michael",
+    "lastName": "Ala'alatoa",
+    "age": 31,
+    "nationality": "Samoa",
+    "positions": [
+      "TH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 7,
+        "acceleration": 9,
+        "strength": 19,
+        "stamina": 14,
+        "agility": 9,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 9,
+        "catching": 13,
+        "tackling": 13,
+        "rucking": 12,
+        "kickingFromHand": 5,
+        "placeKicking": 5,
+        "scrummaging": 20,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 13,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 12,
+        "decisionMaking": 12,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 13,
+        "discipline": 12,
+        "determination": 12
+      }
+    },
+    "currentAbility": 151,
+    "potentialAbility": 155,
+    "fatigue": 0,
+    "morale": 68,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-james-ryan",
+    "firstName": "James",
+    "lastName": "Ryan",
+    "age": 28,
+    "nationality": "Ireland",
+    "positions": [
+      "L4"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 10,
+        "acceleration": 12,
+        "strength": 20,
+        "stamina": 16,
+        "agility": 16,
+        "jumpReach": 20
+      },
+      "technical": {
+        "passing": 16,
+        "catching": 16,
+        "tackling": 16,
+        "rucking": 17,
+        "kickingFromHand": 10,
+        "placeKicking": 7,
+        "scrummaging": 18,
+        "lineoutThrowing": 16,
+        "lineoutJumping": 20,
+        "offload": 16
+      },
+      "mental": {
+        "workRate": 16,
+        "decisionMaking": 17,
+        "positioning": 16,
+        "composure": 16,
+        "leadership": 17,
+        "discipline": 17,
+        "determination": 16
+      }
+    },
+    "currentAbility": 178,
+    "potentialAbility": 179,
+    "fatigue": 0,
+    "morale": 71,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-joe-mccarthy",
+    "firstName": "Joe",
+    "lastName": "McCarthy",
+    "age": 23,
+    "nationality": "Ireland",
+    "positions": [
+      "L4",
+      "L5"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 7,
+        "acceleration": 9,
+        "strength": 18,
+        "stamina": 12,
+        "agility": 12,
+        "jumpReach": 19
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 13,
+        "tackling": 14,
+        "rucking": 13,
+        "kickingFromHand": 6,
+        "placeKicking": 5,
+        "scrummaging": 16,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 20,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 13,
+        "decisionMaking": 13,
+        "positioning": 13,
+        "composure": 13,
+        "leadership": 13,
+        "discipline": 14,
+        "determination": 13
+      }
+    },
+    "currentAbility": 169,
+    "potentialAbility": 179,
+    "fatigue": 0,
+    "morale": 80,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-rg-snyman",
+    "firstName": "RG",
+    "lastName": "Snyman",
+    "age": 30,
+    "nationality": "South Africa",
+    "positions": [
+      "L5"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 8,
+        "acceleration": 9,
+        "strength": 18,
+        "stamina": 14,
+        "agility": 13,
+        "jumpReach": 20
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 13,
+        "tackling": 12,
+        "rucking": 13,
+        "kickingFromHand": 7,
+        "placeKicking": 5,
+        "scrummaging": 17,
+        "lineoutThrowing": 14,
+        "lineoutJumping": 19,
+        "offload": 12
+      },
+      "mental": {
+        "workRate": 12,
+        "decisionMaking": 12,
+        "positioning": 12,
+        "composure": 13,
+        "leadership": 12,
+        "discipline": 13,
+        "determination": 14
+      }
+    },
+    "currentAbility": 170,
+    "potentialAbility": 175,
+    "fatigue": 0,
+    "morale": 67,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-ryan-baird",
+    "firstName": "Ryan",
+    "lastName": "Baird",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "L5",
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 9,
+        "acceleration": 9,
+        "strength": 19,
+        "stamina": 12,
+        "agility": 14,
+        "jumpReach": 19
+      },
+      "technical": {
+        "passing": 13,
+        "catching": 13,
+        "tackling": 12,
+        "rucking": 13,
+        "kickingFromHand": 5,
+        "placeKicking": 6,
+        "scrummaging": 15,
+        "lineoutThrowing": 14,
+        "lineoutJumping": 20,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 13,
+        "decisionMaking": 12,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 13,
+        "discipline": 13,
+        "determination": 13
+      }
+    },
+    "currentAbility": 162,
+    "potentialAbility": 162,
+    "fatigue": 0,
+    "morale": 81,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-josh-van-der-flier",
+    "firstName": "Josh",
+    "lastName": "van der Flier",
+    "age": 31,
+    "nationality": "Ireland",
+    "positions": [
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 17,
+        "acceleration": 16,
+        "strength": 20,
+        "stamina": 20,
+        "agility": 17,
+        "jumpReach": 16
+      },
+      "technical": {
+        "passing": 17,
+        "catching": 17,
+        "tackling": 20,
+        "rucking": 20,
+        "kickingFromHand": 17,
+        "placeKicking": 10,
+        "scrummaging": 17,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 16,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 18,
+        "positioning": 18,
+        "composure": 17,
+        "leadership": 17,
+        "discipline": 16,
+        "determination": 17
+      }
+    },
+    "currentAbility": 191,
+    "potentialAbility": 195,
+    "fatigue": 0,
+    "morale": 79,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-caelan-doris",
+    "firstName": "Caelan",
+    "lastName": "Doris",
+    "age": 26,
+    "nationality": "Ireland",
+    "positions": [
+      "N8"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 16,
+        "acceleration": 18,
+        "strength": 20,
+        "stamina": 20,
+        "agility": 18,
+        "jumpReach": 18
+      },
+      "technical": {
+        "passing": 17,
+        "catching": 16,
+        "tackling": 20,
+        "rucking": 20,
+        "kickingFromHand": 16,
+        "placeKicking": 10,
+        "scrummaging": 16,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 16,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 19,
+        "positioning": 17,
+        "composure": 16,
+        "leadership": 17,
+        "discipline": 17,
+        "determination": 16
+      }
+    },
+    "currentAbility": 190,
+    "potentialAbility": 195,
+    "fatigue": 0,
+    "morale": 73,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "leinster-jack-conan",
+    "firstName": "Jack",
+    "lastName": "Conan",
+    "age": 32,
+    "nationality": "Ireland",
+    "positions": [
+      "N8"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 13,
+        "acceleration": 15,
+        "strength": 18,
+        "stamina": 20,
+        "agility": 15,
+        "jumpReach": 14
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 15,
+        "tackling": 20,
+        "rucking": 18,
+        "kickingFromHand": 14,
+        "placeKicking": 7,
+        "scrummaging": 15,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 13,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 17,
+        "positioning": 14,
+        "composure": 14,
+        "leadership": 15,
+        "discipline": 13,
+        "determination": 14
+      }
+    },
+    "currentAbility": 169,
+    "potentialAbility": 170,
+    "fatigue": 0,
+    "morale": 70,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "leinster",
+    "isRegen": false,
+    "form": []
+  }
+]

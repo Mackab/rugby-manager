@@ -1,0 +1,138 @@
+[
+  {
+    "id": "leinster",
+    "name": "Leinster Rugby",
+    "shortCode": "LEI",
+    "competitionId": "urc",
+    "colorPrimary": "#00337F",
+    "colorSecondary": "#FFFFFF",
+    "budget": {
+      "transfer": 4200000,
+      "wageRemaining": 1800000
+    },
+    "reputation": 19,
+    "boardExpectation": "title-challenge",
+    "facilities": {
+      "training": 19,
+      "youth": 18,
+      "medical": 18
+    },
+    "squadPlayerIds": [
+      "leinster-jamison-gibson-park",
+      "leinster-luke-mcgrath",
+      "leinster-sam-prendergast",
+      "leinster-ross-byrne",
+      "leinster-garry-ringrose",
+      "leinster-robbie-henshaw",
+      "leinster-jamie-osborne",
+      "leinster-jordan-larmour",
+      "leinster-james-lowe",
+      "leinster-tommy-o-brien",
+      "leinster-hugo-keenan",
+      "leinster-dan-sheehan",
+      "leinster-ronan-kelleher",
+      "leinster-andrew-porter",
+      "leinster-cian-healy",
+      "leinster-jack-boyle",
+      "leinster-tadhg-furlong",
+      "leinster-michael-ala-alatoa",
+      "leinster-james-ryan",
+      "leinster-joe-mccarthy",
+      "leinster-rg-snyman",
+      "leinster-ryan-baird",
+      "leinster-josh-van-der-flier",
+      "leinster-caelan-doris",
+      "leinster-jack-conan"
+    ]
+  },
+  {
+    "id": "munster",
+    "name": "Munster Rugby",
+    "shortCode": "MUN",
+    "competitionId": "urc",
+    "colorPrimary": "#C8102E",
+    "colorSecondary": "#1D1D1B",
+    "budget": {
+      "transfer": 3200000,
+      "wageRemaining": 1500000
+    },
+    "reputation": 17,
+    "boardExpectation": "title-challenge",
+    "facilities": {
+      "training": 17,
+      "youth": 17,
+      "medical": 16
+    },
+    "squadPlayerIds": [
+      "munster-conor-murray",
+      "munster-craig-casey",
+      "munster-jack-crowley",
+      "munster-tony-butler",
+      "munster-antoine-frisch",
+      "munster-tom-farrell",
+      "munster-rory-scannell",
+      "munster-calvin-nash",
+      "munster-shane-daly",
+      "munster-patrick-campbell",
+      "munster-niall-scannell",
+      "munster-diarmuid-barron",
+      "munster-dave-kilcoyne",
+      "munster-james-french",
+      "munster-oli-jager",
+      "munster-stephen-archer",
+      "munster-tadhg-beirne",
+      "munster-fineen-wycherley",
+      "munster-jean-kleyn",
+      "munster-edwin-edogbo",
+      "munster-peter-o-mahony",
+      "munster-john-hodnett",
+      "munster-gavin-coombes",
+      "munster-jack-o-donoghue"
+    ]
+  },
+  {
+    "id": "toulouse",
+    "name": "Stade Toulousain",
+    "shortCode": "TOU",
+    "competitionId": "top14",
+    "colorPrimary": "#CC0000",
+    "colorSecondary": "#000000",
+    "budget": {
+      "transfer": 6500000,
+      "wageRemaining": 2600000
+    },
+    "reputation": 20,
+    "boardExpectation": "trophy-required",
+    "facilities": {
+      "training": 20,
+      "youth": 19,
+      "medical": 19
+    },
+    "squadPlayerIds": [
+      "toulouse-antoine-dupont",
+      "toulouse-paul-graou",
+      "toulouse-romain-ntamack",
+      "toulouse-thomas-ramos",
+      "toulouse-pita-ahki",
+      "toulouse-pierre-louis-barassi",
+      "toulouse-matthis-lebel",
+      "toulouse-ange-capuozzo",
+      "toulouse-juan-cruz-mallia",
+      "toulouse-dimitri-delibes",
+      "toulouse-julien-marchand",
+      "toulouse-peato-mauvaka",
+      "toulouse-cyril-baille",
+      "toulouse-rodrigue-neti",
+      "toulouse-dorian-aldegheri",
+      "toulouse-sipili-falatea",
+      "toulouse-emmanuel-meafou",
+      "toulouse-thibaud-flament",
+      "toulouse-richie-arnold",
+      "toulouse-selevasio-tolofua",
+      "toulouse-jack-willis",
+      "toulouse-francois-cros",
+      "toulouse-alexandre-roumat",
+      "toulouse-anthony-jelonch"
+    ]
+  }
+]

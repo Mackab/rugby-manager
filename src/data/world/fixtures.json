@@ -1,0 +1,15 @@
+[
+  {
+    "id": "fx-leinster-munster-r1",
+    "competitionId": "urc",
+    "round": 1,
+    "date": {
+      "season": 1,
+      "day": 1
+    },
+    "homeClubId": "leinster",
+    "awayClubId": "munster",
+    "status": "scheduled",
+    "resultId": null
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "urc",
+    "name": "United Rugby Championship",
+    "type": "league",
+    "country": "Ireland / Wales / Scotland / Italy / South Africa",
+    "pointsSystem": {
+      "win": 4,
+      "draw": 2,
+      "loss": 0,
+      "tryBonusThreshold": 4,
+      "tryBonusPoints": 1,
+      "losingBonusMargin": 7,
+      "losingBonusPoints": 1
+    },
+    "promotionRelegation": null
+  },
+  {
+    "id": "top14",
+    "name": "Top 14",
+    "type": "league",
+    "country": "France",
+    "pointsSystem": {
+      "win": 4,
+      "draw": 2,
+      "loss": 0,
+      "tryBonusThreshold": 4,
+      "tryBonusPoints": 1,
+      "losingBonusMargin": 5,
+      "losingBonusPoints": 1
+    },
+    "promotionRelegation": {
+      "promotionSpots": 1,
+      "relegationSpots": 1
+    }
+  }
+]

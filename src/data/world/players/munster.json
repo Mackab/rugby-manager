@@ -1,0 +1,1236 @@
+[
+  {
+    "id": "munster-conor-murray",
+    "firstName": "Conor",
+    "lastName": "Murray",
+    "age": 35,
+    "nationality": "Ireland",
+    "positions": [
+      "SH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 14,
+        "acceleration": 13,
+        "strength": 8,
+        "stamina": 14,
+        "agility": 17,
+        "jumpReach": 8
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 15,
+        "tackling": 14,
+        "rucking": 14,
+        "kickingFromHand": 15,
+        "placeKicking": 14,
+        "scrummaging": 7,
+        "lineoutThrowing": 14,
+        "lineoutJumping": 7,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 19,
+        "decisionMaking": 20,
+        "positioning": 14,
+        "composure": 14,
+        "leadership": 14,
+        "discipline": 14,
+        "determination": 13
+      }
+    },
+    "currentAbility": 171,
+    "potentialAbility": 172,
+    "fatigue": 0,
+    "morale": 78,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-craig-casey",
+    "firstName": "Craig",
+    "lastName": "Casey",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "SH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 14,
+        "acceleration": 15,
+        "strength": 10,
+        "stamina": 14,
+        "agility": 17,
+        "jumpReach": 9
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 15,
+        "tackling": 15,
+        "rucking": 14,
+        "kickingFromHand": 13,
+        "placeKicking": 13,
+        "scrummaging": 7,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 8,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 18,
+        "decisionMaking": 20,
+        "positioning": 13,
+        "composure": 15,
+        "leadership": 14,
+        "discipline": 15,
+        "determination": 14
+      }
+    },
+    "currentAbility": 163,
+    "potentialAbility": 165,
+    "fatigue": 0,
+    "morale": 69,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-jack-crowley",
+    "firstName": "Jack",
+    "lastName": "Crowley",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "FH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 18,
+        "acceleration": 17,
+        "strength": 12,
+        "stamina": 17,
+        "agility": 18,
+        "jumpReach": 12
+      },
+      "technical": {
+        "passing": 20,
+        "catching": 17,
+        "tackling": 17,
+        "rucking": 17,
+        "kickingFromHand": 20,
+        "placeKicking": 20,
+        "scrummaging": 7,
+        "lineoutThrowing": 18,
+        "lineoutJumping": 10,
+        "offload": 18
+      },
+      "mental": {
+        "workRate": 18,
+        "decisionMaking": 20,
+        "positioning": 18,
+        "composure": 17,
+        "leadership": 17,
+        "discipline": 18,
+        "determination": 16
+      }
+    },
+    "currentAbility": 192,
+    "potentialAbility": 197,
+    "fatigue": 0,
+    "morale": 75,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-tony-butler",
+    "firstName": "Tony",
+    "lastName": "Butler",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "FH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 12,
+        "acceleration": 10,
+        "strength": 7,
+        "stamina": 11,
+        "agility": 11,
+        "jumpReach": 7
+      },
+      "technical": {
+        "passing": 16,
+        "catching": 11,
+        "tackling": 11,
+        "rucking": 11,
+        "kickingFromHand": 17,
+        "placeKicking": 17,
+        "scrummaging": 2,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 3,
+        "offload": 11
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 17,
+        "positioning": 11,
+        "composure": 11,
+        "leadership": 10,
+        "discipline": 10,
+        "determination": 11
+      }
+    },
+    "currentAbility": 149,
+    "potentialAbility": 151,
+    "fatigue": 0,
+    "morale": 78,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-antoine-frisch",
+    "firstName": "Antoine",
+    "lastName": "Frisch",
+    "age": 27,
+    "nationality": "Ireland",
+    "positions": [
+      "IC"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 17,
+        "acceleration": 14,
+        "strength": 17,
+        "stamina": 15,
+        "agility": 13,
+        "jumpReach": 15
+      },
+      "technical": {
+        "passing": 18,
+        "catching": 15,
+        "tackling": 18,
+        "rucking": 13,
+        "kickingFromHand": 14,
+        "placeKicking": 10,
+        "scrummaging": 6,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 8,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 16,
+        "positioning": 14,
+        "composure": 15,
+        "leadership": 15,
+        "discipline": 14,
+        "determination": 13
+      }
+    },
+    "currentAbility": 153,
+    "potentialAbility": 157,
+    "fatigue": 0,
+    "morale": 82,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-tom-farrell",
+    "firstName": "Tom",
+    "lastName": "Farrell",
+    "age": 30,
+    "nationality": "Ireland",
+    "positions": [
+      "IC",
+      "OC"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 15,
+        "acceleration": 11,
+        "strength": 12,
+        "stamina": 11,
+        "agility": 10,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 15,
+        "catching": 11,
+        "tackling": 15,
+        "rucking": 12,
+        "kickingFromHand": 11,
+        "placeKicking": 7,
+        "scrummaging": 3,
+        "lineoutThrowing": 11,
+        "lineoutJumping": 6,
+        "offload": 10
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 14,
+        "positioning": 11,
+        "composure": 12,
+        "leadership": 11,
+        "discipline": 10,
+        "determination": 11
+      }
+    },
+    "currentAbility": 126,
+    "potentialAbility": 126,
+    "fatigue": 0,
+    "morale": 70,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-rory-scannell",
+    "firstName": "Rory",
+    "lastName": "Scannell",
+    "age": 32,
+    "nationality": "Ireland",
+    "positions": [
+      "OC"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 13,
+        "acceleration": 11,
+        "strength": 13,
+        "stamina": 11,
+        "agility": 11,
+        "jumpReach": 11
+      },
+      "technical": {
+        "passing": 16,
+        "catching": 12,
+        "tackling": 14,
+        "rucking": 12,
+        "kickingFromHand": 11,
+        "placeKicking": 9,
+        "scrummaging": 2,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 6,
+        "offload": 10
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 13,
+        "positioning": 11,
+        "composure": 10,
+        "leadership": 10,
+        "discipline": 11,
+        "determination": 12
+      }
+    },
+    "currentAbility": 131,
+    "potentialAbility": 132,
+    "fatigue": 0,
+    "morale": 62,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-calvin-nash",
+    "firstName": "Calvin",
+    "lastName": "Nash",
+    "age": 27,
+    "nationality": "Ireland",
+    "positions": [
+      "W"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 19,
+        "strength": 11,
+        "stamina": 14,
+        "agility": 17,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 13,
+        "catching": 18,
+        "tackling": 13,
+        "rucking": 14,
+        "kickingFromHand": 15,
+        "placeKicking": 15,
+        "scrummaging": 4,
+        "lineoutThrowing": 15,
+        "lineoutJumping": 8,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 15,
+        "decisionMaking": 14,
+        "positioning": 14,
+        "composure": 14,
+        "leadership": 15,
+        "discipline": 15,
+        "determination": 14
+      }
+    },
+    "currentAbility": 162,
+    "potentialAbility": 163,
+    "fatigue": 0,
+    "morale": 80,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-shane-daly",
+    "firstName": "Shane",
+    "lastName": "Daly",
+    "age": 26,
+    "nationality": "Ireland",
+    "positions": [
+      "W",
+      "FB"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 18,
+        "acceleration": 16,
+        "strength": 9,
+        "stamina": 10,
+        "agility": 14,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 10,
+        "catching": 15,
+        "tackling": 10,
+        "rucking": 12,
+        "kickingFromHand": 14,
+        "placeKicking": 11,
+        "scrummaging": 3,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 4,
+        "offload": 11
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 12,
+        "positioning": 11,
+        "composure": 12,
+        "leadership": 11,
+        "discipline": 10,
+        "determination": 12
+      }
+    },
+    "currentAbility": 122,
+    "potentialAbility": 125,
+    "fatigue": 0,
+    "morale": 76,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-patrick-campbell",
+    "firstName": "Patrick",
+    "lastName": "Campbell",
+    "age": 21,
+    "nationality": "Ireland",
+    "positions": [
+      "FB",
+      "W"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 20,
+        "acceleration": 20,
+        "strength": 10,
+        "stamina": 14,
+        "agility": 17,
+        "jumpReach": 14
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 18,
+        "tackling": 14,
+        "rucking": 14,
+        "kickingFromHand": 17,
+        "placeKicking": 14,
+        "scrummaging": 5,
+        "lineoutThrowing": 14,
+        "lineoutJumping": 7,
+        "offload": 15
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 15,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 13,
+        "discipline": 13,
+        "determination": 15
+      }
+    },
+    "currentAbility": 163,
+    "potentialAbility": 177,
+    "fatigue": 0,
+    "morale": 84,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-niall-scannell",
+    "firstName": "Niall",
+    "lastName": "Scannell",
+    "age": 31,
+    "nationality": "Ireland",
+    "positions": [
+      "HK"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 8,
+        "acceleration": 8,
+        "strength": 17,
+        "stamina": 14,
+        "agility": 13,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 13,
+        "catching": 13,
+        "tackling": 15,
+        "rucking": 13,
+        "kickingFromHand": 6,
+        "placeKicking": 5,
+        "scrummaging": 18,
+        "lineoutThrowing": 20,
+        "lineoutJumping": 14,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 13,
+        "positioning": 13,
+        "composure": 13,
+        "leadership": 13,
+        "discipline": 14,
+        "determination": 14
+      }
+    },
+    "currentAbility": 166,
+    "potentialAbility": 168,
+    "fatigue": 0,
+    "morale": 74,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-diarmuid-barron",
+    "firstName": "Diarmuid",
+    "lastName": "Barron",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "HK"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 5,
+        "acceleration": 7,
+        "strength": 14,
+        "stamina": 11,
+        "agility": 9,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 11,
+        "catching": 11,
+        "tackling": 13,
+        "rucking": 9,
+        "kickingFromHand": 2,
+        "placeKicking": 1,
+        "scrummaging": 16,
+        "lineoutThrowing": 16,
+        "lineoutJumping": 9,
+        "offload": 9
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 10,
+        "positioning": 10,
+        "composure": 10,
+        "leadership": 10,
+        "discipline": 11,
+        "determination": 10
+      }
+    },
+    "currentAbility": 139,
+    "potentialAbility": 139,
+    "fatigue": 0,
+    "morale": 75,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-dave-kilcoyne",
+    "firstName": "Dave",
+    "lastName": "Kilcoyne",
+    "age": 34,
+    "nationality": "Ireland",
+    "positions": [
+      "LH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 7,
+        "acceleration": 7,
+        "strength": 19,
+        "stamina": 15,
+        "agility": 8,
+        "jumpReach": 13
+      },
+      "technical": {
+        "passing": 10,
+        "catching": 13,
+        "tackling": 13,
+        "rucking": 13,
+        "kickingFromHand": 5,
+        "placeKicking": 4,
+        "scrummaging": 20,
+        "lineoutThrowing": 14,
+        "lineoutJumping": 12,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 13,
+        "positioning": 13,
+        "composure": 14,
+        "leadership": 13,
+        "discipline": 13,
+        "determination": 13
+      }
+    },
+    "currentAbility": 158,
+    "potentialAbility": 161,
+    "fatigue": 0,
+    "morale": 70,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-james-french",
+    "firstName": "James",
+    "lastName": "French",
+    "age": 23,
+    "nationality": "Ireland",
+    "positions": [
+      "LH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 5,
+        "acceleration": 5,
+        "strength": 17,
+        "stamina": 11,
+        "agility": 7,
+        "jumpReach": 11
+      },
+      "technical": {
+        "passing": 7,
+        "catching": 10,
+        "tackling": 10,
+        "rucking": 11,
+        "kickingFromHand": 1,
+        "placeKicking": 1,
+        "scrummaging": 18,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 11,
+        "offload": 11
+      },
+      "mental": {
+        "workRate": 9,
+        "decisionMaking": 11,
+        "positioning": 10,
+        "composure": 9,
+        "leadership": 10,
+        "discipline": 11,
+        "determination": 10
+      }
+    },
+    "currentAbility": 145,
+    "potentialAbility": 162,
+    "fatigue": 0,
+    "morale": 73,
+    "injury": {
+      "status": "injured",
+      "description": "Hamstring strain",
+      "daysRemaining": 21,
+      "severity": "moderate"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-oli-jager",
+    "firstName": "Oli",
+    "lastName": "Jager",
+    "age": 26,
+    "nationality": "New Zealand",
+    "positions": [
+      "TH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 7,
+        "acceleration": 9,
+        "strength": 20,
+        "stamina": 15,
+        "agility": 8,
+        "jumpReach": 12
+      },
+      "technical": {
+        "passing": 10,
+        "catching": 13,
+        "tackling": 13,
+        "rucking": 13,
+        "kickingFromHand": 4,
+        "placeKicking": 4,
+        "scrummaging": 20,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 13,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 14,
+        "decisionMaking": 13,
+        "positioning": 13,
+        "composure": 12,
+        "leadership": 13,
+        "discipline": 12,
+        "determination": 13
+      }
+    },
+    "currentAbility": 164,
+    "potentialAbility": 166,
+    "fatigue": 0,
+    "morale": 77,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-stephen-archer",
+    "firstName": "Stephen",
+    "lastName": "Archer",
+    "age": 37,
+    "nationality": "Ireland",
+    "positions": [
+      "TH"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 5,
+        "acceleration": 5,
+        "strength": 17,
+        "stamina": 12,
+        "agility": 6,
+        "jumpReach": 11
+      },
+      "technical": {
+        "passing": 6,
+        "catching": 10,
+        "tackling": 9,
+        "rucking": 11,
+        "kickingFromHand": 2,
+        "placeKicking": 1,
+        "scrummaging": 18,
+        "lineoutThrowing": 9,
+        "lineoutJumping": 11,
+        "offload": 11
+      },
+      "mental": {
+        "workRate": 10,
+        "decisionMaking": 10,
+        "positioning": 10,
+        "composure": 9,
+        "leadership": 10,
+        "discipline": 11,
+        "determination": 11
+      }
+    },
+    "currentAbility": 125,
+    "potentialAbility": 129,
+    "fatigue": 0,
+    "morale": 84,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-tadhg-beirne",
+    "firstName": "Tadhg",
+    "lastName": "Beirne",
+    "age": 32,
+    "nationality": "Ireland",
+    "positions": [
+      "L5",
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 11,
+        "acceleration": 12,
+        "strength": 20,
+        "stamina": 16,
+        "agility": 16,
+        "jumpReach": 20
+      },
+      "technical": {
+        "passing": 16,
+        "catching": 15,
+        "tackling": 17,
+        "rucking": 16,
+        "kickingFromHand": 8,
+        "placeKicking": 9,
+        "scrummaging": 18,
+        "lineoutThrowing": 16,
+        "lineoutJumping": 20,
+        "offload": 16
+      },
+      "mental": {
+        "workRate": 16,
+        "decisionMaking": 17,
+        "positioning": 17,
+        "composure": 16,
+        "leadership": 16,
+        "discipline": 16,
+        "determination": 16
+      }
+    },
+    "currentAbility": 187,
+    "potentialAbility": 188,
+    "fatigue": 0,
+    "morale": 76,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-fineen-wycherley",
+    "firstName": "Fineen",
+    "lastName": "Wycherley",
+    "age": 27,
+    "nationality": "Ireland",
+    "positions": [
+      "L5",
+      "L4"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 8,
+        "acceleration": 9,
+        "strength": 17,
+        "stamina": 13,
+        "agility": 12,
+        "jumpReach": 20
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 12,
+        "tackling": 13,
+        "rucking": 12,
+        "kickingFromHand": 6,
+        "placeKicking": 5,
+        "scrummaging": 16,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 20,
+        "offload": 12
+      },
+      "mental": {
+        "workRate": 13,
+        "decisionMaking": 12,
+        "positioning": 13,
+        "composure": 13,
+        "leadership": 14,
+        "discipline": 12,
+        "determination": 12
+      }
+    },
+    "currentAbility": 169,
+    "potentialAbility": 171,
+    "fatigue": 0,
+    "morale": 85,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-jean-kleyn",
+    "firstName": "Jean",
+    "lastName": "Kleyn",
+    "age": 31,
+    "nationality": "South Africa",
+    "positions": [
+      "L4"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 9,
+        "acceleration": 10,
+        "strength": 19,
+        "stamina": 14,
+        "agility": 12,
+        "jumpReach": 20
+      },
+      "technical": {
+        "passing": 12,
+        "catching": 13,
+        "tackling": 14,
+        "rucking": 13,
+        "kickingFromHand": 5,
+        "placeKicking": 5,
+        "scrummaging": 16,
+        "lineoutThrowing": 13,
+        "lineoutJumping": 20,
+        "offload": 13
+      },
+      "mental": {
+        "workRate": 13,
+        "decisionMaking": 13,
+        "positioning": 14,
+        "composure": 13,
+        "leadership": 13,
+        "discipline": 13,
+        "determination": 13
+      }
+    },
+    "currentAbility": 172,
+    "potentialAbility": 176,
+    "fatigue": 0,
+    "morale": 80,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-edwin-edogbo",
+    "firstName": "Edwin",
+    "lastName": "Edogbo",
+    "age": 22,
+    "nationality": "Ireland",
+    "positions": [
+      "L4",
+      "L5"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 4,
+        "acceleration": 5,
+        "strength": 16,
+        "stamina": 10,
+        "agility": 10,
+        "jumpReach": 18
+      },
+      "technical": {
+        "passing": 11,
+        "catching": 10,
+        "tackling": 11,
+        "rucking": 10,
+        "kickingFromHand": 4,
+        "placeKicking": 2,
+        "scrummaging": 14,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 16,
+        "offload": 10
+      },
+      "mental": {
+        "workRate": 11,
+        "decisionMaking": 10,
+        "positioning": 11,
+        "composure": 11,
+        "leadership": 11,
+        "discipline": 11,
+        "determination": 11
+      }
+    },
+    "currentAbility": 142,
+    "potentialAbility": 150,
+    "fatigue": 0,
+    "morale": 84,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-peter-o-mahony",
+    "firstName": "Peter",
+    "lastName": "O'Mahony",
+    "age": 35,
+    "nationality": "Ireland",
+    "positions": [
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 16,
+        "acceleration": 17,
+        "strength": 20,
+        "stamina": 20,
+        "agility": 18,
+        "jumpReach": 16
+      },
+      "technical": {
+        "passing": 17,
+        "catching": 17,
+        "tackling": 20,
+        "rucking": 20,
+        "kickingFromHand": 16,
+        "placeKicking": 11,
+        "scrummaging": 16,
+        "lineoutThrowing": 12,
+        "lineoutJumping": 17,
+        "offload": 17
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 20,
+        "positioning": 17,
+        "composure": 18,
+        "leadership": 17,
+        "discipline": 17,
+        "determination": 17
+      }
+    },
+    "currentAbility": 181,
+    "potentialAbility": 185,
+    "fatigue": 0,
+    "morale": 82,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-john-hodnett",
+    "firstName": "John",
+    "lastName": "Hodnett",
+    "age": 25,
+    "nationality": "Ireland",
+    "positions": [
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 14,
+        "acceleration": 14,
+        "strength": 17,
+        "stamina": 18,
+        "agility": 14,
+        "jumpReach": 14
+      },
+      "technical": {
+        "passing": 14,
+        "catching": 13,
+        "tackling": 20,
+        "rucking": 17,
+        "kickingFromHand": 13,
+        "placeKicking": 6,
+        "scrummaging": 14,
+        "lineoutThrowing": 11,
+        "lineoutJumping": 14,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 19,
+        "decisionMaking": 16,
+        "positioning": 15,
+        "composure": 15,
+        "leadership": 14,
+        "discipline": 14,
+        "determination": 15
+      }
+    },
+    "currentAbility": 156,
+    "potentialAbility": 158,
+    "fatigue": 0,
+    "morale": 75,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-gavin-coombes",
+    "firstName": "Gavin",
+    "lastName": "Coombes",
+    "age": 26,
+    "nationality": "Ireland",
+    "positions": [
+      "N8",
+      "FL"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 13,
+        "acceleration": 15,
+        "strength": 18,
+        "stamina": 19,
+        "agility": 14,
+        "jumpReach": 15
+      },
+      "technical": {
+        "passing": 13,
+        "catching": 15,
+        "tackling": 20,
+        "rucking": 18,
+        "kickingFromHand": 13,
+        "placeKicking": 8,
+        "scrummaging": 14,
+        "lineoutThrowing": 10,
+        "lineoutJumping": 15,
+        "offload": 14
+      },
+      "mental": {
+        "workRate": 20,
+        "decisionMaking": 15,
+        "positioning": 14,
+        "composure": 14,
+        "leadership": 14,
+        "discipline": 14,
+        "determination": 14
+      }
+    },
+    "currentAbility": 170,
+    "potentialAbility": 174,
+    "fatigue": 0,
+    "morale": 67,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  },
+  {
+    "id": "munster-jack-o-donoghue",
+    "firstName": "Jack",
+    "lastName": "O'Donoghue",
+    "age": 30,
+    "nationality": "Ireland",
+    "positions": [
+      "N8"
+    ],
+    "attributes": {
+      "physical": {
+        "pace": 10,
+        "acceleration": 11,
+        "strength": 15,
+        "stamina": 16,
+        "agility": 11,
+        "jumpReach": 10
+      },
+      "technical": {
+        "passing": 12,
+        "catching": 11,
+        "tackling": 16,
+        "rucking": 15,
+        "kickingFromHand": 11,
+        "placeKicking": 3,
+        "scrummaging": 11,
+        "lineoutThrowing": 7,
+        "lineoutJumping": 12,
+        "offload": 12
+      },
+      "mental": {
+        "workRate": 17,
+        "decisionMaking": 14,
+        "positioning": 11,
+        "composure": 10,
+        "leadership": 10,
+        "discipline": 11,
+        "determination": 12
+      }
+    },
+    "currentAbility": 144,
+    "potentialAbility": 148,
+    "fatigue": 0,
+    "morale": 78,
+    "injury": {
+      "status": "fit"
+    },
+    "clubId": "munster",
+    "isRegen": false,
+    "form": []
+  }
+]
