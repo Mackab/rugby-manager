@@ -12,6 +12,33 @@ export function randomChance(rng: Rng, probability: number): boolean {
   return rng() < probability;
 }
 
+/**
+ * Picks one element with probability proportional to its weight. Items with
+ * zero or negative weight are never chosen; if every weight is zero the pick
+ * falls back to uniform.
+ */
+export function pickWeighted<T>(rng: Rng, items: readonly T[], weightOf: (item: T) => number): T {
+  if (items.length === 0) {
+    throw new Error('pickWeighted: items must be non-empty');
+  }
+
+  const weights = items.map((item) => Math.max(0, weightOf(item)));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  if (total <= 0) {
+    return pickRandom(rng, items);
+  }
+
+  let remaining = rng() * total;
+  for (let index = 0; index < items.length; index++) {
+    remaining -= weights[index] as number;
+    if (remaining < 0) {
+      return items[index] as T;
+    }
+  }
+  // Only reachable through floating-point drift at the very end of the range.
+  return items[items.length - 1] as T;
+}
+
 /** Picks one element from a non-empty array. */
 export function pickRandom<T>(rng: Rng, items: readonly T[]): T {
   if (items.length === 0) {

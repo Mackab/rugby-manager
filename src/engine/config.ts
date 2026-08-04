@@ -24,6 +24,63 @@ export const INJURY = {
   fatigueRiskMultiplier: 1.8,
 } as const;
 
+// Rugby union scoring values. Fixed by the laws of the game, not balancing
+// knobs - they live here so nothing else hardcodes them.
+export const SCORING = {
+  try: 5,
+  conversion: 2,
+  penaltyGoal: 3,
+  dropGoal: 3,
+} as const;
+
+export const MATCH = {
+  /** Possessions each side gets in a notional even match. */
+  possessionsPerTeam: 30,
+  matchMinutes: 80,
+  /** Rating points added to the home side, standing for crowd and travel. */
+  homeAdvantage: 3,
+  /**
+   * How strongly a rating advantage swings an outcome probability. At 0.6, a
+   * 20-point rating edge multiplies the base chance by ~1.12.
+   */
+  ratingInfluence: 0.6,
+  /** How strongly a rating edge swings share of possession. */
+  possessionShareInfluence: 0.35,
+
+  // Per-possession outcome chances for an average side against an average
+  // defence. Tuned so a typical match lands near 3 tries and 25 points a side.
+  baseTryProbability: 0.09,
+  basePenaltyWonProbability: 0.13,
+  /** Of penalties won in range, how often the shot at goal is taken. */
+  penaltyKickAtGoalProbability: 0.6,
+  baseDropGoalProbability: 0.008,
+
+  // Place-kicking success for an average (10/20) kicker. Conversions sit
+  // below penalties because they are taken from wherever the try was scored,
+  // including the touchline, while penalty shots are usually more central.
+  conversionBaseProbability: 0.65,
+  penaltyGoalBaseProbability: 0.7,
+  dropGoalBaseProbability: 0.7,
+  /**
+   * Success added per point of placeKicking above average. At 0.015 an elite
+   * 20-rated kicker converts ~80%, which is about where the best actually sit.
+   */
+  kickingSkillInfluence: 0.015,
+
+  baseCardProbabilityPerPossession: 0.012,
+  /** Share of cards that are straight reds rather than yellows. */
+  redCardShare: 0.05,
+} as const;
+
+export const PLAYER_MATCH_RATING = {
+  base: 6.5,
+  perTryScored: 0.8,
+  perSuccessfulKick: 0.15,
+  perCard: -1.2,
+  min: 1,
+  max: 10,
+} as const;
+
 export const ATTRIBUTE_WEIGHTS = {
   /** How physical/technical/mental attribute groups combine into current ability. */
   currentAbility: {

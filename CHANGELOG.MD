@@ -4,6 +4,38 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-04 — Phase 2: match engine
+### Added
+- Box-score match simulator (`/src/engine/match`). A match runs as a sequence
+  of possessions that each resolve to a try, penalty, drop goal, or nothing,
+  with cards and injuries layered on. The box score is *derived* from the
+  ordered `MatchEvent[]` log rather than rolled separately, so the two can
+  never disagree and staged reveal has real per-phase data to show.
+- `selectMatchdaySquad`: best-available matchday 23 in real jersey order (eight
+  forwards, seven backs, 5-3 bench), skipping injured players and preferring
+  specialists over more able players out of position. Exists so seasons can be
+  simulated headless before any team-selection screen.
+- `calculateTeamRatings`: squad attributes aggregate into attack, defence, set
+  piece, goal kicking, discipline, and fitness on a 0-100 scale, weighted by
+  the unit each attribute belongs to — the set piece is the pack's job, and
+  goal kicking is the designated kicker rather than a team average.
+- `pickWeighted` RNG helper for weighted, seeded selection.
+- Match tuning constants in `config.ts` (`SCORING`, `MATCH`,
+  `PLAYER_MATCH_RATING`).
+- 21 match-engine tests, including the statistical canary the code style guide
+  asks for: 1,000 simulations asserting plausible scores, try counts, home
+  advantage, and draw rate.
+
+### Changed
+- Calibrated the simulator over 2,000 sims to ~25 points and ~2.9 tries a side,
+  80% conversions, ~2 penalties, 58% home wins, 2.5% draws.
+
+### Fixed
+- Stub player data gave every position its generic base place-kicking, so
+  scrum-halves and flankers rated as goal kickers and conversion rates came out
+  at 94%. Place kicking is now capped by position, leaving fly-halves and
+  fullbacks as the recognised kickers.
+
 ## 2026-08-04
 ### Added
 - Phase 1 scaffolding: Vite + React + TypeScript project setup, full `/src`

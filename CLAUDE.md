@@ -89,8 +89,13 @@ polish.
 Phase 1 (Core Foundations) is complete: project setup, directory structure,
 domain types + Zod schemas, stub JSON data for 3 real clubs, the seeded RNG,
 tuning config, `loadWorld()`, `createNewGame()`, and the save/load system with
-versioned migrations. Next up is Phase 2, the match engine. No season calendar,
-transfers, UI, or state management yet.
+versioned migrations.
+
+Phase 2 (Match Engine) has its simulator: `simulateMatch(fixture, world, rng)`
+is a pure function returning a `MatchResult`, with matchday selection and team
+ratings in `/src/engine/match`. It does not apply results — fatigue, injuries,
+and table movement are Phase 4 season-loop work. No season calendar, transfers,
+UI, or state management yet.
 
 ## Workflow
 - Before implementing a feature of meaningful size, enter plan mode and write/update
