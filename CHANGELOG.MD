@@ -4,6 +4,47 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-04 — Phase 3: transfers and contracts
+Completes Phase 3 (Squad Management).
+
+### Added
+- Player valuation (`/src/engine/market`). Market value rises steeply with
+  ability and is shaped by age, unrealised potential, and contract length —
+  a player in his final year is cheap because a buyer could simply wait.
+  Wage demands track ability rather than value, so an ageing international
+  still commands a salary after his transfer value has gone.
+- Contract generation for the shipped squads, which ship without any. Expiries
+  are staggered so a squad doesn't fall out of contract all at once, and
+  `createNewGame` now generates them at kickoff — a world where nobody is
+  contracted has no transfer market at all.
+- Contract lifecycle helpers: `isExpiring`, `hasExpired`, `renewContract`
+  (players ask for a rise to re-sign), `renewalAskingWage`, `weeklyWageBill`.
+- AI transfer negotiation. A selling club's asking price is market value
+  marked up by reluctance — whether the player starts, and whether anyone
+  covers his position — and offers resolve to accepted / countered / rejected
+  through the existing `TransferOffer` discriminated union. Clubs cannot
+  accept fees the buyer can't afford.
+- Contract checks in `assertWorldIntegrity`: no player under two contracts, no
+  contract with a club the player doesn't play for, no deal ending before it
+  starts.
+- 33 market tests plus new-game and integrity coverage.
+
+### Changed
+- `createNewGame` now stores the RNG state left *after* world setup rather
+  than the raw seed, so a resumed save continues the sequence instead of
+  replaying the draws that built the contracts.
+- Steepened the wage curve. A flat exponent paid every stub player like a
+  star — they are nearly all internationals — and blew past any realistic
+  salary cap. Top wages now sit near €571k/year and squad players near
+  €113k/year, putting club bills at €7.8-10.7M/year, in range for the URC and
+  Top 14 caps.
+
+### Fixed
+- `Club.budget.wageRemaining` had no defined unit and was set to figures that
+  made no sense against weekly wages (€1.8M versus a €205k/week bill). It is
+  now documented as weekly headroom, matching `Contract.wagePerWeek`, and the
+  stub clubs carry plausible weekly values.
+
 ## 2026-08-04 — Self-review fixes
 Found by reviewing the Phase 2 and Phase 3 commits.
 

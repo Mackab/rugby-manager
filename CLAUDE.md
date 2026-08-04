@@ -94,8 +94,18 @@ versioned migrations.
 Phase 2 (Match Engine) has its simulator: `simulateMatch(fixture, world, rng)`
 is a pure function returning a `MatchResult`, with matchday selection and team
 ratings in `/src/engine/match`. It does not apply results — fatigue, injuries,
-and table movement are Phase 4 season-loop work. No season calendar, transfers,
-UI, or state management yet.
+and table movement are Phase 4 season-loop work.
+
+Phase 3 (Squad Management) is complete: age-curve development and training
+focus in `/src/engine/people`, and valuation, contracts, and AI transfer
+negotiation in `/src/engine/market`. Contracts are generated at new-game time
+rather than shipped as content. Negotiation is single-round — applying an
+accepted transfer, AI-initiated bids, and scouting all need the season clock,
+so they belong with Phase 4. No season calendar, UI, or state management yet.
+
+Money is weekly throughout (`Contract.wagePerWeek`, `Club.budget.wageRemaining`)
+and deliberately rugby-scale: top wages around €11k/week, fees topping out near
+€1.3M, because union fees are modest and many moves happen at contract expiry.
 
 ## Workflow
 - Before implementing a feature of meaningful size, enter plan mode and write/update

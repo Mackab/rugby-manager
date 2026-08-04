@@ -8,7 +8,7 @@
     "colorSecondary": "#FFFFFF",
     "budget": {
       "transfer": 4200000,
-      "wageRemaining": 1800000
+      "wageRemaining": 24000
     },
     "reputation": 19,
     "boardExpectation": "title-challenge",
@@ -60,7 +60,7 @@
     "colorSecondary": "#1D1D1B",
     "budget": {
       "transfer": 3200000,
-      "wageRemaining": 1500000
+      "wageRemaining": 17000
     },
     "reputation": 17,
     "boardExpectation": "title-challenge",
@@ -111,7 +111,7 @@
     "colorSecondary": "#000000",
     "budget": {
       "transfer": 6500000,
-      "wageRemaining": 2600000
+      "wageRemaining": 32000
     },
     "reputation": 20,
     "boardExpectation": "trophy-required",

@@ -27,7 +27,20 @@ describe('createNewGame', () => {
     const save = newGame();
     expect(save.currentDate).toEqual({ season: 1, day: 1 });
     expect(save.saveVersion).toBe(CURRENT_SAVE_VERSION);
-    expect(save.rngState).toBe(12345);
+  });
+
+  it('stores the RNG state left after setting the world up, not the raw seed', () => {
+    // Starting a career consumes draws (generating contracts). Storing the
+    // seed itself would make a resumed save replay those draws and hand the
+    // same numbers back to the season loop.
+    const save = newGame();
+    expect(save.rngState).not.toBe(12345);
+    expect(Number.isInteger(save.rngState)).toBe(true);
+  });
+
+  it('is still deterministic for a given seed', () => {
+    expect(newGame().rngState).toBe(newGame().rngState);
+    expect(newGame().world.contracts).toEqual(newGame().world.contracts);
   });
 
   it('installs the manager into the world at the chosen club', () => {

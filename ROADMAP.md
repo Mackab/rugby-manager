@@ -79,7 +79,32 @@ Status values: Not started / In progress / Blocked / Done
   - Calibrated so a cycle is one season: a 185-potential prospect at an elite
     club peaks around 150 as a regular starter but only ~135 on the bench, so
     selection visibly shapes development.
-- [ ] Transfers & contracts
+- [x] Transfers & contracts
+  - Valuation first: a player's market value and wage demand derive from
+    ability, age, remaining potential, and how long his contract has left.
+    Everything else in the market negotiates against those two numbers.
+  - Contracts are generated for the shipped squads, which ship without any —
+    a world where nobody is contracted has no transfer market to speak of.
+  - AI clubs answer offers by weighing the fee against their own asking price,
+    which is the market value marked up by how reluctant they are to sell:
+    squad depth at the position, whether the player starts, and contract
+    length left. Offers resolve to accept / counter / reject, matching the
+    `TransferOffer` discriminated union already in the model.
+  - Rugby-scale money, not football's: fees top out near €1.3M and wages near
+    €11k/week (~€570k/year), because rugby union transfer fees are modest and
+    many moves happen at contract expiry for nothing. Club wage bills land at
+    €7.8-10.7M/year, in range for the URC and Top 14 salary caps.
+  - **Data limitation:** the stub squads are 24-25 players who are almost all
+    internationals, so a club's whole roster sits near the cap. A real squad
+    is ~40 with a long academy tail on far less. Wage-bill realism will
+    improve on its own once the dataset is full-size.
+
+### Phase 3 remaining
+- Negotiation is single-round: an offer resolves to accept / counter / reject,
+  but nothing yet tracks a back-and-forth over time, applies an accepted
+  transfer to the world, or has AI clubs initiate their own bids. That needs
+  the season loop's clock, so it belongs with Phase 4.
+- Scouting (`ScoutReport` is modelled but unused) is still to do.
 
 ### Phase 3 scope notes
 - Development is a pure function over a player plus a context; nothing here

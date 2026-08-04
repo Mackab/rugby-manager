@@ -4,6 +4,8 @@
 // `now` is injected rather than read from the clock so this stays a pure
 // function - same inputs, same output (code style guide §5). The real
 // timestamp is only ever save metadata; in-game time is `currentDate`.
+import { generateInitialContracts } from './market';
+import { createRng } from './rng';
 import { CURRENT_SAVE_VERSION } from './saveVersion';
 import type { ClubId, GameDate, Manager, ManagerId, SaveGame, SaveGameId, WorldState } from './types';
 
@@ -51,16 +53,26 @@ export function createNewGame(options: NewGameOptions): SaveGame {
     ],
   };
 
+  // The shipped world has no contracts - they're a running-game fact, not
+  // content - so a career generates them at kickoff. Without this every
+  // player would read as a free agent and there would be no market at all.
+  const startDate = newGameStartDate();
+  const rng = createRng(seed);
+  const contracts = generateInitialContracts(world, startDate, rng);
+
   return {
     id: SAVE_ID,
     saveVersion: CURRENT_SAVE_VERSION,
     createdAt: now,
     updatedAt: now,
-    rngState: seed >>> 0,
-    currentDate: newGameStartDate(),
+    // Stored *after* contract generation, so resuming the save continues the
+    // sequence rather than replaying the draws that built the squads.
+    rngState: rng.getState(),
+    currentDate: startDate,
     managerId: manager.id,
     world: {
       ...world,
+      contracts,
       managers: { ...world.managers, [manager.id]: manager },
     },
   };

@@ -146,6 +146,50 @@ export const TRAINING_FOCUS_WEIGHTS = {
   balanced: { physical: 1, technical: 1, mental: 1 },
 } as const;
 
+// Money is deliberately rugby-scale rather than football-scale: union
+// transfer fees are modest, and a great many moves happen at contract expiry
+// for no fee at all.
+export const MARKET = {
+  /** Value of a notional 100-ability player, before any modifiers. */
+  baseValueAtHundredAbility: 115_000,
+  /** Exponent on ability. Steep, so elite players cost far more than good ones. */
+  valueAbilityExponent: 4,
+  /** Weekly wage of a notional 100-ability player. */
+  baseWageAtHundredAbility: 1_080,
+  /**
+   * Steeper than it looks necessary, because a real squad is a pyramid: a
+   * handful of internationals on serious money and a long tail of academy and
+   * squad players on a fraction of it. A shallower curve pays everyone like a
+   * star and blows past any realistic salary cap.
+   */
+  valueWageExponent: 3.5,
+
+  /** Age at which a player is worth most; value falls away on either side. */
+  peakValueAge: 25,
+  /** Value lost per year past the peak, as a fraction. */
+  declinePerYearPastPeakValueAge: 0.09,
+  /** Floor on the age multiplier, so a veteran is never literally worthless. */
+  minAgeMultiplier: 0.12,
+  /** Extra value for unrealised potential, at most this fraction on top. */
+  maxPotentialPremium: 0.6,
+
+  /**
+   * A player entering his final season is cheap: the buyer could wait and
+   * take him for nothing. This is the multiplier at zero seasons remaining.
+   */
+  expiringContractMultiplier: 0.35,
+  /** Seasons of contract beyond which length stops adding value. */
+  contractLengthSaturationSeasons: 3,
+
+  // How reluctant a selling club is, expressed as mark-up on market value.
+  /** Mark-up for a player who is a first-choice starter. */
+  starterMarkup: 0.45,
+  /** Mark-up when the club has no cover at his position. */
+  noCoverMarkup: 0.35,
+  /** An offer at least this share of the asking price draws a counter. */
+  counterThreshold: 0.75,
+} as const;
+
 export const ATTRIBUTE_WEIGHTS = {
   /** How physical/technical/mental attribute groups combine into current ability. */
   currentAbility: {

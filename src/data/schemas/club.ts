@@ -28,7 +28,14 @@ export const clubSchema = z.object({
   colorPrimary: hexColorSchema,
   colorSecondary: hexColorSchema,
   budget: z.object({
+    /** A lump sum available for fees this window. */
     transfer: z.number().nonnegative(),
+    /**
+     * Headroom in the wage budget, **per week** - the same unit as
+     * `Contract.wagePerWeek`, so the two can be compared without conversion.
+     * Wages are weekly throughout the game because that is the unit contract
+     * negotiation works in.
+     */
     wageRemaining: z.number().nonnegative(),
   }),
   reputation: z.number().int().min(1).max(20),

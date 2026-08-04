@@ -114,4 +114,31 @@ export function assertWorldIntegrity(world: WorldState): void {
       fail(`Manager ${manager.id} references unknown club ${manager.clubId}`);
     }
   }
+
+  // A player can only be under contract to one club at a time, and that has to
+  // be the club whose squad he is in - otherwise wages are paid by one club
+  // for a player turning out for another.
+  const contractedPlayers = new Set<string>();
+  for (const contract of values(world.contracts)) {
+    const player = world.players[contract.playerId];
+    if (!player) {
+      fail(`Contract ${contract.id} references unknown player ${contract.playerId}`);
+    }
+    if (!world.clubs[contract.clubId]) {
+      fail(`Contract ${contract.id} references unknown club ${contract.clubId}`);
+    }
+    if (player.clubId !== contract.clubId) {
+      fail(
+        `Contract ${contract.id} is with ${contract.clubId} but ${player.id} plays for ${player.clubId}`,
+      );
+    }
+    if (contractedPlayers.has(contract.playerId)) {
+      fail(`Player ${contract.playerId} has more than one contract`);
+    }
+    contractedPlayers.add(contract.playerId);
+
+    if (contract.endDate.season < contract.startDate.season) {
+      fail(`Contract ${contract.id} ends before it starts`);
+    }
+  }
 }
