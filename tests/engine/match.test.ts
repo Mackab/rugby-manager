@@ -9,10 +9,17 @@ import {
   STARTING_POSITIONS,
 } from '../../src/engine/match';
 import { createRng } from '../../src/engine/rng';
-import { MATCH, SCORING } from '../../src/engine/config';
+import { MATCH, MATCH_PHASE_CHECKPOINTS, SCORING } from '../../src/engine/config';
 
 const SIN_BIN_MINUTES = MATCH.sinBinMinutes;
-import type { ClubId, Fixture, FixtureId, MatchEvent, WorldState } from '../../src/engine/types';
+import type {
+  ClubId,
+  Fixture,
+  FixtureId,
+  MatchEvent,
+  PlayerId,
+  WorldState,
+} from '../../src/engine/types';
 
 const world = loadWorld();
 
@@ -190,6 +197,16 @@ describe('simulateMatch', () => {
     expect([...minutes].sort((a, b) => a - b)).toEqual(minutes);
   });
 
+  it('declares its phase checkpoints in chronological order', () => {
+    // These used to live in an object, where JS sorts integer-like keys
+    // ('20', '60') ahead of string ones ('HT') and hands them back out of
+    // sequence. Staged reveal replays them in order, so the order is the
+    // contract.
+    const minutes = MATCH_PHASE_CHECKPOINTS.map((c) => c.fraction * MATCH.matchMinutes);
+    expect([...minutes].sort((a, b) => a - b)).toEqual(minutes);
+    expect(MATCH_PHASE_CHECKPOINTS.map((c) => c.phase)).toEqual(['20', 'HT', '60']);
+  });
+
   it('reports all four staged-reveal phases, never going backwards', () => {
     const { phaseScores } = simulate(11);
 
@@ -304,6 +321,45 @@ describe('simulateMatch', () => {
       }
       expect(subs.length).toBeLessThanOrEqual(injuries.length);
     }
+  });
+
+  it('rates everyone who took the field, including replacements who left it', () => {
+    // A replacement who came on and was then carded used to vanish from the
+    // ratings entirely, because collection read the XV plus whoever happened
+    // to still be on the pitch at full time.
+    for (let seed = 0; seed < 1000; seed++) {
+      const result = simulate(seed);
+      const appeared = new Set<string>();
+      for (const event of result.events) {
+        switch (event.type) {
+          case 'substitution':
+            appeared.add(event.playerOnId);
+            break;
+          case 'try':
+            appeared.add(event.scorerId);
+            break;
+          case 'card':
+          case 'injury':
+            appeared.add(event.playerId);
+            break;
+          default:
+            break;
+        }
+      }
+
+      for (const id of appeared) {
+        expect(result.playerRatings[id as PlayerId]).toBeDefined();
+      }
+    }
+  });
+
+  it('costs a side possession when it is reduced to fourteen', () => {
+    // Cards must cost field position too, not only defensive quality.
+    const evenSquads = selectMatchdaySquad(world.clubs[fixture.homeClubId]!, world);
+    const full = calculateTeamRatings(evenSquads.starters);
+    const short = scaleRatingsForNumbers(full, 14);
+
+    expect(short.attack + short.setPiece).toBeLessThan(full.attack + full.setPiece);
   });
 
   it('separates territory from possession', () => {

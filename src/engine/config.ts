@@ -81,12 +81,17 @@ export const MATCH = {
   territoryKickingInfluence: 0.25,
 } as const;
 
-/** Fractions of the match at which staged-reveal scores are captured. */
-export const MATCH_PHASE_FRACTIONS = {
-  '20': 0.25,
-  HT: 0.5,
-  '60': 0.75,
-} as const;
+/**
+ * Points at which staged-reveal scores are captured, in chronological order.
+ * Deliberately an ordered array rather than an object: JS iterates
+ * integer-like keys ('20', '60') before string ones ('HT'), so an object here
+ * would hand back the phases out of sequence.
+ */
+export const MATCH_PHASE_CHECKPOINTS = [
+  { phase: '20', fraction: 0.25 },
+  { phase: 'HT', fraction: 0.5 },
+  { phase: '60', fraction: 0.75 },
+] as const;
 
 export const PLAYER_MATCH_RATING = {
   base: 6.5,
@@ -109,6 +114,8 @@ export const DEVELOPMENT = {
   declinePerYearPastPeak: 1.2,
   /** Cap on decline in a single cycle, so careers taper rather than collapse. */
   maxDeclinePerCycle: 8,
+  /** Most of a season's decline that top medical facilities can hold off. */
+  medicalDeclineRelief: 0.3,
   /**
    * How much of the growth rate comes from each source. These are shares of
    * the growth multiplier and are meant to sum to 1.

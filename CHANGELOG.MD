@@ -4,6 +4,30 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-04 — Self-review fixes
+Found by reviewing the Phase 2 and Phase 3 commits.
+
+### Fixed
+- Replacements who left the field lost their match rating entirely. Ratings
+  were collected from the starting XV plus whoever was still on the pitch, so
+  a player who came on for an injury and was later carded appeared nowhere —
+  81 missing ratings across 5,000 simulations. Every side now tracks who
+  actually took the field.
+- Player decline was mitigated by the club's *training* facilities rather than
+  its medical facilities, so a good gym prolonged a 34-year-old's career.
+  `DevelopmentContext` now carries both, with a `developmentContextForClub`
+  builder so callers stop wiring the numbers up by hand.
+- Possession share was computed once before kickoff from full-strength
+  ratings, so a side reduced to fourteen kept winning the ball at the same
+  rate. It is now recomputed per possession, and a card costs field position
+  as well as defensive quality.
+- Staged-reveal checkpoints lived in an object keyed `'20' / 'HT' / '60'`.
+  JavaScript iterates integer-like keys first, so those came back as
+  `20, 60, HT` and the backfill path could emit phases out of sequence. They
+  are now an ordered array (`MATCH_PHASE_CHECKPOINTS`), and the backfill
+  inserts at the right slot. Latent rather than live — unreachable at the
+  current possession count, but the code read as if order were guaranteed.
+
 ## 2026-08-04 — Phase 3: player development and training
 ### Added
 - Age-curve player development (`/src/engine/people`). Players below the peak

@@ -21,6 +21,7 @@ function playerAged(age: number, overrides: Partial<Player> = {}): Player {
 
 const goodContext: DevelopmentContext = {
   facilities: 19,
+  medicalFacilities: 18,
   coaching: 85,
   focus: 'balanced',
   minutesPlayed: DEVELOPMENT.playingTimeSaturationMinutes,
@@ -98,14 +99,25 @@ describe('abilityDelta', () => {
     expect(meanDelta(goodContext)).toBeGreaterThan(poorClub);
   });
 
-  it('softens decline at a club with good facilities', () => {
+  it('softens decline at a club with good medical facilities', () => {
+    const veteran = playerAged(34, { currentAbility: 150, potentialAbility: 150 });
+    const meanDelta = (medicalFacilities: number) =>
+      Array.from({ length: 200 }, (_, seed) =>
+        abilityDelta(veteran, { ...goodContext, medicalFacilities }, createRng(seed)),
+      ).reduce((a, b) => a + b, 0) / 200;
+
+    expect(meanDelta(20)).toBeGreaterThan(meanDelta(1));
+  });
+
+  it('does not let the training gym stand in for the medical department', () => {
+    // Decline is a medical matter; a great gym must not prolong a career.
     const veteran = playerAged(34, { currentAbility: 150, potentialAbility: 150 });
     const meanDelta = (facilities: number) =>
       Array.from({ length: 200 }, (_, seed) =>
         abilityDelta(veteran, { ...goodContext, facilities }, createRng(seed)),
       ).reduce((a, b) => a + b, 0) / 200;
 
-    expect(meanDelta(20)).toBeGreaterThan(meanDelta(1));
+    expect(meanDelta(20)).toBeCloseTo(meanDelta(1), 6);
   });
 });
 

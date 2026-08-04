@@ -11,13 +11,19 @@
 // *when* to run a cycle is the season loop's job (Phase 4).
 import { DEVELOPMENT, TRAINING_FOCUS_WEIGHTS } from '../config';
 import { pickWeighted, type Rng } from '../rng';
-import type { Player, PlayerAttributes } from '../types';
+import type { Club, Player, PlayerAttributes, WorldState } from '../types';
+import { coachingQuality } from './coaching';
 
 export type TrainingFocus = keyof typeof TRAINING_FOCUS_WEIGHTS;
 
 export interface DevelopmentContext {
-  /** Club training facilities, 1-20. */
+  /** Club training facilities, 1-20. Drives how fast a player improves. */
   facilities: number;
+  /**
+   * Club medical facilities, 1-20. Only slows decline - a good gym does not
+   * keep a 34-year-old's body going, the medical department does.
+   */
+  medicalFacilities: number;
   /** Quality of the coaching staff, 0-100. */
   coaching: number;
   focus: TrainingFocus;
@@ -84,13 +90,33 @@ export function abilityDelta(player: Player, context: DevelopmentContext, rng: R
   }
 
   if (ageFactor < 0) {
-    // Decline is softened by good facilities and medical care, never stopped.
-    const care = 1 - clamp(context.facilities / 20, 0, 1) * 0.3;
+    // Decline is softened by good medical care, never stopped.
+    const care = 1 - clamp(context.medicalFacilities / 20, 0, 1) * DEVELOPMENT.medicalDeclineRelief;
     const raw = DEVELOPMENT.declinePerYearPastPeak * ageFactor * care * jitter;
     return clamp(raw, -DEVELOPMENT.maxDeclinePerCycle, 0);
   }
 
   return 0;
+}
+
+/**
+ * Builds a development context from a club, so callers don't have to wire the
+ * facility numbers up by hand and accidentally feed the training gym in where
+ * the medical department belongs.
+ */
+export function developmentContextForClub(
+  club: Club,
+  world: WorldState,
+  focus: TrainingFocus,
+  minutesPlayed: number,
+): DevelopmentContext {
+  return {
+    facilities: club.facilities.training,
+    medicalFacilities: club.facilities.medical,
+    coaching: coachingQuality(club, world),
+    focus,
+    minutesPlayed,
+  };
 }
 
 /**

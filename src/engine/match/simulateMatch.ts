@@ -16,7 +16,7 @@
 //
 // All randomness comes from the injected Rng: same fixture + same world +
 // same seed produces the same match, every time (code style guide §5).
-import { INJURY, MATCH, MATCH_PHASE_FRACTIONS, PLAYER_MATCH_RATING, SCORING } from '../config';
+import { INJURY, MATCH, MATCH_PHASE_CHECKPOINTS, PLAYER_MATCH_RATING, SCORING } from '../config';
 import { pickWeighted, randomChance, randomInt, type Rng } from '../rng';
 import type {
   Club,
@@ -54,6 +54,12 @@ interface TeamState {
   bench: SelectedPlayer[];
   sinBin: SinBinEntry[];
   yellowCards: Map<PlayerId, number>;
+  /**
+   * Everyone who took the field at any point. Tracked explicitly because a
+   * player can leave for good (red card) or be off the field at full time
+   * (sin bin), and every one of them still earns a match rating.
+   */
+  appeared: SelectedPlayer[];
   baseRatings: TeamRatings;
   stats: TeamMatchStats;
   score: number;
@@ -144,6 +150,7 @@ function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
     bench: [...bench],
     sinBin: [],
     yellowCards: new Map(),
+    appeared: [...starters],
     baseRatings: {
       ...ratings,
       attack: ratings.attack + homeBoost,
@@ -155,10 +162,16 @@ function buildTeam(club: Club, world: WorldState, isHome: boolean): TeamState {
   };
 }
 
-/** Share of possession the home side wins, as a fraction. */
+/**
+ * Share of possession the home side wins, as a fraction. Recomputed per
+ * possession from current ratings, so a side down to fourteen men starts
+ * losing the ball as well as defending worse.
+ */
 function homePossessionShare(home: TeamState, away: TeamState): number {
-  const homeControl = home.baseRatings.setPiece + home.baseRatings.attack;
-  const awayControl = away.baseRatings.setPiece + away.baseRatings.attack;
+  const homeCurrent = currentRatings(home);
+  const awayCurrent = currentRatings(away);
+  const homeControl = homeCurrent.setPiece + homeCurrent.attack;
+  const awayControl = awayCurrent.setPiece + awayCurrent.attack;
   const total = homeControl + awayControl;
   if (total <= 0) {
     return 0.5;
@@ -206,8 +219,9 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
   const injured: PlayerId[] = [];
 
   const totalPossessions = MATCH.possessionsPerTeam * 2;
-  const homeShare = homePossessionShare(home, away);
-  const halfTimeMinute = Math.round(MATCH.matchMinutes * MATCH_PHASE_FRACTIONS.HT);
+  const halfTimeFraction =
+    MATCH_PHASE_CHECKPOINTS.find((checkpoint) => checkpoint.phase === 'HT')?.fraction ?? 0.5;
+  const halfTimeMinute = Math.round(MATCH.matchMinutes * halfTimeFraction);
   let homePossessions = 0;
 
   events.push({ type: 'kickoff', minute: 0 });
@@ -226,7 +240,7 @@ export function simulateMatch(fixture: Fixture, world: WorldState, rng: Rng): Ma
     releaseFromSinBin(home, minute);
     releaseFromSinBin(away, minute);
 
-    const side: Side = randomChance(rng, homeShare) ? 'home' : 'away';
+    const side: Side = randomChance(rng, homePossessionShare(home, away)) ? 'home' : 'away';
     const attacking = teams[side];
     const defending = teams[side === 'home' ? 'away' : 'home'];
     if (side === 'home') {
@@ -478,6 +492,7 @@ function maybeInjury(context: PossessionContext): void {
     if (replacement) {
       const arriving: SelectedPlayer = { player: replacement.player, position: victim.position };
       team.onField.push(arriving);
+      team.appeared.push(arriving);
       events.push({
         type: 'substitution',
         minute,
@@ -494,20 +509,21 @@ function rollInjurySeverity(rng: Rng): 'minor' | 'moderate' | 'severe' {
   return pickWeighted(rng, severities, (severity) => INJURY.severityWeights[severity]);
 }
 
-/** Records the running score at each staged-reveal checkpoint as it passes. */
+/**
+ * Records the running score at each staged-reveal checkpoint as it passes.
+ * Walks the checkpoints in chronological order, so a possession that crosses
+ * more than one still records them in sequence.
+ */
 function recordPhaseScore(
   phaseScores: MatchPhaseScore[],
   minute: number,
   homeScore: number,
   awayScore: number,
 ): void {
-  for (const [phase, fraction] of Object.entries(MATCH_PHASE_FRACTIONS)) {
+  for (const { phase, fraction } of MATCH_PHASE_CHECKPOINTS) {
     const atMinute = Math.round(MATCH.matchMinutes * fraction);
-    if (
-      minute >= atMinute &&
-      !phaseScores.some((p) => p.phase === (phase as MatchPhaseScore['phase']))
-    ) {
-      phaseScores.push({ phase: phase as MatchPhaseScore['phase'], homeScore, awayScore });
+    if (minute >= atMinute && !phaseScores.some((p) => p.phase === phase)) {
+      phaseScores.push({ phase, homeScore, awayScore });
     }
   }
 }
@@ -521,9 +537,11 @@ function finalisePhaseScores(
   homeScore: number,
   awayScore: number,
 ): void {
-  for (const phase of Object.keys(MATCH_PHASE_FRACTIONS) as MatchPhaseScore['phase'][]) {
+  for (const [index, { phase }] of MATCH_PHASE_CHECKPOINTS.entries()) {
     if (!phaseScores.some((p) => p.phase === phase)) {
-      phaseScores.push({ phase, homeScore, awayScore });
+      // Insert at its chronological slot rather than appending, so a
+      // backfilled early phase doesn't land after a later one.
+      phaseScores.splice(index, 0, { phase, homeScore, awayScore });
     }
   }
   phaseScores.push({ phase: 'FT', homeScore, awayScore });
@@ -594,9 +612,7 @@ function buildPlayerRatings(
 ): Record<PlayerId, number> {
   const ratings = {} as Record<PlayerId, number>;
   for (const team of teams) {
-    // Everyone who took the field, including replacements and anyone sent off.
-    const appeared = [...team.selected, ...team.onField, ...team.sinBin.map((e) => e.selected)];
-    for (const { player } of appeared) {
+    for (const { player } of team.appeared) {
       if (ratings[player.id] !== undefined) {
         continue;
       }

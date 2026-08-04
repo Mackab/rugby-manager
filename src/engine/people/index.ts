@@ -1,5 +1,6 @@
 export {
   developPlayer,
+  developmentContextForClub,
   abilityDelta,
   ageGrowthFactor,
   type DevelopmentContext,
