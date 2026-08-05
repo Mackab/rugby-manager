@@ -16,4 +16,8 @@
 //   5 - tactics wired into the match engine: a `MatchResult` records the
 //       `TacticSet` each side played, which is otherwise unrecoverable for an
 //       AI club that chose its own inside the simulation
-export const CURRENT_SAVE_VERSION = 5;
+//   6 - the season loop: competitions carry a group-stage and knockout-stage
+//       format, fixtures carry a stage and pool, clubs carry a training
+//       schedule, players carry banked development credit, and a save records
+//       why the clock last stopped
+export const CURRENT_SAVE_VERSION = 6;

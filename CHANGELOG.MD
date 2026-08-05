@@ -4,6 +4,135 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-05 — The season loop (stage A: the engine)
+The engine had a match simulator, a calendar, development, contracts and a whole
+recruitment loop, and **nothing called any of it**. `applyMatchResult`,
+`proposeAiOffers`, `resolveDueOffers`, `applyDueSignings`, `developPlayer` and
+`dailyFitnessRecovery` were all pure, tested headless, and had zero production
+callers. There was no clock, no standings, and no injury countdown — an injured
+player was injured forever, because nothing decremented `injury.daysRemaining`.
+
+This is the clock that calls them. Built and tested against a generated
+multi-competition world, before the real 2025/26 dataset exists, so the engine is
+provably content-agnostic. Save version 6.
+
+### Added
+- **`advanceDay`** (`/src/engine/season/advanceDay.ts`) — one day at a time,
+  simulating every fixture across every competition. The order of operations is
+  load-bearing and says so at the top of the file: injuries tick down and fitness
+  recovers *before* the day's matches, so a lay-off ending today ends in time for
+  today's team; knockout rounds are drawn *before* simulation, so a bracket
+  falling today exists to be played; and the three market functions run in the
+  order the market documents but does not enforce — propose, resolve, sign.
+- **`playMatchDay`.** The managed club's fixture is deliberately not simulated by
+  the loop. `advanceDay` halts on it and then *refuses to move* until it is
+  played, however many times it is called — skipping past would quietly forfeit
+  the match. This is the only way through.
+- **Halt conditions** (`/src/engine/season/halts.ts`) as a discriminated union,
+  one variant per line of the brief's core loop. Every one is found by **diffing
+  the world either side of a day** rather than by a `notified` flag on each
+  contract, offer and injury: a stored flag is a second truth that has to be
+  cleared correctly on every path that could re-raise it, and gets out of step the
+  first time one doesn't. "Final months" means `MARKET.approachWindowDays`, the
+  same rule the market uses — so the day you are warned is the day rivals may
+  approach him.
+- **League and pool tables** (`/src/engine/season/standings.ts`), **derived and
+  never stored**. A table is a pure function of its results; storing one creates
+  a second truth that can drift and needs a migration. Both rugby bonus points
+  are per-competition, so the URC's four tries and seven-point margin and the
+  Top 14's three and five are data, not code.
+- **Tiebreakers** applied in the order a competition lists them, with
+  `headToHead` re-folding a sub-table over just the tied clubs' mutual fixtures —
+  it cannot be read off a row, because a row is a total over the whole table.
+  Club id is the final unlisted tiebreaker, so two identical rows still order
+  deterministically (§5).
+- **Fixture scheduling** (`/src/engine/season/scheduling.ts`) by the circle
+  method, shuffled through the seeded RNG first so a club does not open against
+  the same opponent every season, with home and away alternating so a club's home
+  matches spread through the phase.
+- **Cup pools and knockout brackets** (`/src/engine/season/knockout.ts`). The
+  bracket *spec* is authored on the competition; the fixtures cannot be, because
+  a quarter-final's participants are unknown until the pools finish and
+  `Fixture.homeClubId` is not nullable — so the loop draws each round when its
+  feeder results are in, which is also how EPCR does it. Seeding is 1v8/2v7 with
+  the higher seed hosting, and winners carry their original seed forward so the
+  bracket stays seeded to the final.
+- **Injury countdowns, daily fitness recovery and monthly development slices**
+  (`/src/engine/season/dailyEffects.ts`) — the three things the engine already
+  knew how to compute and never did.
+- **Season end** (`/src/engine/season/seasonEnd.ts`): a statistics summary, and
+  then a final negotiation window that deliberately releases nobody. The window
+  only means something if the manager can still act in it, so
+  `releaseExpiredContracts` is a separate step.
+- **`simulateSeason`** and its integration test — the canary the code style guide
+  asks for (§9). 28 assertions in three kinds: completeness (every fixture
+  played, every club playing the right number), reconciliation (points for equals
+  points against, and each club's total rebuilt match by match independently of
+  the fold that produced it), and plausibility (~20-32 points and 2.5-4 tries a
+  side, 50-65% home wins, under 6% draws). Plus determinism: the same seed
+  replays to an identical `rngState` and identical tables.
+- `tests/helpers/testWorld.ts` — a shared world builder, overdue. Every existing
+  test re-derived its own world with file-private helpers, duplicated across five
+  files, and a season test needs enough clubs to fill pools.
+
+### Changed
+- **Development runs monthly, not once a season.** A slice is a fraction of an
+  attribute point, so `Player.developmentCredit` banks the remainder and only
+  whole points are ever spent — rounding each slice would throw away everything
+  under half a point twelve times a year and a fringe player would never develop
+  at all. Minutes reach `developPlayer` *annualised*, so an early slice is not
+  systematically under-credited against a saturation figure pitched at a whole
+  season.
+- **`developmentContextForClub` reads the drills off `club.training`** rather
+  than taking them as an argument, so a caller cannot develop a squad against a
+  schedule its club never ran.
+- **`MatchOptions` gains `homeSquad`/`awaySquad`.** The manager picks his own 23
+  (design brief v2), and the match-day halt exists precisely so he can — which
+  needs somewhere to hand the teamsheet back in. Omit it and the existing
+  auto-pick runs unchanged, so no calibration moves.
+- **Competitions describe their own format.** `groupStage` (pools or one implicit
+  group, rounds, round dates, points system, tiebreakers) and `knockoutStage`
+  (qualifiers, seeding, rounds). `pointsSystem` moved onto `groupStage` so a
+  cup's pool scoring is expressible.
+- Training focus and drill enums moved into `/src/data/schemas/training.ts`.
+  They were `keyof typeof` over the config tables, which inverts §6 — schemas are
+  the contract. The tables are now `Record<TrainingFocus, …>`, so a drill the
+  schema names and the table misses is a compile error rather than an `undefined`
+  lookup that reads as "no effect".
+- `assertWorldIntegrity` gained the checks the loop would otherwise discover the
+  hard way: a round with no date, a bracket that never narrows to one tie, a club
+  drawn into two pools of the same cup, and a fixture whose `groupName` matches
+  no pool — which is the quiet one, since it plays, files a result, and counts
+  towards no table at all.
+
+### Fixed
+- **The managed club no longer gets a free rest day on its own match day.**
+  Its fixture is held back for a teamsheet, so nobody in it appeared in the
+  day's results, and the rest-day credit went to it anyway — then `playMatchDay`
+  spent fitness from the inflated figure. Worth ~8 fitness a match, thirty times
+  a season, to the one club with a manager behind it, while every club that
+  actually played lost fitness normally. Squad rotation only means something if
+  fatigue applies to the human's squad too. Caught reviewing this diff; there is
+  a regression test.
+
+### Deliberately deferred
+- **Nothing raises a `scout-report` halt.** Scouting behaviour is its own phase.
+  The variant exists because the brief lists it as a halt condition and adding it
+  later would touch the union and every exhaustive switch over it anyway.
+- **A drawn knockout tie is resolved by tries, then the higher seed.** The match
+  engine has no extra time and is calibrated; adding one is a match-engine
+  rewrite, not a tuning change. Documented and deterministic rather than a hidden
+  coin flip inside the simulation.
+- **No player ageing or retirement.** Out of scope for v1, and v1 ships a single
+  season.
+- **v5 → v6 refuses rather than converting**, following the v2 → v3 precedent.
+  Most of what v6 adds could be defaulted honestly; a competition format cannot.
+  A v5 competition records a points system and nothing about rounds, dates, pools
+  or brackets, so defaulting one hands back a career whose remaining fixtures
+  belong to a different season than its played ones.
+- **The real 2025/26 dataset is stage B.** The shipped world is still three clubs
+  and three fixtures; the season loop is tested against a generated world.
+
 ## 2026-08-05 — Tactics wired into the match engine
 The matchup matrix has existed in `config.ts` since the v2 rework and was
 imported by nothing. This connects it, gives Energy somewhere to land, and adds

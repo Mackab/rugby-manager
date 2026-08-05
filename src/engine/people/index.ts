@@ -4,9 +4,6 @@ export {
   abilityDelta,
   ageGrowthFactor,
   type DevelopmentContext,
-  type TrainingFocus,
-  type ForwardDrill,
-  type BackDrill,
 } from './development';
 export {
   coachingQuality,

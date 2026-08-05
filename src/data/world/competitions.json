@@ -4,15 +4,22 @@
     "name": "United Rugby Championship",
     "type": "league",
     "country": "Ireland / Wales / Scotland / Italy / South Africa",
-    "pointsSystem": {
-      "win": 4,
-      "draw": 2,
-      "loss": 0,
-      "tryBonusThreshold": 4,
-      "tryBonusPoints": 1,
-      "losingBonusMargin": 7,
-      "losingBonusPoints": 1
+    "groupStage": {
+      "groups": null,
+      "rounds": 2,
+      "roundDates": ["2025-10-04", "2025-12-27"],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": ["points", "matchesWon", "pointsDifference", "triesFor", "headToHead"]
     },
+    "knockoutStage": null,
     "promotionRelegation": null
   },
   {
@@ -20,15 +27,8 @@
     "name": "Top 14",
     "type": "league",
     "country": "France",
-    "pointsSystem": {
-      "win": 4,
-      "draw": 2,
-      "loss": 0,
-      "tryBonusThreshold": 3,
-      "tryBonusPoints": 1,
-      "losingBonusMargin": 5,
-      "losingBonusPoints": 1
-    },
+    "groupStage": null,
+    "knockoutStage": null,
     "promotionRelegation": {
       "promotionSpots": 1,
       "relegationSpots": 1
@@ -40,6 +40,22 @@
     "type": "cup",
     "country": "Europe",
     "qualificationCriteria": "Top finishers in the URC, Premiership and Top 14",
-    "drawFormat": "group-then-knockout"
+    "drawFormat": "group-then-knockout",
+    "groupStage": {
+      "groups": [{ "name": "Pool A", "clubIds": ["toulouse", "leinster"] }],
+      "rounds": 1,
+      "roundDates": ["2026-01-17"],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": ["points", "matchesWon", "pointsDifference", "triesFor"]
+    },
+    "knockoutStage": null
   }
 ]

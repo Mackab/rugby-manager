@@ -7,6 +7,7 @@ import type {
   attackTacticSchema,
   attributeRangeSchema,
   attributeValueSchema,
+  backDrillSchema,
   breakdownTacticSchema,
   clubFacilitiesSchema,
   clubIdSchema,
@@ -22,13 +23,19 @@ import type {
   fitnessAttributesSchema,
   fixtureIdSchema,
   fixtureSchema,
+  fixtureStageSchema,
   fixtureStatusSchema,
+  forwardDrillSchema,
   gameDateSchema,
   gameplanTacticSchema,
   generatedInjurySchema,
+  groupStageSchema,
+  haltSchema,
   injurySchema,
   injurySeveritySchema,
   internationalWindowSchema,
+  knockoutRoundSchema,
+  knockoutStageSchema,
   leaguePointsSystemSchema,
   managerBackgroundSchema,
   managerIdSchema,
@@ -61,6 +68,9 @@ import type {
   staffSchema,
   tacticSetSchema,
   teamMatchStatsSchema,
+  tiebreakerSchema,
+  trainingFocusSchema,
+  trainingScheduleSchema,
   unitSchema,
   worldStateSchema,
 } from '../data/schemas';
@@ -104,6 +114,12 @@ export type MedicalAttributes = z.infer<typeof medicalAttributesSchema>;
 export type ScoutingAttributes = z.infer<typeof scoutingAttributesSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 
+// --- Training ---
+export type TrainingFocus = z.infer<typeof trainingFocusSchema>;
+export type ForwardDrill = z.infer<typeof forwardDrillSchema>;
+export type BackDrill = z.infer<typeof backDrillSchema>;
+export type TrainingSchedule = z.infer<typeof trainingScheduleSchema>;
+
 // --- Club ---
 export type ClubFacilities = z.infer<typeof clubFacilitiesSchema>;
 export type Club = z.infer<typeof clubSchema>;
@@ -111,7 +127,13 @@ export type Club = z.infer<typeof clubSchema>;
 // --- Competition and season ---
 export type LeaguePointsSystem = z.infer<typeof leaguePointsSystemSchema>;
 export type PromotionRelegationRules = z.infer<typeof promotionRelegationRulesSchema>;
+export type Tiebreaker = z.infer<typeof tiebreakerSchema>;
+export type GroupStage = z.infer<typeof groupStageSchema>;
+export type KnockoutRound = z.infer<typeof knockoutRoundSchema>;
+export type KnockoutStage = z.infer<typeof knockoutStageSchema>;
 export type Competition = z.infer<typeof competitionSchema>;
+export type LeagueCompetition = Extract<Competition, { type: 'league' }>;
+export type CupCompetition = Extract<Competition, { type: 'cup' }>;
 export type InternationalWindow = z.infer<typeof internationalWindowSchema>;
 export type Season = z.infer<typeof seasonSchema>;
 
@@ -122,6 +144,7 @@ export type NegotiationOffer = z.infer<typeof negotiationOfferSchema>;
 
 // --- Fixture ---
 export type FixtureStatus = z.infer<typeof fixtureStatusSchema>;
+export type FixtureStage = z.infer<typeof fixtureStageSchema>;
 export type Fixture = z.infer<typeof fixtureSchema>;
 
 // --- Match ---
@@ -147,6 +170,9 @@ export type NewsItemType = z.infer<typeof newsItemTypeSchema>;
 export type NewsItem = z.infer<typeof newsItemSchema>;
 export type ManagerBackground = z.infer<typeof managerBackgroundSchema>;
 export type Manager = z.infer<typeof managerSchema>;
+
+// --- Season loop ---
+export type Halt = z.infer<typeof haltSchema>;
 
 // --- Save data ---
 export type WorldState = z.infer<typeof worldStateSchema>;

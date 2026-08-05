@@ -37,6 +37,9 @@ const goodContext: DevelopmentContext = {
   forwardDrill: 'scrummaging',
   backDrill: 'passing',
   minutesPlayed: DEVELOPMENT.playingTimeSaturationMinutes,
+  // A whole season, so these tests measure one full development cycle. The
+  // season loop runs slices of this - see the cycleFraction tests below.
+  cycleFraction: 1,
 };
 
 function totalAttributePoints(attributes: PlayerAttributes): number {
@@ -266,14 +269,41 @@ describe('staff quality', () => {
 describe('developmentContextForClub', () => {
   it('wires training facilities and medical facilities to their own slots', () => {
     const context = developmentContextForClub(leinster, world, {
-      focus: 'balanced',
-      forwardDrill: 'breakdown',
-      backDrill: 'kicking',
       minutesPlayed: 900,
+      cycleFraction: 1,
     });
 
     expect(context.facilities).toBe(leinster.facilities.training);
     expect(context.medicalFacilities).toBe(leinster.facilities.medical);
     expect(context.fitnessTraining).toBeGreaterThan(0);
+  });
+
+  it("takes the drills from the club's standing schedule, not the caller", () => {
+    const club = {
+      ...leinster,
+      training: { focus: 'theory', forwardDrill: 'lineout', backDrill: 'kicking' },
+    } as typeof leinster;
+
+    const context = developmentContextForClub(club, world, {
+      minutesPlayed: 900,
+      cycleFraction: 1,
+    });
+
+    expect(context.focus).toBe('theory');
+    expect(context.forwardDrill).toBe('lineout');
+    expect(context.backDrill).toBe('kicking');
+  });
+
+  it('lets an override preview a schedule the club has not committed to', () => {
+    const context = developmentContextForClub(
+      leinster,
+      world,
+      { minutesPlayed: 900, cycleFraction: 1 },
+      { focus: 'fitness' },
+    );
+
+    expect(context.focus).toBe('fitness');
+    // Unspecified drills still come from the club.
+    expect(context.forwardDrill).toBe(leinster.training.forwardDrill);
   });
 });

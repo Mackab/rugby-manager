@@ -112,6 +112,29 @@ export const migrations: Record<number, Migration> = {
       world: { ...world, matchResults: {} },
     };
   },
+
+  // v5 -> v6 is the season loop, and like v2 -> v3 it is a refusal rather than
+  // a conversion.
+  //
+  // Most of what v6 adds could be defaulted honestly: a balanced training
+  // schedule, zero banked development credit, no halts, every existing fixture
+  // as a group fixture. The competition format cannot. A v5 competition records
+  // a points system and nothing about how the season is shaped - no rounds, no
+  // round dates, no pools, no bracket - and there is no way to recover the
+  // calendar a save was mid-way through playing. Defaulting it would invent a
+  // format nobody authored and hand back a career whose remaining fixtures
+  // belong to a different competition than the ones already played.
+  //
+  // The v5 world data also shipped three clubs and three fixtures, so no v5
+  // save describes a season worth rescuing.
+  5: () => {
+    throw new SaveMigrationError(
+      'This save was made before competitions described their own format (save version 5). ' +
+        'League and cup structure, the fixture calendar and the knockout brackets are all new, ' +
+        'and the old save records none of them - so it cannot be upgraded without inventing a ' +
+        'season it never played. Please start a new career.',
+    );
+  },
 };
 
 /**

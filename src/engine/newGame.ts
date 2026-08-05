@@ -91,6 +91,9 @@ export function createNewGame(options: NewGameOptions): SaveGame {
     // sequence rather than replaying the draws that built the squads.
     rngState: rng.getState(),
     currentDate: startDate,
+    // A new career starts on the first day of pre-season with nothing behind
+    // it, so there is no transition to report.
+    halts: [],
     managerId: manager.id,
     world: {
       ...world,

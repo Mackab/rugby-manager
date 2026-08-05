@@ -19,13 +19,17 @@ import {
   TRAINING_FOCUS_WEIGHTS,
 } from '../config';
 import { pickWeighted, type Rng } from '../rng';
-import type { Club, Player, PlayerAttributes, WorldState } from '../types';
+import type {
+  BackDrill,
+  Club,
+  ForwardDrill,
+  Player,
+  PlayerAttributes,
+  TrainingFocus,
+  WorldState,
+} from '../types';
 import { coachingQuality, fitnessTrainingQuality } from './coaching';
 import { calculateOverall } from './overall';
-
-export type TrainingFocus = keyof typeof TRAINING_FOCUS_WEIGHTS;
-export type ForwardDrill = keyof typeof FORWARD_DRILL_WEIGHTS;
-export type BackDrill = keyof typeof BACK_DRILL_WEIGHTS;
 
 export interface DevelopmentContext {
   /** Club training facilities, 0-99. Drives how fast a player improves. */
@@ -44,8 +48,23 @@ export interface DevelopmentContext {
   /** Unit-specific drills - forwards and backs train separately. */
   forwardDrill: ForwardDrill;
   backDrill: BackDrill;
-  /** Minutes played over the cycle; game time is what turns talent into ability. */
+  /**
+   * Minutes played over the cycle; game time is what turns talent into ability.
+   *
+   * Measured against a *full* cycle even when `cycleFraction` is a slice of one,
+   * so callers running slices pass annualised minutes (minutes so far divided by
+   * the share of the season elapsed). Feeding raw minutes-to-date instead would
+   * under-credit every early slice: a regular starter has 200 minutes in
+   * September and would score as a fringe player against a saturation figure
+   * pitched at a whole season.
+   */
   minutesPlayed: number;
+  /**
+   * Share of a full development cycle this run covers. 1 is a whole season.
+   * Development runs monthly (`SEASON.developmentIntervalDays`), so the usual
+   * value here is a twelfth or so.
+   */
+  cycleFraction: number;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -91,15 +110,29 @@ function growthQuality(player: Player, context: DevelopmentContext): number {
   );
 }
 
-/** The overall-rating change for this cycle, before it becomes attributes. */
+/**
+ * The overall-rating change for this cycle, before it becomes attributes.
+ *
+ * Scaled by `cycleFraction`, so twelve monthly slices sum to about what one
+ * whole-season run would have produced. The ceiling and floor clamps are applied
+ * *after* the scaling, because they bound the answer for this run - a slice can
+ * still only take a player as far as his potential, and it should not be
+ * allowed a whole season's decline in a month.
+ */
 export function abilityDelta(player: Player, context: DevelopmentContext, rng: Rng): number {
   const ageFactor = ageGrowthFactor(player.age);
   // Jitter so two identical players don't develop in lockstep.
   const jitter = 1 + (rng() * 2 - 1) * DEVELOPMENT.variance;
   const overall = calculateOverall(player);
+  const fraction = Math.max(0, context.cycleFraction);
 
   if (ageFactor > 0) {
-    const raw = DEVELOPMENT.maxGrowthPerCycle * ageFactor * growthQuality(player, context) * jitter;
+    const raw =
+      DEVELOPMENT.maxGrowthPerCycle *
+      ageFactor *
+      growthQuality(player, context) *
+      jitter *
+      fraction;
     // Never past the ceiling.
     return clamp(raw, 0, Math.max(0, player.potential - overall));
   }
@@ -107,8 +140,8 @@ export function abilityDelta(player: Player, context: DevelopmentContext, rng: R
   if (ageFactor < 0) {
     // Decline is softened by good medical care, never stopped.
     const care = 1 - clamp(context.medicalFacilities / 99, 0, 1) * DEVELOPMENT.medicalDeclineRelief;
-    const raw = DEVELOPMENT.declinePerYearPastPeak * ageFactor * care * jitter;
-    return clamp(raw, -DEVELOPMENT.maxDeclinePerCycle, 0);
+    const raw = DEVELOPMENT.declinePerYearPastPeak * ageFactor * care * jitter * fraction;
+    return clamp(raw, -DEVELOPMENT.maxDeclinePerCycle * fraction, 0);
   }
 
   return 0;
@@ -118,42 +151,71 @@ export function abilityDelta(player: Player, context: DevelopmentContext, rng: R
  * Builds a development context from a club, so callers don't have to wire the
  * facility numbers up by hand and accidentally feed the training gym in where
  * the medical department belongs.
+ *
+ * The drills come off `club.training` - the standing schedule the manager set -
+ * rather than being passed in, so a caller cannot develop a squad against a
+ * schedule its club never ran. `overrides` exists for previewing a schedule
+ * change without committing it.
  */
 export function developmentContextForClub(
   club: Club,
   world: WorldState,
-  training: {
+  run: { minutesPlayed: number; cycleFraction: number },
+  overrides: Partial<{
     focus: TrainingFocus;
     forwardDrill: ForwardDrill;
     backDrill: BackDrill;
-    minutesPlayed: number;
-  },
+  }> = {},
 ): DevelopmentContext {
   return {
     facilities: club.facilities.training,
     medicalFacilities: club.facilities.medical,
     coaching: coachingQuality(club, world),
     fitnessTraining: fitnessTrainingQuality(club, world),
-    ...training,
+    focus: overrides.focus ?? club.training.focus,
+    forwardDrill: overrides.forwardDrill ?? club.training.forwardDrill,
+    backDrill: overrides.backDrill ?? club.training.backDrill,
+    ...run,
   };
 }
 
 /**
  * Applies a development cycle. Returns a new player - world state is treated
  * as immutable (code style guide §4).
+ *
+ * A slice's worth of growth is a fraction of an attribute point, so the earned
+ * amount is banked on the player and only whole points are ever spent. Rounding
+ * each slice instead would throw away everything under a half point twelve
+ * times a season, and a fringe player would never develop at all.
+ *
+ * The bank is signed and shared between growth and decline: a player who ticks
+ * past his peak mid-season spends his banked growth back down rather than
+ * carrying a credit he can no longer earn against.
  */
 export function developPlayer(player: Player, context: DevelopmentContext, rng: Rng): Player {
   const delta = abilityDelta(player, context, rng);
-  const attributePoints = Math.round(
-    Math.abs(delta) * DEVELOPMENT.attributePointsPerOverallPoint,
-  );
+  const credit =
+    player.developmentCredit + delta * DEVELOPMENT.attributePointsPerOverallPoint;
+
+  // Truncate towards zero: whatever is left is a real fraction of a point, and
+  // rounding here would let a slice spend a point it had not fully earned.
+  const attributePoints = Math.trunc(credit);
+  const carried = credit - attributePoints;
+
   if (attributePoints === 0) {
-    return player;
+    return { ...player, developmentCredit: carried };
   }
 
   return {
     ...player,
-    attributes: moveAttributes(player.attributes, attributePoints, Math.sign(delta), context, rng),
+    developmentCredit: carried,
+    attributes: moveAttributes(
+      player.attributes,
+      Math.abs(attributePoints),
+      Math.sign(attributePoints),
+      context,
+      rng,
+    ),
   };
 }
 

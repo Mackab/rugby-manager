@@ -7,7 +7,7 @@
 // him) would otherwise load clean and then silently vanish from squad screens.
 import { gameDateToRealDate } from './season/calendar';
 import { unitForPosition } from './people/overall';
-import type { ContractSubject, Season, WorldState } from './types';
+import type { ContractSubject, Fixture, Season, WorldState } from './types';
 
 // Under noUncheckedIndexedAccess these records read as possibly-undefined
 // per key, which is right for lookups but noise when walking a collection.
@@ -101,6 +101,7 @@ export function assertWorldIntegrity(world: WorldState): void {
   }
 
   assertSeasonsValid(world);
+  assertCompetitionsValid(world);
   assertFixturesValid(world);
   assertContractsValid(world);
   assertOffersValid(world);
@@ -141,6 +142,80 @@ function assertSeasonsValid(world: WorldState): void {
   }
 }
 
+/**
+ * Competition formats have to describe a season that can actually be played.
+ *
+ * These are the checks the season loop would otherwise discover the hard way -
+ * a round with no date scheduling nothing, a bracket that never narrows to one
+ * club, a club drawn into two pools of the same cup and playing itself.
+ */
+function assertCompetitionsValid(world: WorldState): void {
+  for (const competition of values(world.competitions)) {
+    const stage = competition.groupStage;
+
+    if (stage) {
+      if (stage.roundDates.length !== stage.rounds) {
+        fail(
+          `Competition ${competition.id} declares ${stage.rounds} rounds but ` +
+            `${stage.roundDates.length} round dates`,
+        );
+      }
+
+      if (stage.groups !== null) {
+        const seen = new Map<string, string>();
+        for (const group of stage.groups) {
+          if (group.clubIds.length < 2) {
+            fail(`Competition ${competition.id} pool ${group.name} has fewer than two clubs`);
+          }
+          for (const clubId of group.clubIds) {
+            if (!world.clubs[clubId]) {
+              fail(`Competition ${competition.id} pool ${group.name} references unknown club ${clubId}`);
+            }
+            const already = seen.get(clubId);
+            if (already !== undefined) {
+              fail(
+                `Club ${clubId} is in both ${already} and ${group.name} of ${competition.id}`,
+              );
+            }
+            seen.set(clubId, group.name);
+          }
+        }
+      }
+    }
+
+    const knockout = competition.knockoutStage;
+    if (!knockout) {
+      continue;
+    }
+    if (!stage) {
+      fail(`Competition ${competition.id} has a knockout stage with no group stage to feed it`);
+    }
+
+    const first = knockout.rounds[0];
+    if (!first || first.ties * 2 !== knockout.qualifiers) {
+      fail(
+        `Competition ${competition.id} qualifies ${knockout.qualifiers} clubs but its first ` +
+          `knockout round holds ${first ? first.ties * 2 : 0}`,
+      );
+    }
+    // Each round has to consume exactly the winners of the one before, or the
+    // bracket either strands clubs or runs out of them.
+    for (const [index, round] of knockout.rounds.entries()) {
+      const previous = knockout.rounds[index - 1];
+      if (previous && round.ties * 2 !== previous.ties) {
+        fail(
+          `Competition ${competition.id} ${round.name} holds ${round.ties * 2} clubs but ` +
+            `${previous.name} produces ${previous.ties} winners`,
+        );
+      }
+    }
+    const last = knockout.rounds[knockout.rounds.length - 1];
+    if (!last || last.ties !== 1) {
+      fail(`Competition ${competition.id} has a knockout stage that never narrows to one tie`);
+    }
+  }
+}
+
 /** The season a game date belongs to, if the world has it. */
 function seasonFor(world: WorldState, seasonNumber: number): Season | undefined {
   return values(world.seasons).find((season) => season.seasonNumber === seasonNumber);
@@ -172,6 +247,8 @@ function assertFixturesValid(world: WorldState): void {
       }
     }
 
+    assertFixtureStageValid(world, fixture);
+
     // realDate and date are two views of the same day. Storing both buys fast
     // clock lookups and authorable JSON, but only if they cannot disagree.
     const season = seasonFor(world, fixture.date.season);
@@ -187,6 +264,63 @@ function assertFixturesValid(world: WorldState): void {
     }
     if (fixture.realDate < season.startRealDate || fixture.realDate > season.endRealDate) {
       fail(`Fixture ${fixture.id} on ${fixture.realDate} falls outside ${season.label}`);
+    }
+  }
+}
+
+/**
+ * A fixture's stage and pool have to name something the competition declares.
+ *
+ * A `groupName` that matches no pool is the quiet failure this catches: the
+ * fixture is played, the result is filed, and it counts towards no table at
+ * all - which looks like a scheduling bug weeks later rather than a data one
+ * now.
+ */
+function assertFixtureStageValid(world: WorldState, fixture: Fixture): void {
+  const competition = world.competitions[fixture.competitionId];
+  if (!competition) {
+    return;
+  }
+
+  if (fixture.stage === 'knockout') {
+    if (fixture.groupName !== null) {
+      fail(`Fixture ${fixture.id} is a knockout tie but names pool ${fixture.groupName}`);
+    }
+    const rounds = competition.knockoutStage?.rounds ?? [];
+    if (!rounds.some((round) => round.round === fixture.round)) {
+      fail(
+        `Fixture ${fixture.id} is a knockout tie in round ${fixture.round}, which ` +
+          `${competition.id} does not declare`,
+      );
+    }
+    return;
+  }
+
+  const stage = competition.groupStage;
+  if (!stage) {
+    fail(`Fixture ${fixture.id} is a group fixture but ${competition.id} has no group stage`);
+  }
+  if (fixture.round > stage.rounds) {
+    fail(
+      `Fixture ${fixture.id} is round ${fixture.round} of a ${stage.rounds}-round group stage`,
+    );
+  }
+  if (stage.groups === null) {
+    if (fixture.groupName !== null) {
+      fail(
+        `Fixture ${fixture.id} names pool ${fixture.groupName}, but ${competition.id} has a ` +
+          'single implicit group',
+      );
+    }
+    return;
+  }
+  const group = stage.groups.find((candidate) => candidate.name === fixture.groupName);
+  if (!group) {
+    fail(`Fixture ${fixture.id} names pool ${fixture.groupName}, which ${competition.id} has no record of`);
+  }
+  for (const clubId of [fixture.homeClubId, fixture.awayClubId]) {
+    if (!group.clubIds.includes(clubId)) {
+      fail(`Fixture ${fixture.id} is in pool ${group.name}, which ${clubId} is not drawn into`);
     }
   }
 }

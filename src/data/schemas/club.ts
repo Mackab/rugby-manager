@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { clubIdSchema, competitionIdSchema, playerIdSchema, staffIdSchema } from './ids';
 import { attributeValueSchema } from './primitives';
+import { trainingScheduleSchema } from './training';
 
 // Real kit colors, carried through the interface (UI guide §3).
 const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
@@ -38,6 +39,12 @@ export const clubSchema = z.object({
   facilities: clubFacilitiesSchema,
   /** Retained, unwired in v1 - see `clubFacilitiesSchema`. */
   reputation: attributeValueSchema,
+  /**
+   * The standing training schedule. Every club carries one, not just the
+   * managed club: AI squads develop on the same code path, and a development
+   * slice has to know which drills a player has been running.
+   */
+  training: trainingScheduleSchema,
   squadPlayerIds: z.array(playerIdSchema),
   staffIds: z.array(staffIdSchema),
 });

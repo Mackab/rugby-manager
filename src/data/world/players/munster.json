@@ -22,7 +22,8 @@
     "fitness": 98,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-craig-casey",
@@ -47,7 +48,8 @@
     "fitness": 100,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-jack-crowley",
@@ -72,7 +74,8 @@
     "fitness": 91,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-tony-butler",
@@ -97,7 +100,8 @@
     "fitness": 96,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-antoine-frisch",
@@ -122,7 +126,8 @@
     "fitness": 97,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-tom-farrell",
@@ -147,7 +152,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-rory-scannell",
@@ -172,7 +178,8 @@
     "fitness": 92,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-calvin-nash",
@@ -197,7 +204,8 @@
     "fitness": 91,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-shane-daly",
@@ -222,7 +230,8 @@
     "fitness": 91,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-patrick-campbell",
@@ -247,7 +256,8 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-mike-haley",
@@ -272,7 +282,8 @@
     "fitness": 99,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-niall-scannell",
@@ -298,7 +309,8 @@
     "fitness": 94,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-diarmuid-barron",
@@ -324,7 +336,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-dave-kilcoyne",
@@ -350,7 +363,8 @@
     "fitness": 92,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-james-french",
@@ -379,7 +393,8 @@
       "severity": "moderate"
     },
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-oli-jager",
@@ -405,7 +420,8 @@
     "fitness": 96,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-stephen-archer",
@@ -431,7 +447,8 @@
     "fitness": 96,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-tadhg-beirne",
@@ -457,7 +474,8 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-fineen-wycherley",
@@ -483,7 +501,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-jean-kleyn",
@@ -509,7 +528,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-edwin-edogbo",
@@ -535,7 +555,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-peter-o-mahony",
@@ -561,7 +582,8 @@
     "fitness": 92,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-john-hodnett",
@@ -587,7 +609,8 @@
     "fitness": 99,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-gavin-coombes",
@@ -613,7 +636,8 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": "Ireland",
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   },
   {
     "id": "munster-jack-o-donoghue",
@@ -639,6 +663,7 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "munster"
+    "clubId": "munster",
+    "developmentCredit": 0
   }
 ]

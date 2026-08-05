@@ -3,6 +3,7 @@ import { clubSchema } from './club';
 import { competitionSchema } from './competition';
 import { contractSchema } from './contract';
 import { fixtureSchema } from './fixture';
+import { haltSchema } from './halt';
 import {
   clubIdSchema,
   competitionIdSchema,
@@ -59,6 +60,13 @@ export const saveGameSchema = z.object({
   // claims to resume.
   rngState: z.number().int().min(0).max(0xffffffff),
   currentDate: gameDateSchema,
+  /**
+   * Why the clock last stopped. Stored rather than recomputed because a halt
+   * is a statement about a *transition* - an offer that was answered today, a
+   * window that opened today - and a reloaded save has no yesterday to diff
+   * against. Cleared and rewritten by each advance.
+   */
+  halts: z.array(haltSchema),
   managerId: managerIdSchema,
   world: worldStateSchema,
 });

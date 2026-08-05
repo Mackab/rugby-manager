@@ -67,6 +67,17 @@ export const playerSchema = z.object({
   /** null when available; otherwise counts down to a return date. */
   injury: injurySchema.nullable(),
   /**
+   * Attribute points earned but not yet spent, carried between development
+   * slices. Signed: negative is decline banked the same way.
+   *
+   * Development runs monthly rather than once a season, and a month's share of
+   * a season's growth is a fraction of one attribute point. Without somewhere
+   * to bank the remainder every slice would round to zero and nobody would ever
+   * develop at all. Kept off the attributes themselves so a player's ratings
+   * only ever move in whole points.
+   */
+  developmentCredit: z.number(),
+  /**
    * Union the player would be released to during an international window,
    * e.g. 'Ireland'. null for players nobody calls up.
    */

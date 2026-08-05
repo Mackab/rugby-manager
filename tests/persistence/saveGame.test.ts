@@ -136,13 +136,38 @@ describe('the v3 -> v4 migration', () => {
     expect((migrated.world as Record<string, unknown>).negotiationOffers).toEqual({});
   });
 
-  it('takes a real save from v3 to a shape the current schema accepts', () => {
+  it('takes a real save through v4 and v5 as far as the chain converts', () => {
     const current = JSON.parse(serializeSave(newSave())) as Record<string, unknown>;
-    const asV3 = { ...current, saveVersion: 3 };
 
-    const migrated = migrateSave(asV3);
-    expect(migrated.saveVersion).toBe(CURRENT_SAVE_VERSION);
-    expect(() => deserializeSave(JSON.stringify(migrated))).not.toThrow();
+    // v3 -> v4 -> v5 all convert; v5 -> v6 is a refusal (see below), so this
+    // walks the converting steps by hand rather than through `migrateSave`.
+    const v4 = migrations[3]!({ ...current, saveVersion: 3 });
+    expect(v4.saveVersion).toBe(4);
+    const v5 = migrations[4]!(v4);
+    expect(v5.saveVersion).toBe(5);
+    expect((v5.world as Record<string, unknown>).matchResults).toEqual({});
+  });
+});
+
+describe('saves from before competitions described their own format', () => {
+  // v5 -> v6 refuses for the same reason v2 -> v3 does. Most of what v6 adds
+  // could be defaulted honestly - a balanced training schedule, no banked
+  // development credit, every existing fixture as a group fixture - but the
+  // competition format cannot be. A v5 competition records a points system and
+  // nothing about rounds, round dates, pools or brackets, so there is no
+  // calendar to recover and defaulting one would hand back a career whose
+  // remaining fixtures belong to a different season than its played ones.
+  it('are refused with an explanation rather than given an invented calendar', () => {
+    const legacyV5 = { saveVersion: 5, world: { clubs: {}, competitions: {} } };
+
+    expect(() => migrateSave(legacyV5)).toThrow(SaveMigrationError);
+    expect(() => migrateSave(legacyV5)).toThrow(/start a new career/i);
+  });
+
+  it('a save written today still round-trips at the current version', () => {
+    const save = newSave();
+    expect(save.saveVersion).toBe(CURRENT_SAVE_VERSION);
+    expect(() => deserializeSave(serializeSave(save))).not.toThrow();
   });
 });
 

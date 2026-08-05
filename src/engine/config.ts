@@ -4,10 +4,13 @@
 
 import type {
   AttackTactic,
+  BackDrill,
   BreakdownTactic,
   DefenceTactic,
+  ForwardDrill,
   GameplanTactic,
   Position,
+  TrainingFocus,
 } from './types';
 
 /**
@@ -527,6 +530,34 @@ export const POSITION_ATTRIBUTE_WEIGHTS: Record<Position, Record<string, number>
 };
 
 // ---------------------------------------------------------------------------
+// The season loop
+// ---------------------------------------------------------------------------
+
+export const SEASON = {
+  /**
+   * Days between development slices. A training month rather than a calendar
+   * one, so slices land on a fixed cadence regardless of where a season starts.
+   * Roughly twelve slices over a season, which is enough that a January signing
+   * has visibly trained by May without attributes flickering week to week.
+   */
+  developmentIntervalDays: 28,
+  /**
+   * How far ahead of a knockout round its ties are drawn. The bracket is only
+   * drawable once every feeder fixture has been played, so this is a ceiling
+   * rather than a promise - a draw happens on the first day inside the window
+   * that the standings are final.
+   */
+  knockoutDrawLeadDays: 14,
+  /**
+   * Safety stop on `advanceToNextHalt`, in days. A season is under 400 days, so
+   * a run that exceeds this has failed to find a halt that should exist rather
+   * than legitimately run long - better to stop and be wrong loudly than to
+   * spin.
+   */
+  maxDaysPerAdvance: 400,
+} as const;
+
+// ---------------------------------------------------------------------------
 // Development and market
 // ---------------------------------------------------------------------------
 
@@ -563,30 +594,37 @@ export const DEVELOPMENT = {
   variance: 0.35,
 } as const;
 
-/** How a training focus weights which attributes earn points. */
-export const TRAINING_FOCUS_WEIGHTS = {
+/**
+ * How a training focus weights which attributes earn points.
+ *
+ * Typed against the schema enums rather than inferred with `as const`, for the
+ * same reason `TacticsConfig` is: a drill the schema names and this table
+ * misses becomes a compile error instead of an `undefined` lookup that silently
+ * reads as "no effect".
+ */
+export const TRAINING_FOCUS_WEIGHTS: Record<TrainingFocus, Record<string, number>> = {
   fitness: { stamina: 3, speed: 3, strength: 1, intelligence: 1, defence: 1, tackling: 1 },
   tackling: { defence: 3, tackling: 3, stamina: 1, speed: 1, strength: 1, intelligence: 1 },
   'set-pieces': { strength: 3, stamina: 2, intelligence: 2, speed: 1, defence: 1, tackling: 1 },
   theory: { intelligence: 4, defence: 1, tackling: 1, stamina: 1, speed: 1, strength: 1 },
   balanced: { stamina: 1, speed: 1, strength: 1, intelligence: 1, defence: 1, tackling: 1 },
-} as const;
+};
 
 /**
  * Positional drills, applied on top of the general focus. Forwards and backs
  * train separately (design brief v2), so each unit has its own schedule.
  */
-export const FORWARD_DRILL_WEIGHTS = {
+export const FORWARD_DRILL_WEIGHTS: Record<ForwardDrill, Record<string, number>> = {
   scrummaging: { scrummaging: 4, strength: 1 },
   lineout: { lineout: 4, carrying: 1 },
   breakdown: { breakdown: 4, carrying: 1 },
-} as const;
+};
 
-export const BACK_DRILL_WEIGHTS = {
+export const BACK_DRILL_WEIGHTS: Record<BackDrill, Record<string, number>> = {
   passing: { passing: 4, ballHandling: 1 },
   kicking: { kicking: 4, intelligence: 1 },
   offensive: { ballHandling: 3, speed: 2 },
-} as const;
+};
 
 /**
  * Money is rugby-scale rather than football-scale, and there are no transfer

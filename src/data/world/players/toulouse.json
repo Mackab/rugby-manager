@@ -22,7 +22,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-paul-graou",
@@ -47,7 +48,8 @@
     "fitness": 97,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-romain-ntamack",
@@ -72,7 +74,8 @@
     "fitness": 91,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-thomas-ramos",
@@ -97,7 +100,8 @@
     "fitness": 98,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-pita-ahki",
@@ -122,7 +126,8 @@
     "fitness": 94,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-pierre-louis-barassi",
@@ -147,7 +152,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-matthis-lebel",
@@ -172,7 +178,8 @@
     "fitness": 99,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-ange-capuozzo",
@@ -197,7 +204,8 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": "Italy",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-juan-cruz-mallia",
@@ -222,7 +230,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": "Argentina",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-dimitri-delibes",
@@ -247,7 +256,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-julien-marchand",
@@ -273,7 +283,8 @@
     "fitness": 97,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-peato-mauvaka",
@@ -299,7 +310,8 @@
     "fitness": 95,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-cyril-baille",
@@ -325,7 +337,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-rodrigue-neti",
@@ -351,7 +364,8 @@
     "fitness": 96,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-dorian-aldegheri",
@@ -377,7 +391,8 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-sipili-falatea",
@@ -406,7 +421,8 @@
       "severity": "knock"
     },
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-emmanuel-meafou",
@@ -432,7 +448,8 @@
     "fitness": 89,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-thibaud-flament",
@@ -458,7 +475,8 @@
     "fitness": 91,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-richie-arnold",
@@ -484,7 +502,8 @@
     "fitness": 94,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-selevasio-tolofua",
@@ -510,7 +529,8 @@
     "fitness": 100,
     "injury": null,
     "internationalEligibility": null,
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-jack-willis",
@@ -536,7 +556,8 @@
     "fitness": 100,
     "injury": null,
     "internationalEligibility": "England",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-francois-cros",
@@ -562,7 +583,8 @@
     "fitness": 90,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-alexandre-roumat",
@@ -588,7 +610,8 @@
     "fitness": 96,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   },
   {
     "id": "toulouse-anthony-jelonch",
@@ -614,6 +637,7 @@
     "fitness": 93,
     "injury": null,
     "internationalEligibility": "France",
-    "clubId": "toulouse"
+    "clubId": "toulouse",
+    "developmentCredit": 0
   }
 ]

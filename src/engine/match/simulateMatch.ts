@@ -64,7 +64,11 @@ import {
   selectGoalKicker,
   type TeamRatings,
 } from './ratings';
-import { selectMatchdaySquad, type SelectedPlayer } from './selection';
+import {
+  selectMatchdaySquad,
+  type MatchdaySquad,
+  type SelectedPlayer,
+} from './selection';
 import { tacticalMultipliers, type TacticalMultipliers } from './tactics';
 
 type Side = 'home' | 'away';
@@ -82,6 +86,17 @@ export interface MatchOptions {
    */
   homeTactics?: TacticSet;
   awayTactics?: TacticSet;
+  /**
+   * A manager-picked 23. Omit and the sim picks best-available-at-position, so
+   * the thirty other fixtures on a matchday need nothing from the caller.
+   *
+   * The manager picks the 23 himself (design brief v2), and the season loop
+   * halts on his match day precisely so he can - which needs somewhere to hand
+   * the teamsheet back in. Nothing about the simulation changes when it is
+   * supplied; only where the squad came from.
+   */
+  homeSquad?: MatchdaySquad;
+  awaySquad?: MatchdaySquad;
 }
 
 interface SinBinEntry {
@@ -282,9 +297,12 @@ function buildTeam(
   isHome: boolean,
   options: MatchOptions,
 ): TeamCore {
-  const { starters, bench } = selectMatchdaySquad(club, world, {
-    unavailablePlayerIds: options.unavailablePlayerIds,
-  });
+  const picked = isHome ? options.homeSquad : options.awaySquad;
+  const { starters, bench } =
+    picked ??
+    selectMatchdaySquad(club, world, {
+      unavailablePlayerIds: options.unavailablePlayerIds,
+    });
   const homeBoost = isHome ? MATCH.homeAdvantage : 0;
 
   const energy = new Map<PlayerId, number>();

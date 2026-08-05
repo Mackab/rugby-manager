@@ -49,7 +49,12 @@
       "leinster-cillian-reardon",
       "leinster-garreth-farrell",
       "leinster-peter-smyth"
-    ]
+    ],
+    "training": {
+      "focus": "balanced",
+      "forwardDrill": "breakdown",
+      "backDrill": "passing"
+    }
   },
   {
     "id": "munster",
@@ -101,7 +106,12 @@
       "munster-aled-walters",
       "munster-damien-mordan",
       "munster-fergal-duffy"
-    ]
+    ],
+    "training": {
+      "focus": "balanced",
+      "forwardDrill": "breakdown",
+      "backDrill": "passing"
+    }
   },
   {
     "id": "toulouse",
@@ -152,6 +162,11 @@
       "toulouse-nicolas-antoine",
       "toulouse-julien-bardy",
       "toulouse-bernard-goutta"
-    ]
+    ],
+    "training": {
+      "focus": "balanced",
+      "forwardDrill": "breakdown",
+      "backDrill": "passing"
+    }
   }
 ]
