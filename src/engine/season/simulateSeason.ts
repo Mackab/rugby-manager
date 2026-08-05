@@ -11,7 +11,13 @@
 
 import { SEASON } from '../config';
 import type { Halt, MatchResult, SaveGame } from '../types';
-import { advanceDay, playMatchDay, seasonFor, type AdvanceOptions } from './advanceDay';
+import {
+  advanceDay,
+  ownFixtureOn,
+  playMatchDay,
+  seasonFor,
+  type AdvanceOptions,
+} from './advanceDay';
 import { seasonLengthInDays } from './calendar';
 import { endSeason, type SeasonEndResult } from './seasonEnd';
 
@@ -55,7 +61,18 @@ export function simulateSeason(
   const halts: Halt[] = [];
   let daysAdvanced = 0;
 
-  while (current.currentDate.day < lastDay && daysAdvanced < SEASON.maxDaysPerAdvance) {
+  // Stopping at `day < lastDay` would leave a managed fixture ON the last day
+  // unplayed: `advanceDay` moves the clock to that day and raises the match-day
+  // halt in the same step, so the loop would exit before the auto-play branch
+  // below ever ran, and `endSeason` would summarise a season missing its final.
+  // The Top 14 final is on the last day of the shipped calendar, so a managed
+  // French club hits this every time. Running on while the club still owes a
+  // match keeps the last day no different from any other.
+  const unfinished = (): boolean =>
+    current.currentDate.day < lastDay ||
+    ownFixtureOn(current.world, current.currentDate, options.managedClubId) !== undefined;
+
+  while (unfinished() && daysAdvanced < SEASON.maxDaysPerAdvance) {
     const advanced = advanceDay(current, options);
     const clockMoved = advanced.save.currentDate.day !== current.currentDate.day;
 

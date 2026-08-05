@@ -7,7 +7,7 @@
 // him) would otherwise load clean and then silently vanish from squad screens.
 import { gameDateToRealDate } from './season/calendar';
 import { unitForPosition } from './people/overall';
-import type { ContractSubject, Fixture, Season, WorldState } from './types';
+import type { ClubId, ContractSubject, Fixture, FixtureId, RealDate, Season, WorldState } from './types';
 
 // Under noUncheckedIndexedAccess these records read as possibly-undefined
 // per key, which is right for lookups but noise when walking a collection.
@@ -19,6 +19,66 @@ export class WorldIntegrityError extends Error {}
 
 function fail(message: string): never {
   throw new WorldIntegrityError(message);
+}
+
+/** A club scheduled for more than one match on the same day. */
+export interface ClubDateCollision {
+  clubId: ClubId;
+  realDate: RealDate;
+  fixtureIds: FixtureId[];
+}
+
+/**
+ * Clubs scheduled to play twice on the same day.
+ *
+ * Nobody plays two matches in a day, and a world that says otherwise is a
+ * scheduling error rather than a hard weekend: the season loop halts on one of
+ * the two fixtures and simulates the other automatically, so fitness, minutes,
+ * cards and injuries all land twice on a squad the manager picked once.
+ *
+ * Exported because it has two callers with different jobs. The world-integrity
+ * pass runs it over every fixture, which is what catches a knockout tie drawn
+ * onto an occupied date - those ties do not exist in shipped content, so
+ * authored-data checks cannot see them. `advanceDay` runs it over one day at a
+ * time, so a collision stops the clock on the day it would have been played
+ * rather than waiting for the next save.
+ *
+ * A `postponed` fixture is not a match anyone turns up for, so it does not
+ * collide with anything.
+ */
+export function clubDateCollisions(fixtures: readonly Fixture[]): ClubDateCollision[] {
+  const byDate = new Map<RealDate, Map<ClubId, FixtureId[]>>();
+
+  for (const fixture of fixtures) {
+    if (fixture.status === 'postponed') {
+      continue;
+    }
+    const onDate = byDate.get(fixture.realDate) ?? new Map<ClubId, FixtureId[]>();
+    for (const clubId of [fixture.homeClubId, fixture.awayClubId]) {
+      onDate.set(clubId, [...(onDate.get(clubId) ?? []), fixture.id]);
+    }
+    byDate.set(fixture.realDate, onDate);
+  }
+
+  const collisions: ClubDateCollision[] = [];
+  for (const [realDate, clubs] of byDate) {
+    for (const [clubId, fixtureIds] of clubs) {
+      if (fixtureIds.length > 1) {
+        collisions.push({ clubId, realDate, fixtureIds: [...fixtureIds].sort() });
+      }
+    }
+  }
+  // Sorted so the message a caller builds is stable run to run.
+  return collisions.sort(
+    (a, b) =>
+      (a.realDate < b.realDate ? -1 : a.realDate > b.realDate ? 1 : 0) ||
+      (a.clubId < b.clubId ? -1 : a.clubId > b.clubId ? 1 : 0),
+  );
+}
+
+/** One collision, phrased for a human. */
+export function describeCollision(collision: ClubDateCollision): string {
+  return `${collision.clubId} is scheduled twice on ${collision.realDate} (${collision.fixtureIds.join(', ')})`;
 }
 
 /** A stable key for a contract or offer subject, for duplicate detection. */
@@ -237,6 +297,15 @@ function seasonFor(world: WorldState, seasonNumber: number): Season | undefined 
 }
 
 function assertFixturesValid(world: WorldState): void {
+  const collisions = clubDateCollisions(values(world.fixtures));
+  const [collision] = collisions;
+  if (collision) {
+    fail(
+      `${describeCollision(collision)}` +
+        (collisions.length > 1 ? `, and ${collisions.length - 1} more like it` : ''),
+    );
+  }
+
   for (const fixture of values(world.fixtures)) {
     const competition = world.competitions[fixture.competitionId];
     if (!competition) {

@@ -145,11 +145,14 @@ function fromEpochDay(day: number): string {
  * Allocates a league's round dates.
  *
  * Rounds land on the same weekday the competition opens on, one a week, and
- * skip the European pool weekends - the domestic leagues genuinely stand down
- * for those, and scheduling over them would have clubs playing twice in a
- * weekend. Available slots are then thinned evenly rather than taking the first
- * N, so the season is spread across its real window instead of crammed into the
- * front of it.
+ * skip the European weekends - both the pool rounds and the knockout rounds.
+ * The domestic leagues genuinely stand down for those, and scheduling over one
+ * has a club that qualified in Europe playing twice in a weekend: the season
+ * loop then halts on one of its two fixtures and simulates the other behind the
+ * manager's back, spending fitness and landing cards and injuries twice.
+ * Available slots are then thinned evenly rather than taking the first N, so the
+ * season is spread across its real window instead of crammed into the front of
+ * it.
  *
  * International windows are deliberately NOT skipped: the leagues play through
  * them, which is exactly what makes squad depth matter (design brief v2).
@@ -395,6 +398,18 @@ function main(): void {
     })),
   };
 
+  // Weekends the domestic leagues stand down for: the four European pool rounds
+  // plus every European knockout weekend. The knockout dates are read off the
+  // cups themselves rather than authored a second time, so moving a
+  // quarter-final automatically clears the leagues off it and the two cannot
+  // drift apart.
+  const europeanWeekends = [
+    ...source.europeanPoolWeekends,
+    ...source.competitions
+      .filter((entry) => entry.type === 'cup')
+      .flatMap((entry) => entry.knockout.rounds.map((round) => round.realDate)),
+  ];
+
   // --- Competitions ---
   const competitions: Competition[] = source.competitions.map((entry) => {
     const roundDates =
@@ -403,7 +418,13 @@ function main(): void {
             entry.firstRound as string,
             entry.lastRound as string,
             entry.rounds,
-            source.europeanPoolWeekends,
+            // A league's own playoff dates block its regular-round grid too.
+            // Today every league's `lastRound` happens to fall before its first
+            // playoff, so this changes nothing - but that is a coincidence of
+            // the authored dates, not a rule, and moving one `lastRound` later
+            // would otherwise schedule a regular round on a semi-final weekend
+            // and build without complaint.
+            [...europeanWeekends, ...entry.knockout.rounds.map((round) => round.realDate)],
           )
         : source.europeanPoolWeekends.slice(0, entry.rounds);
 

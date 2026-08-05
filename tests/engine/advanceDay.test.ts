@@ -9,12 +9,17 @@ import {
   seasonFor,
 } from '../../src/engine/season/advanceDay';
 import {
+  gameDateToRealDate,
+  seasonLengthInDays,
+} from '../../src/engine/season/calendar';
+import {
   isDevelopmentDay,
   recoverFitness,
   seasonMinutes,
   tickInjuries,
 } from '../../src/engine/season/dailyEffects';
 import { unavailablePlayerIds } from '../../src/engine/season/halts';
+import { selectGoalKicker, selectMatchdaySquad } from '../../src/engine/match';
 import { calculateOverall } from '../../src/engine/people/overall';
 import type {
   ClubId,
@@ -407,6 +412,142 @@ describe('playMatchDay', () => {
     for (const starter of starters) {
       expect(featured.has(starter.player.id)).toBe(true);
     }
+  });
+
+  it('threads the designated goal kicker through to the simulation', () => {
+    const { save, world } = buildTestSave({ squadSize: 33, seed: 8 });
+    const fixture = ownFixtures(world, managedClubId)[0]!;
+
+    let current = save;
+    for (let day = 1; day <= fixture.date.day; day++) {
+      current = advanceDay(current, { managedClubId }).save;
+    }
+
+    const isHome = fixture.homeClubId === managedClubId;
+    const starters = selectMatchdaySquad(current.world.clubs[managedClubId]!, current.world)
+      .starters;
+    const automatic = selectGoalKicker(starters)!;
+    const designated = starters.find(({ player }) => player.id !== automatic.id)!.player;
+
+    const played = playMatchDay(current, { managedClubId }, { goalKickerId: designated.id });
+    const kicks = played.results[0]!.events.filter(
+      (event) =>
+        (event.type === 'conversion' ||
+          event.type === 'penaltyGoal' ||
+          event.type === 'dropGoal') &&
+        event.teamClubId === (isHome ? fixture.homeClubId : fixture.awayClubId),
+    );
+
+    expect(kicks.length).toBeGreaterThan(0);
+    expect((kicks[0] as { kickerId: PlayerId }).kickerId).toBe(designated.id);
+  });
+});
+
+/** The managed club's fixtures, earliest first. */
+function ownFixtures(world: WorldState, managedClubId: ClubId): Fixture[] {
+  return Object.values(world.fixtures)
+    .filter(
+      (fixture): fixture is Fixture =>
+        fixture !== undefined &&
+        (fixture.homeClubId === managedClubId || fixture.awayClubId === managedClubId),
+    )
+    .sort((a, b) => a.date.day - b.date.day || (a.id < b.id ? -1 : 1));
+}
+
+/** The same save with one fixture moved onto another day. */
+function moveFixture(save: SaveGame, fixture: Fixture, to: Fixture['date'], realDate: string): SaveGame {
+  return {
+    ...save,
+    world: {
+      ...save.world,
+      fixtures: {
+        ...save.world.fixtures,
+        [fixture.id]: { ...fixture, date: to, realDate },
+      } as WorldState['fixtures'],
+    },
+  };
+}
+
+describe('a double-booked club', () => {
+  const managedClubId = 'alpha-league-club-1' as ClubId;
+
+  it('refuses to advance rather than silently simulating one of two fixtures', () => {
+    // `ownFixtureOn` returns only the FIRST of the managed club's fixtures on a
+    // date, and the loop skips only that one - so the second is simulated
+    // automatically, spending fitness and landing cards and injuries on a squad
+    // the manager never picked. A club cannot play twice in a day; the loop has
+    // to say so rather than half-playing the day.
+    const { save, world } = buildTestSave({ squadSize: 33 });
+    const [first, second] = ownFixtures(world, managedClubId);
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+
+    const collided = moveFixture(save, second!, first!.date, first!.realDate);
+
+    // Stop the day before, so the throw under test is the one the assertion
+    // makes rather than one raised winding the clock forward.
+    let current = collided;
+    while (current.currentDate.day < first!.date.day - 1) {
+      current = advanceDay(current, { managedClubId }).save;
+    }
+
+    expect(() => advanceDay(current, { managedClubId })).toThrow(SeasonLoopError);
+    // The message names the club, the date and both fixtures, so a collision
+    // is diagnosable from the failure alone.
+    expect(() => advanceDay(current, { managedClubId })).toThrow(
+      new RegExp(`${managedClubId} is scheduled twice on ${first!.realDate}.*${second!.id}`),
+    );
+  });
+});
+
+describe('the last day of the season', () => {
+  const managedClubId = 'alpha-league-club-1' as ClubId;
+
+  /** A save whose managed club plays its last fixture on the season's final day. */
+  function finalOnLastDay(): { save: SaveGame; fixture: Fixture; lastDay: number } {
+    const { save, world, season } = buildTestSave({ squadSize: 33, seed: 3 });
+    const lastDay = seasonLengthInDays(season);
+    const fixtures = ownFixtures(world, managedClubId);
+    const fixture = fixtures[fixtures.length - 1]!;
+    const date = { season: 1, day: lastDay };
+    const realDate = gameDateToRealDate(season, date);
+
+    return { save: moveFixture(save, fixture, date, realDate), fixture, lastDay };
+  }
+
+  /** Advances to the last day, playing the managed club's matches on the way. */
+  function advanceToLastDay(save: SaveGame, lastDay: number): SaveGame {
+    let current = save;
+    while (current.currentDate.day < lastDay) {
+      const advanced = advanceDay(current, { managedClubId });
+      current =
+        advanced.save.currentDate.day === current.currentDate.day
+          ? playMatchDay(advanced.save, { managedClubId }).save
+          : advanced.save;
+    }
+    return current;
+  }
+
+  it('does not raise season-end while the managed club still has a match to play', () => {
+    const { save, fixture, lastDay } = finalOnLastDay();
+    const onLastDay = advanceToLastDay(save, lastDay);
+
+    expect(onLastDay.currentDate.day).toBe(lastDay);
+    expect(onLastDay.world.fixtures[fixture.id]!.status).toBe('scheduled');
+    expect(onLastDay.halts).toContainEqual({ type: 'own-match-day', fixtureId: fixture.id });
+    expect(onLastDay.halts.some((halt) => halt.type === 'season-end')).toBe(false);
+  });
+
+  it('raises season-end from playMatchDay once the final has been played', () => {
+    // The Top 14 final falls on the season's last day. `playMatchDay` recomputed
+    // halts with `seasonEnded: false` and overwrote the ones `advanceDay` had
+    // raised, so a managed finalist played the match and lost the season-end
+    // halt - and the next advance rolled into an unauthored season and threw.
+    const { save, fixture, lastDay } = finalOnLastDay();
+    const played = playMatchDay(advanceToLastDay(save, lastDay), { managedClubId });
+
+    expect(played.save.world.fixtures[fixture.id]!.status).toBe('played');
+    expect(played.halts.some((halt) => halt.type === 'season-end')).toBe(true);
   });
 });
 

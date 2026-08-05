@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET } from '../../src/engine/config';
-import { advanceDay } from '../../src/engine/season/advanceDay';
+import { advanceDay, playMatchDay } from '../../src/engine/season/advanceDay';
 import { detectHalts } from '../../src/engine/season/halts';
 import type {
   ClubId,
@@ -359,6 +359,68 @@ describe('halts through the day loop', () => {
     const opening = advanceDay(current, { managedClubId: MANAGED });
     expect(opening.save.halts).toEqual(opening.halts);
     expect(typesOf(opening.halts)).toContain('international-window');
+  });
+});
+
+describe('halts raised on the managed club match day', () => {
+  /** A halt of a kind only `advanceDay` can raise - no match produces one. */
+  const offerAnswered: Halt = {
+    type: 'offer-answered',
+    offerId: 'offer-test' as NegotiationOfferId,
+    outcome: 'accepted',
+  };
+
+  /** A save parked on the managed club's first match day, with other news on it. */
+  function onMatchDay(): ReturnType<typeof buildTestSave>['save'] {
+    const { save, world } = buildTestSave({ squadSize: 33, seed: 4 });
+    const own = Object.values(world.fixtures)
+      .filter(
+        (fixture) =>
+          fixture !== undefined &&
+          (fixture.homeClubId === MANAGED || fixture.awayClubId === MANAGED),
+      )
+      .sort((a, b) => a!.date.day - b!.date.day)[0]!;
+
+    let current = save;
+    for (let day = 1; day <= own.date.day; day++) {
+      current = advanceDay(current, { managedClubId: MANAGED }).save;
+    }
+    expect(typesOf(current.halts)).toContain('own-match-day');
+
+    // The market and the calendar run inside `advanceDay`, so their news is
+    // already settled in the world by the time the match is played. Standing one
+    // in explicitly is the only way to hold that constant across seeds.
+    return { ...current, halts: [...current.halts, offerAnswered] };
+  }
+
+  it('keeps the rest of the day when the match is played', () => {
+    // `playMatchDay` recomputes halts by diffing the world across the match, and
+    // the day's other news is not in that diff - the market ran hours ago, so an
+    // offer answered this morning is settled in `before` and can never re-fire.
+    // Replacing rather than merging dropped it, on the one day of the week the
+    // manager is guaranteed to be looking at the screen.
+    const played = playMatchDay(onMatchDay(), { managedClubId: MANAGED });
+
+    expect(played.halts).toContainEqual(offerAnswered);
+    // The match has been played, so that particular halt is now stale.
+    expect(typesOf(played.halts)).not.toContain('own-match-day');
+    expect(played.save.halts).toEqual(played.halts);
+  });
+
+  it('keeps the rest of the day when the clock is pressed again instead', () => {
+    // The other way past a match day is to press advance again, which re-raises
+    // the match-day halt. That path replaced the day's halts outright too.
+    const blocked = advanceDay(onMatchDay(), { managedClubId: MANAGED });
+
+    expect(blocked.halts).toContainEqual(offerAnswered);
+    expect(typesOf(blocked.halts)).toContain('own-match-day');
+  });
+
+  it('raises one halt per piece of news, however often it is merged', () => {
+    const once = advanceDay(onMatchDay(), { managedClubId: MANAGED });
+    const twice = advanceDay(once.save, { managedClubId: MANAGED });
+
+    expect(twice.halts).toEqual(once.halts);
   });
 });
 

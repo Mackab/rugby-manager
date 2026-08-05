@@ -77,6 +77,14 @@ export interface MatchOptions {
   /** Captains drain energy more slowly (design brief v2). */
   homeCaptainId?: PlayerId;
   awayCaptainId?: PlayerId;
+  /**
+   * Who takes the shots at goal. The manager designates one on match day
+   * (design brief v2); omit it and the best kicker on the field takes them,
+   * which is what happens anyway the moment the designated man is binned,
+   * replaced or injured.
+   */
+  homeGoalKickerId?: PlayerId;
+  awayGoalKickerId?: PlayerId;
   /** Players away with their union, or otherwise unavailable. */
   unavailablePlayerIds?: readonly PlayerId[];
   /**
@@ -122,6 +130,8 @@ interface TeamState {
   energy: Map<PlayerId, number>;
   minutes: Map<PlayerId, number>;
   captainId: PlayerId | undefined;
+  /** The manager's nominated place kicker, if he named one. */
+  goalKickerId: PlayerId | undefined;
   /** Rating points the venue is worth, added on top of the XV's own. */
   homeBoost: number;
   /**
@@ -258,8 +268,23 @@ function currentRatings(team: TeamState): TeamRatings {
   };
 }
 
-/** The best place kicker currently on the field, which changes if he is binned. */
+/**
+ * Who kicks at goal right now: the man the manager designated if he is still on
+ * the field, otherwise the best kicker who is.
+ *
+ * The fallback is not an edge case - it is what happens every time the
+ * designated kicker is sin-binned, substituted or carried off, which is also why
+ * an id naming nobody in the 23 quietly degrades to the automatic choice rather
+ * than throwing. A teamsheet is validated where it is picked, not eighty minutes
+ * into a match that cannot be replayed.
+ */
 function currentGoalKicker(team: TeamState): Player | undefined {
+  if (team.goalKickerId !== undefined) {
+    const designated = team.onField.find(({ player }) => player.id === team.goalKickerId);
+    if (designated) {
+      return designated.player;
+    }
+  }
   return selectGoalKicker(team.onField);
 }
 
@@ -321,6 +346,7 @@ function buildTeam(
     energy,
     minutes: new Map(),
     captainId: isHome ? options.homeCaptainId : options.awayCaptainId,
+    goalKickerId: isHome ? options.homeGoalKickerId : options.awayGoalKickerId,
     homeBoost,
     baseRatings: ratingsForField(starters, homeBoost),
     stats: emptyStats(),

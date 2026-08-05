@@ -171,6 +171,29 @@ describe('saves from before competitions described their own format', () => {
   });
 });
 
+describe('saves from before the fixture calendar was corrected', () => {
+  // v6 -> v7 is the third refusal, and it exists because a save embeds its own
+  // WorldState. A v6 career keeps the calendar it was created with - one that
+  // put a URC and a Top 14 round on 2026-04-11 alongside both European
+  // quarter-finals - and a club playing twice in a day is now an integrity
+  // error. It cannot be nudged back into shape either: correcting the calendar
+  // re-thinned every round date in all three leagues, so rounds already played
+  // would move to dates they were not played on.
+  it('are refused rather than left to fail on a day in April', () => {
+    const legacyV6 = { saveVersion: 6, world: { clubs: {}, competitions: {}, fixtures: {} } };
+
+    expect(() => migrateSave(legacyV6)).toThrow(SaveMigrationError);
+    expect(() => migrateSave(legacyV6)).toThrow(/start a new career/i);
+  });
+
+  it('refuses before validation, so the message explains rather than blames the data', () => {
+    // The alternative failure mode is worse than the refusal: the save loads,
+    // and `assertWorldIntegrity` rejects it with a collision message that reads
+    // like corruption rather than an out-of-date career.
+    expect(() => migrateSave({ saveVersion: 6, world: {} })).toThrow(/fixture calendar/i);
+  });
+});
+
 describe('saves from before the squad model changed', () => {
   // The v2 -> v3 rework replaced the attribute system, the position list and
   // the whole transfer mechanic. None of it converts, so the migration says so

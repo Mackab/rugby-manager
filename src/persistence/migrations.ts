@@ -135,6 +135,35 @@ export const migrations: Record<number, Migration> = {
         'season it never played. Please start a new career.',
     );
   },
+
+  // v6 -> v7: the fixture calendar was corrected, and a club scheduled twice on
+  // one day became an integrity error. Like v2 -> v3 and v5 -> v6, a refusal.
+  //
+  // A v6 save embeds its own WorldState, so it keeps the calendar it was
+  // created with - one where both European quarter-finals sit on 2026-04-11
+  // alongside a URC and a Top 14 round, and both semi-finals on 2026-05-02
+  // alongside a URC round. That world is exactly what the new check rejects, so
+  // a v6 career now fails to load, and would otherwise have thrown in April
+  // when the clock reached the collision.
+  //
+  // It cannot be repaired in place. Clearing the collision means moving league
+  // rounds, and the corrected calendar re-thins every round date in all three
+  // leagues rather than nudging two - so rounds a career has already played
+  // would be moved to dates it did not play them on, and rounds it has not
+  // reached could land behind the current date. That is the v5 -> v6 objection
+  // again: a save that looks migrated while describing a season nobody played.
+  //
+  // Nothing real is lost. The UI does not exist yet, so no career has been
+  // played to a point worth rescuing.
+  6: () => {
+    throw new SaveMigrationError(
+      'This save was made against the old fixture calendar (save version 6), which scheduled ' +
+        'domestic rounds on the European knockout weekends and so had clubs playing twice in a ' +
+        'day. The calendar has been corrected, and correcting it moved every league round date - ' +
+        'so the save cannot be upgraded without rewriting matches it has already played. ' +
+        'Please start a new career.',
+    );
+  },
 };
 
 /**

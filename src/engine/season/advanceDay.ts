@@ -40,9 +40,10 @@ import type {
   TacticSet,
   WorldState,
 } from '../types';
+import { clubDateCollisions, describeCollision } from '../worldIntegrity';
 import { addGameDays, seasonLengthInDays } from './calendar';
 import { isDevelopmentDay, recoverFitness, runDevelopmentSlice, tickInjuries } from './dailyEffects';
-import { detectHalts, unavailablePlayerIds } from './halts';
+import { detectHalts, mergeHalts, unavailablePlayerIds } from './halts';
 import { drawDueKnockoutRounds } from './knockout';
 
 export class SeasonLoopError extends Error {}
@@ -174,11 +175,12 @@ function runMarket(
 export function advanceDay(save: SaveGame, options: AdvanceOptions): AdvanceResult {
   const pending = ownFixtureOn(save.world, save.currentDate, options.managedClubId);
   if (pending) {
-    return {
-      save: { ...save, halts: [{ type: 'own-match-day', fixtureId: pending.id }] },
-      halts: [{ type: 'own-match-day', fixtureId: pending.id }],
-      results: [],
-    };
+    // Re-raising the match-day halt must not discard the rest of today's news.
+    // The day already ran when the clock landed here, so anything it raised is
+    // in `save.halts` and nowhere else - a second press of the button would
+    // otherwise quietly clear an offer that had just been answered.
+    const halts = mergeHalts(save.halts, [{ type: 'own-match-day', fixtureId: pending.id }]);
+    return { save: { ...save, halts }, halts, results: [] };
   }
 
   const before = save.world;
@@ -201,12 +203,26 @@ export function advanceDay(save: SaveGame, options: AdvanceOptions): AdvanceResu
     world = { ...world, fixtures };
   }
 
-  // 3. Every fixture today except the managed club's.
+  // 3. Nobody plays twice in a day.
+  //
+  // Checked after the draw and before a ball is kicked, because a bracket drawn
+  // onto a date a club already has a domestic round on is exactly how this
+  // happens. `ownFixtureOn` returns one fixture, so the loop would halt on that
+  // one and simulate the other automatically - spending fitness and landing
+  // cards and injuries on a side the manager never picked. A scheduling fault
+  // has to stop the clock, not half-play the day.
+  const todaysFixtures = fixturesOn(world, today);
+  const [collision] = clubDateCollisions(todaysFixtures);
+  if (collision) {
+    throw new SeasonLoopError(describeCollision(collision));
+  }
+
+  // 4. Every fixture today except the managed club's.
   const ownFixture = ownFixtureOn(world, today, options.managedClubId);
   const unavailable = unavailablePlayerIds(world, season, today);
   const results: MatchResult[] = [];
 
-  for (const fixture of fixturesOn(world, today)) {
+  for (const fixture of todaysFixtures) {
     if (ownFixture && fixture.id === ownFixture.id) {
       continue;
     }
@@ -215,7 +231,7 @@ export function advanceDay(save: SaveGame, options: AdvanceOptions): AdvanceResu
     results.push(played.result);
   }
 
-  // 4. Rest days, for everyone who did not play.
+  // 5. Rest days, for everyone who did not play.
   //
   // The managed club's fixture is still waiting for a teamsheet, so nobody in
   // it appears in `results` - and without this its squad would draw a rest
@@ -225,15 +241,19 @@ export function advanceDay(save: SaveGame, options: AdvanceOptions): AdvanceResu
   // would be quietly insulated from the fatigue that makes rotation matter.
   world = recoverFitness(world, restedBy(world, results, ownFixture));
 
-  // 5. The market.
+  // 6. The market.
   world = runMarket(world, today, rng, options.managedClubId);
 
-  // 6. Training, on the monthly cadence.
+  // 7. Training, on the monthly cadence.
   if (isDevelopmentDay(today)) {
     world = runDevelopmentSlice(world, season, today, rng);
   }
 
-  const seasonEnded = today.day >= seasonLengthInDays(season);
+  // The season has not ended while the manager still owes it a match. Raising
+  // season-end alongside the match-day halt loses it: `playMatchDay` recomputes
+  // the halts once the result is in, and the news of the season being over is
+  // not in that diff. `playMatchDay` raises it instead - see there.
+  const seasonEnded = today.day >= seasonLengthInDays(season) && !ownFixture;
   const halts = detectHalts({
     before,
     after: world,
@@ -263,15 +283,28 @@ export interface PlayMatchDayInput {
   squad?: MatchdaySquad;
   tactics?: TacticSet;
   captainId?: PlayerId;
+  /**
+   * Who takes the shots at goal. Omit and the sim picks the best kicker on the
+   * field, which is also what happens once this one leaves it.
+   */
+  goalKickerId?: PlayerId;
 }
 
 /**
  * Plays the managed club's fixture on the current day.
  *
  * Separate from `advanceDay` because this is the one match the manager has a
- * say in: he picks a 23, names a captain and sets four tactical instructions,
- * and only then does it simulate. The clock does not move - the rest of the day
- * has already happened, and tomorrow arrives on the next advance.
+ * say in: he picks a 23, names a captain and a goal kicker and sets four
+ * tactical instructions, and only then does it simulate. The clock does not
+ * move - the rest of the day has already happened, and tomorrow arrives on the
+ * next advance.
+ *
+ * This is also what ends a season the managed club plays the last match of.
+ * `advanceDay` deliberately holds season-end back while an own fixture is
+ * pending, because a halt raised there would be overwritten by the halts this
+ * recomputes - and the next advance would then roll into a season nobody
+ * authored. A final on the season's last day is a real fixture: the Top 14's is
+ * on the shipped calendar.
  */
 export function playMatchDay(
   save: SaveGame,
@@ -298,19 +331,34 @@ export function playMatchDay(
         ? { homeCaptainId: input.captainId }
         : { awayCaptainId: input.captainId }
       : {}),
+    ...(input.goalKickerId
+      ? isHome
+        ? { homeGoalKickerId: input.goalKickerId }
+        : { awayGoalKickerId: input.goalKickerId }
+      : {}),
   });
 
   // The manager's own players picking up injuries is a halt in its own right,
   // and the match he has just watched is exactly where they happen.
-  const halts = detectHalts({
+  const fromMatch = detectHalts({
     before: save.world,
     after: played.world,
     season,
     yesterday: save.currentDate,
     today: save.currentDate,
     managedClubId: options.managedClubId,
-    seasonEnded: false,
+    seasonEnded: save.currentDate.day >= seasonLengthInDays(season),
   });
+
+  // Carried forward with the match's own, because this diff cannot rediscover
+  // them: the market and the calendar both ran during `advanceDay`, so their
+  // news is settled in `before` and shows up in no comparison taken across a
+  // match. What does go is the match-day halt itself - the match has been
+  // played, which is the one piece of today's news that is now stale.
+  const halts = mergeHalts(
+    save.halts.filter((halt) => halt.type !== 'own-match-day'),
+    fromMatch,
+  );
 
   return {
     save: {

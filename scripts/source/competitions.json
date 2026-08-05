@@ -19,7 +19,7 @@
       }
     ]
   },
-  "//europeanPoolWeekends": "The real EPCR pool weekends for 2025/26. Both cups play these four, and the domestic leagues stand down for them - which is why the league round allocator skips them.",
+  "//europeanPoolWeekends": "The real EPCR pool weekends for 2025/26. Both cups play these four, and the domestic leagues stand down for them - which is why the league round allocator skips them. It skips the two cups' KNOCKOUT weekends too, but those are not listed here: they are read off each cup's own `knockout.rounds`, so moving a quarter-final clears the leagues off it automatically. A domestic round sharing a date with a European knockout round double-books every club that qualified.",
   "europeanPoolWeekends": [
     "2025-12-06",
     "2025-12-13",

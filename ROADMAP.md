@@ -296,6 +296,34 @@ Worth stating plainly, because the dataset looks more authoritative than it is:
     plus four dropping out of the Champions Cup — cross-competition
     qualification is not modelled.
 
+### Corrections after external review (2026-08-06)
+Three defects found by a read-only review, each fixed test-first. See CHANGELOG
+for the detail; the durable lessons are:
+- **A club playing twice in a day is now unrepresentable in a valid world.**
+  `clubDateCollisions` runs inside `assertWorldIntegrity` *and* inside
+  `advanceDay`, because the authored fixture list is only half the calendar —
+  knockout ties are drawn at runtime and no content check can see them.
+- **The league round allocator blocks the European knockout weekends**, read off
+  the cups themselves rather than authored twice.
+- **`playMatchDay`, not `advanceDay`, ends a season the managed club plays the
+  last match of.** A halt raised alongside the match-day halt is overwritten when
+  the result comes in.
+- **The headless runner is blind to anything that only happens when
+  `playMatchDay` resolves the *last* fixture.** `simulateSeason` exits its loop
+  and calls `endSeason` directly, so that branch needs its own test rather than
+  relying on the canary.
+
+- **A halt is raised once and then carried, not recomputed.** `mergeHalts`
+  combines what `advanceDay` raised with what the match produced, because a diff
+  taken across a match cannot rediscover the day's other news — the market ran
+  hours earlier, so an answered offer is already settled in `before`.
+
+### Known, not fixed
+- **`playMatchDay` does not re-draw knockout rounds after applying the result.**
+  Harmless on the shipped calendar, where every bracket has at least a week of
+  lead, but a round due the same day as its last feeder result would never be
+  drawn.
+
 ### Decisions taken
 - **Drawn knockout ties** resolve by tries scored, then higher seed. The match
   engine has no extra time and is calibrated; adding one would be a match-engine
@@ -318,6 +346,9 @@ Worth stating plainly, because the dataset looks more authoritative than it is:
 - [ ] Squad
 - [ ] Tactics
 - [ ] Matchday
+  - The engine side is ready: `playMatchDay` takes the 23, the tactics, the
+    captain and (since 2026-08-06) the goal kicker, so the screen has somewhere
+    to hand all four back in.
 - [ ] Training
 - [ ] Calendar
 - [ ] Treatment room

@@ -103,19 +103,43 @@ export const DEFAULT_CUP: CupSpec = {
   knockoutQualifiers: 4,
 };
 
+const toEpoch = (date: string): number => Date.UTC(
+  Number(date.slice(0, 4)),
+  Number(date.slice(5, 7)) - 1,
+  Number(date.slice(8, 10)),
+) / 86_400_000;
+
+const fromEpoch = (epoch: number): string =>
+  new Date(epoch * 86_400_000).toISOString().slice(0, 10);
+
 /** Evenly spaced round dates between two real dates. */
 function spreadDates(start: string, end: string, count: number): string[] {
-  const toEpoch = (date: string): number => Date.UTC(
-    Number(date.slice(0, 4)),
-    Number(date.slice(5, 7)) - 1,
-    Number(date.slice(8, 10)),
-  ) / 86_400_000;
-  const format = (epoch: number): string => new Date(epoch * 86_400_000).toISOString().slice(0, 10);
-
   const first = toEpoch(start);
   const last = toEpoch(end);
   const step = Math.floor((last - first) / (count + 1));
-  return Array.from({ length: count }, (_, index) => format(first + step * (index + 1)));
+  return Array.from({ length: count }, (_, index) => fromEpoch(first + step * (index + 1)));
+}
+
+/**
+ * Moves a date forward until it lands on a day nothing else is using, then
+ * claims it.
+ *
+ * The leagues and the cup are spread across the same season on different
+ * grids, so their rounds coincide sooner or later - and a club drawn into both
+ * is then scheduled twice on one day, which is not a hard weekend but a
+ * scheduling fault: the season loop halts on one of the two fixtures and
+ * simulates the other automatically. `assertWorldIntegrity` and `advanceDay`
+ * both reject a world like that now, so the helper has to build one that is
+ * genuinely playable rather than nearly playable.
+ */
+function claimFreeDate(date: string, occupied: Set<string>): string {
+  let epoch = toEpoch(date);
+  while (occupied.has(fromEpoch(epoch))) {
+    epoch += 1;
+  }
+  const free = fromEpoch(epoch);
+  occupied.add(free);
+  return free;
 }
 
 function makeAttributes(rng: Rng, position: Position, quality: number): Player['attributes'] {
@@ -173,6 +197,9 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
   const staff: Record<string, Staff> = {};
   const competitions: Record<string, Competition> = {};
   const clubIds: ClubId[] = [];
+  // Every day a league already has a round on. The cup works around them, the
+  // way the real European weekends do.
+  const leagueDates = new Set<string>();
 
   for (const league of leagues) {
     const leagueClubIds: ClubId[] = [];
@@ -295,6 +322,17 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
 
     const roundDates = spreadDates(seasonStart, seasonEnd, league.rounds + 4);
     const qualifiers = league.playoffQualifiers ?? 0;
+    const knockoutRounds =
+      qualifiers > 0 ? bracketRounds(qualifiers, league.rounds, roundDates) : null;
+
+    // Leagues sharing a weekend is fine - no club is in two of them. The cup
+    // is what has to keep clear, so record everything they use.
+    for (const date of roundDates.slice(0, league.rounds)) {
+      leagueDates.add(date);
+    }
+    for (const round of knockoutRounds ?? []) {
+      leagueDates.add(round.realDate);
+    }
 
     competitions[league.id] = {
       id: league.id as CompetitionId,
@@ -318,14 +356,14 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
         tiebreakers: ['points', 'matchesWon', 'pointsDifference', 'triesFor', 'headToHead'],
       },
       knockoutStage:
-        qualifiers > 0
+        knockoutRounds !== null
           ? {
               qualifiers,
               byes: 0,
               qualifyBy: 'overall-rank',
               seeding: 'standard-bracket',
               homeAdvantageToHigherSeed: true,
-              rounds: bracketRounds(qualifiers, league.rounds, roundDates),
+              rounds: knockoutRounds,
             }
           : null,
       promotionRelegation: null,
@@ -333,7 +371,13 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
   }
 
   if (options.cup) {
-    competitions[options.cup.id] = buildCup(options.cup, clubIds, seasonStart, seasonEnd);
+    competitions[options.cup.id] = buildCup(
+      options.cup,
+      clubIds,
+      seasonStart,
+      seasonEnd,
+      leagueDates,
+    );
   }
 
   const season: Season = {
@@ -427,6 +471,7 @@ function buildCup(
   clubIds: readonly ClubId[],
   seasonStart: string,
   seasonEnd: string,
+  leagueDates: ReadonlySet<string>,
 ): Competition {
   const needed = spec.pools * spec.clubsPerPool;
   if (clubIds.length < needed) {
@@ -443,7 +488,14 @@ function buildCup(
     groups[index % spec.pools]!.clubIds.push(clubIds[index] as ClubId);
   }
 
-  const roundDates = spreadDates(seasonStart, seasonEnd, spec.rounds + 6);
+  // Cup rounds sit between league rounds in a real calendar. The two are spread
+  // on different grids, so they coincide sooner or later unless each cup date is
+  // nudged off any day a league is already using - a club drawn into both would
+  // otherwise be scheduled twice on one day.
+  const occupied = new Set(leagueDates);
+  const roundDates = spreadDates(seasonStart, seasonEnd, spec.rounds + 6).map((date) =>
+    claimFreeDate(date, occupied),
+  );
 
   return {
     id: spec.id as CompetitionId,
@@ -455,8 +507,6 @@ function buildCup(
     groupStage: {
       groups,
       rounds: spec.rounds,
-      // Cup rounds sit between league rounds in a real calendar; offsetting
-      // them keeps a club from being scheduled twice on the same day.
       roundDates: roundDates.slice(1, spec.rounds + 1),
       pointsSystem: {
         win: 4,

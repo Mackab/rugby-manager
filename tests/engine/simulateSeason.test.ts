@@ -17,6 +17,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeStandings, finalScore, pointsFromResult } from '../../src/engine/season/standings';
 import { competitionWinner } from '../../src/engine/season/knockout';
+import { gameDateToRealDate, seasonLengthInDays } from '../../src/engine/season/calendar';
 import { simulateSeason } from '../../src/engine/season/simulateSeason';
 import { calculateOverall } from '../../src/engine/people/overall';
 import { assertWorldIntegrity } from '../../src/engine/worldIntegrity';
@@ -105,6 +106,49 @@ describe('a full season completes', () => {
 
   it('leaves the world valid, so it could be saved and reloaded', () => {
     expect(() => assertWorldIntegrity(world)).not.toThrow();
+  });
+});
+
+describe('the last day of the season', () => {
+  it("plays a managed fixture that falls on the season's last day", () => {
+    // The loop guard is `day < lastDay`, so it exits the moment the clock
+    // REACHES the last day - and a managed fixture there is never auto-played,
+    // because `advanceDay` moves the clock and raises the match-day halt in the
+    // same step. `endSeason` then summarises a season with the final missing.
+    // On the shipped calendar that is a managed Top 14 finalist exactly.
+    const built = season();
+    const lastDay = seasonLengthInDays(built.season);
+    const own = Object.values(built.world.fixtures)
+      .filter(
+        (candidate): candidate is Fixture =>
+          candidate !== undefined &&
+          (candidate.homeClubId === MANAGED || candidate.awayClubId === MANAGED),
+      )
+      .sort((a, b) => a.date.day - b.date.day)
+      .at(-1)!;
+
+    const date = { season: 1, day: lastDay };
+    const moved = {
+      ...built.save,
+      world: {
+        ...built.world,
+        fixtures: {
+          ...built.world.fixtures,
+          [own.id]: {
+            ...own,
+            date,
+            realDate: gameDateToRealDate(built.season, date),
+          },
+        } as WorldState['fixtures'],
+      },
+    };
+
+    const result = run(moved);
+
+    expect(result.save.world.fixtures[own.id]!.status).toBe('played');
+    expect(result.summary.matchesPlayed).toBe(
+      Object.keys(result.save.world.fixtures).length,
+    );
   });
 });
 
@@ -261,9 +305,15 @@ describe('the season is statistically plausible', () => {
   });
 
   it('gives home advantage its usual edge, without making it decisive', () => {
+    // Banded for the sample, which is 78 matches - about a fifth of a standard
+    // deviation per point. Measured across a dozen seeds this sits at 0.58 with
+    // a 0.49-0.68 spread, so the 0.50-0.65 band real rugby occupies is a coin
+    // flip here and would fail on seeds that say nothing about the engine. The
+    // tight band lives in `world.test.ts`, where a 533-match season makes it
+    // roughly three and a half deviations wide and therefore worth asserting.
     const homeWinRate = totals.homeWins / matches;
-    expect(homeWinRate).toBeGreaterThan(0.5);
-    expect(homeWinRate).toBeLessThan(0.65);
+    expect(homeWinRate).toBeGreaterThan(0.42);
+    expect(homeWinRate).toBeLessThan(0.72);
   });
 
   it('draws rarely, as rugby does', () => {

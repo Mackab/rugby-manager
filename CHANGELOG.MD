@@ -4,6 +4,89 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-06 — Double-booked clubs, the lost season-end halt, and the goal kicker
+Three defects from an external review, each with its regression test written and
+confirmed failing before the implementation changed. Two were correctness bugs
+that only bite on the shipped calendar, in situations the headless tests could
+not structurally reach; the third was a brief requirement with nowhere to land.
+
+### Fixed
+- **A club could be scheduled twice on one day, and one of the two matches was
+  played behind the manager's back.** Both European quarter-finals were authored
+  on 2026-04-11 and both semi-finals on 2026-05-02, and the league round
+  allocator was free to put a URC or Top 14 round on the same date — which it
+  did, on both. (The allocator now also blocks each league's own playoff dates.
+  That changes nothing today — every league's authored `lastRound` happens to
+  precede its first playoff — but the coincidence was load-bearing, and moving
+  one `lastRound` later would have built a colliding calendar in silence.)
+  `ownFixtureOn` returns *one* fixture, so `advanceDay` halted on
+  that one and simulated the other automatically: fitness, minutes, cards and
+  injuries all landing twice on a side the manager picked once. Fixed at both
+  levels. `leagueRoundDates` now blocks the European knockout weekends as well
+  as the pool weekends, reading them off each cup's own `knockout.rounds` so
+  moving a quarter-final clears the leagues off it and the two cannot drift.
+  And a club playing twice in a day is now an error rather than a quiet
+  half-simulation: `clubDateCollisions` is checked by `assertWorldIntegrity`
+  over every fixture — which is what catches a **knockout tie drawn onto an
+  occupied date**, since those ties do not exist in shipped content — and by
+  `advanceDay` over each day after the bracket is drawn, so the clock stops on
+  the day it would have been played.
+- **The season-end halt was lost whenever the managed club played on the final
+  day.** `playMatchDay` recomputed halts with `seasonEnded: false` and
+  overwrote the ones `advanceDay` had raised, so a managed Top 14 finalist —
+  the final is on 2026-06-27, the last day of the season — played the match,
+  lost the halt, and the next advance rolled into an unauthored season and threw
+  in `seasonFor`. `advanceDay` now holds season-end back while an own fixture is
+  pending and `playMatchDay` raises it once the result is in.
+- **`simulateSeason` never played a managed fixture on the season's last day.**
+  Same root cause, found by looking for the shape: the loop guard was
+  `day < lastDay`, and `advanceDay` moves the clock to the last day and raises
+  the match-day halt in one step — so the loop exited before the auto-play branch
+  ran and `endSeason` summarised a season missing its final. Invisible to the
+  tests because the shipped-data run manages Leinster, who are done on 2026-06-20.
+- **The test-world helper built worlds that double-booked clubs.** Its comment
+  claimed cup rounds were offset from league rounds; they were spread on a
+  different grid and coincided twice a season. The new integrity check found it.
+  Cup dates are now nudged off any day a league is already using.
+- **A match day dropped the rest of the day's halts.** `playMatchDay` recomputes
+  halts by diffing the world either side of the match, and the day's other news
+  is not in that diff: the market and the calendar both ran during `advanceDay`,
+  so an offer answered that morning is settled in `before` and can never
+  re-fire. Replacing the day's halts therefore lost `offer-answered`,
+  `contract-expiring` and `international-window` on the one day of the week the
+  manager is certain to be looking at the screen — and pressing advance again
+  instead of playing lost them the same way. `mergeHalts` combines them,
+  dropping only the match-day halt the result has just made stale.
+
+### Changed (breaking)
+- **Save version 6 → 7, an explicit refusal.** A save embeds its own
+  `WorldState`, so a v6 career keeps the calendar it was created with — the one
+  that put domestic rounds on the European knockout weekends. That world is
+  exactly what the new integrity check rejects, so without a migration a v6 save
+  would fail to load, and would otherwise have thrown mid-April when the clock
+  reached the collision. It cannot be repaired in place either: correcting the
+  calendar re-thinned every round date in all three leagues, so rounds a career
+  had already played would move to dates it did not play them on. Following the
+  v2 → v3 and v5 → v6 precedent, the migration refuses with an explanation
+  rather than handing back a season nobody played. Nothing real is lost — the
+  UI does not exist yet.
+
+### Added
+- **The manager can designate a goal kicker** (design brief v2, match day).
+  `MatchOptions.homeGoalKickerId`/`awayGoalKickerId` and
+  `PlayMatchDayInput.goalKickerId`. Optional throughout: omit it, or lose the man
+  to a card, a substitution or an injury, and the best kicker on the field takes
+  over — which is what happened for every kick before. No new RNG draw and no
+  reordering of the existing ones, so a match with no kicker named is unchanged.
+
+### Changed
+- **The synthetic season's home-advantage band is banded for its sample.** It
+  asserted the 0.50–0.65 range real rugby occupies over 78 matches, where that is
+  about ±1.3 standard deviations — measured across a dozen seeds the rate sits at
+  0.58 with a 0.49–0.68 spread, so the assertion was a coin flip that happened to
+  land on the seed the file pins. The tight band stays where the sample supports
+  it, in `world.test.ts`, over a 533-match season.
+
 ## 2026-08-05 — The 2025/26 season (stage B: the content)
 Stage A built the season loop against a generated world. This is the world the
 game actually ships: **40 clubs, 1,324 players, 200 staff, five competitions and

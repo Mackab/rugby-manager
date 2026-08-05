@@ -10,6 +10,7 @@ import {
 import {
   calculateTeamRatings,
   scaleRatingsForNumbers,
+  selectGoalKicker,
   selectMatchdaySquad,
   simulateMatch,
   STARTING_POSITIONS,
@@ -423,6 +424,52 @@ describe('simulateMatch', () => {
 
     expect(ft.awayScore).toBe(0);
     expect(ft.homeScore).toBeGreaterThan(0);
+  });
+});
+
+describe('the designated goal kicker', () => {
+  const starters = selectMatchdaySquad(world.clubs[fixture.homeClubId]!, world).starters;
+  const automatic = selectGoalKicker(starters)!;
+  /** A starter who would never be picked to kick, so the choice is unmistakable. */
+  const designated = [...starters]
+    .filter(({ player }) => player.id !== automatic.id)
+    .sort(
+      (a, b) =>
+        (a.player.attributes.unit === 'back' ? a.player.attributes.kicking : 0) -
+        (b.player.attributes.unit === 'back' ? b.player.attributes.kicking : 0),
+    )[0]!.player;
+
+  /** The first shot at goal the home side takes, whatever kind it is. */
+  function firstHomeKick(events: MatchEvent[]): MatchEvent | undefined {
+    return events.find(
+      (event) =>
+        (event.type === 'conversion' ||
+          event.type === 'penaltyGoal' ||
+          event.type === 'dropGoal') &&
+        event.teamClubId === fixture.homeClubId,
+    );
+  }
+
+  it('gives shots at goal to the designated kicker rather than the best one', () => {
+    // The brief has the manager designate a goal kicker on match day, alongside
+    // the 23, the captain and the four tactical instructions. Without somewhere
+    // to say so, the simulator always picks the best available and the choice
+    // does not exist.
+    const auto = firstHomeKick(simulate(31).events);
+    const chosen = firstHomeKick(simulate(31, { homeGoalKickerId: designated.id }).events);
+
+    expect(auto).toBeDefined();
+    expect(chosen).toBeDefined();
+    expect((auto as { kickerId: PlayerId }).kickerId).toBe(automatic.id);
+    expect((chosen as { kickerId: PlayerId }).kickerId).toBe(designated.id);
+  });
+
+  it('falls back to the automatic choice when nobody is designated', () => {
+    const bare = firstHomeKick(simulate(31).events);
+    const explicitlyUndefined = firstHomeKick(
+      simulate(31, { homeGoalKickerId: undefined }).events,
+    );
+    expect(explicitlyUndefined).toEqual(bare);
   });
 });
 

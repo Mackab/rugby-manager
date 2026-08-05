@@ -204,6 +204,32 @@ describe('the 2025/26 competitions', () => {
     }
   });
 
+  it('never puts a domestic round on a European knockout weekend', () => {
+    // A club in a European quarter-final has a domestic round the same day, so
+    // it is scheduled twice - and the season loop plays one of the two behind
+    // the manager's back. The real leagues schedule around those weekends.
+    const europeanKnockoutDates = new Set(
+      Object.values(world.competitions)
+        .filter((competition) => competition!.type === 'cup')
+        .flatMap((competition) =>
+          (competition!.knockoutStage?.rounds ?? []).map((round) => round.realDate),
+        ),
+    );
+    expect(europeanKnockoutDates.size).toBeGreaterThan(0);
+
+    for (const competition of Object.values(world.competitions)) {
+      if (competition!.type !== 'league') {
+        continue;
+      }
+      for (const roundDate of competition!.groupStage!.roundDates) {
+        expect(
+          europeanKnockoutDates.has(roundDate),
+          `${competition!.id} has a round on ${roundDate}, a European knockout weekend`,
+        ).toBe(false);
+      }
+    }
+  });
+
   it('keeps every fixture inside the season it belongs to', () => {
     const season = Object.values(world.seasons)[0]!;
     for (const fixture of Object.values(world.fixtures)) {
@@ -241,6 +267,29 @@ describe('a full 2025/26 season', () => {
     expect(Object.keys(played.fixtures).length).toBeGreaterThan(
       Object.keys(world.fixtures).length,
     );
+  });
+
+  it('never schedules a club twice on the same day, knockout ties included', () => {
+    // The authored-fixture version of this test above cannot see knockout ties:
+    // they do not exist until the season loop draws them. This one runs against
+    // the world a played season left behind, which is where a bracket landing
+    // on an occupied domestic weekend shows up.
+    const byDay = new Map<string, Set<ClubId>>();
+    for (const fixture of Object.values(played.fixtures)) {
+      // A postponed fixture is not a match anyone played that day.
+      if (fixture!.status === 'postponed') {
+        continue;
+      }
+      const seen = byDay.get(fixture!.realDate) ?? new Set<ClubId>();
+      for (const clubId of [fixture!.homeClubId, fixture!.awayClubId]) {
+        expect(
+          seen.has(clubId),
+          `${clubId} plays twice on ${fixture!.realDate} (${fixture!.id})`,
+        ).toBe(false);
+        seen.add(clubId);
+      }
+      byDay.set(fixture!.realDate, seen);
+    }
   });
 
   it('crowns exactly one winner in each of the five competitions', () => {

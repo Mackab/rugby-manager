@@ -20,4 +20,8 @@
 //       format, fixtures carry a stage and pool, clubs carry a training
 //       schedule, players carry banked development credit, and a save records
 //       why the clock last stopped
-export const CURRENT_SAVE_VERSION = 6;
+//   7 - the fixture calendar: domestic rounds no longer share a date with a
+//       European knockout weekend, and a club scheduled twice on one day is
+//       now a world-integrity error rather than a match quietly simulated
+//       behind the manager's back
+export const CURRENT_SAVE_VERSION = 7;

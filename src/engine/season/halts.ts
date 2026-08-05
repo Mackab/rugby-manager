@@ -40,6 +40,39 @@ function sortHalts(halts: Halt[]): Halt[] {
   return [...halts].sort((a, b) => HALT_ORDER.indexOf(a.type) - HALT_ORDER.indexOf(b.type));
 }
 
+/** Identity of a halt, for deduplication. Every field on every variant is a primitive. */
+function haltKey(halt: Halt): string {
+  return JSON.stringify(Object.entries(halt).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/**
+ * Combines halts raised at different points of the same day, keeping one of
+ * each and the presentation order.
+ *
+ * `playMatchDay` needs this because it recomputes halts by diffing the world
+ * either side of a match, and a day's other news is not in that diff: the
+ * market ran during `advanceDay`, so an offer answered this morning is already
+ * settled in `before` and can never re-fire. Replacing the day's halts with the
+ * match's own therefore drops `offer-answered`, `contract-expiring` and
+ * `international-window` for anyone whose club happened to be playing - the one
+ * day a manager is guaranteed to be looking at the screen.
+ */
+export function mergeHalts(...lists: readonly (readonly Halt[])[]): Halt[] {
+  const seen = new Set<string>();
+  const merged: Halt[] = [];
+
+  for (const halt of lists.flat()) {
+    const key = haltKey(halt);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    merged.push(halt);
+  }
+
+  return sortHalts(merged);
+}
+
 /** Squad members of a club, as a set for membership tests. */
 function squadOf(world: WorldState, clubId: ClubId): ReadonlySet<string> {
   return new Set(world.clubs[clubId]?.squadPlayerIds ?? []);
