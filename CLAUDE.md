@@ -3,11 +3,15 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this project is
-A Football Manager-style management sim for rugby union, covering club/franchise
-management across major competitions (e.g. domestic leagues, European/international
-club competitions, international test rugby where applicable). The player manages
-a squad: selection, tactics, training, transfers/contracts, and match outcomes,
-without directly controlling on-field action.
+A management sim for rugby union. You are the head coach of a real club in the
+URC, Gallagher Premiership or Top 14, playing a single 2025/26 season across your
+league plus the Investec Champions Cup and EPCR Challenge Cup.
+
+You pick the matchday 23, set tactics and training, negotiate contracts with
+players and staff, and simulate. You never control on-field action and never
+watch a live match: a fixture resolves to a score, a box score and an ordered
+event list. Recruitment is contract negotiation only - no transfer fees, no
+mid-contract moves. International team management is out of scope for v1.
 
 ## Design documents (read these)
 Companion docs at the repo root govern this project and should be treated
