@@ -4,6 +4,38 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-06 — The dataset is placeholder, and the docs said otherwise
+No code or data changed here. What changed is what the repo claims about the
+data it ships, which was false.
+
+Reading `scripts/source/rosters/leinster.json` turns up players who had left the
+club or retired before the 2025/26 season began. Chasing it down: there is no
+importer, no scrape and no citation anywhere in the repo. All 40 roster files
+were written out from an LLM's recall of rugby union and committed in a single
+pass (`8c8ff04`), and never checked against anything.
+
+### Fixed (documentation)
+- **The "what is real and what is not" claims are withdrawn.** The header in
+  `scripts/buildWorld.ts` and the matching ROADMAP section both listed the 40
+  clubs, every competition format, the Champions Cup pool draw and *every
+  player's name, position, age and nationality* as **Real**, with only the
+  0-99 rating marked as authored judgement. That split was itself the problem:
+  it read as though provenance had been tracked field by field, when only the
+  rating claim was ever true. Both now describe where the data actually came
+  from, ordered by how much to trust it — season-specific facts (squads, ages,
+  the pool draw, round weekends) are placeholder, structural facts (leagues,
+  points systems, playoff shapes) are probably right but unverified, ratings are
+  judgement, pairings are generated.
+- **CLAUDE.md said "real player rosters are used".** Now says the dataset is
+  placeholder whatever it looks like, and warns against "correcting" a roster
+  from memory — doing that reproduces the same errors with fresh confidence.
+
+### Added
+- **A ROADMAP entry for replacing the rosters from a real source**, noting that
+  it cannot be done from inside the repo, and that the alternative worth
+  considering is a fictional dataset — which also removes the licensing problem
+  distributing real names would create. The engine is data-agnostic either way.
+
 ## 2026-08-06 — Double-booked clubs, the lost season-end halt, and the goal kicker
 Three defects from an external review, each with its regression test written and
 confirmed failing before the implementation changed. Two were correctness bugs
@@ -100,6 +132,10 @@ game actually ships: **40 clubs, 1,324 players, 200 staff, five competitions and
   of 16) and EPCR Challenge Cup.
 - **40 real clubs** across the three leagues, with real rosters — every player's
   name, position, age and nationality.
+  > **Correction, 2026-08-06:** this claim was false. The rosters were never
+  > checked against a source and contain players who had left or retired before
+  > 2025/26. See the entry at the top of this file. The heading's "the *real*
+  > 2025/26 season" should be read as "a plausible one".
 - **`scripts/buildWorld.ts`** (`pnpm build:world`) generates the shipped JSON
   from compact one-line-per-player sources in `scripts/source/`. Fixtures are
   generated through the engine's own `scheduleGroupStage` rather than a copy of

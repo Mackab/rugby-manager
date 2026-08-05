@@ -209,10 +209,18 @@ moves happen at contract expiry for no fee.
 - See ROADMAP.md "Match Engine" section for current design status.
 
 ## Gotchas / decisions
-- Real club names and real player rosters are used (personal project;
-  distribution would require licensing, out of scope). The engine is
-  data-agnostic — all clubs/players/competitions live in editable JSON, so a
-  fictional dataset could be swapped in without code changes.
+- **The shipped dataset is placeholder, not fact, whatever it looks like.** It
+  uses real club and player names, but *nothing in it was checked against a
+  published source* — there is no importer or citation in the repo, and the
+  rosters were written out from LLM recall. Squad membership and ages for
+  2025/26 are unreliable (Leinster's list includes players who had already left
+  or retired); competition formats and points systems are likelier right but
+  equally unverified. Don't quote it as fact, and don't "correct" a roster from
+  memory — that reproduces the same errors with fresh confidence. See ROADMAP
+  "Content fidelity" and the `scripts/buildWorld.ts` header. The engine is
+  data-agnostic: all clubs/players/competitions live in editable JSON, so a
+  corrected or fictional dataset drops in without code changes. (Personal
+  project; distributing real names would require licensing, out of scope.)
 - Rugby bonus-point scoring for league competitions: 4 pts win / 2 draw / 0
   loss, +1 try bonus at 4+ tries, +1 losing bonus within a losing margin
   (values are per-competition, see `/src/data/world/competitions.json`).

@@ -5,19 +5,35 @@
 // edit the result - the script is a convenience for regenerating it, not a
 // runtime dependency.
 //
-// WHAT IS REAL AND WHAT IS DERIVED, because the distinction matters:
-//   - Real: the 40 clubs, their leagues and colours; every competition's
-//     format, points system and tiebreakers; the European pool weekends; the
-//     Champions Cup pool draw; every player's name, position, age and
-//     nationality.
-//   - Judgement: each player's `rating` in the roster source. No public dataset
-//     rates these players 0-99, so the number is mine. The ten attributes are
-//     then *derived* from it rather than typed out, which is both less
+// WHERE THIS DATA CAME FROM, because it looks far more authoritative than it is.
+//
+// NONE OF IT WAS CHECKED AGAINST A PUBLISHED SOURCE. There is no importer, no
+// scrape and no citation in this repo: the sources under ./source were written
+// out from an LLM's recall of rugby union and committed in one go. An earlier
+// version of this comment claimed the clubs, competition formats, pool draw and
+// every player's name, age and nationality were "real". They are not verified,
+// and at least some are wrong - Leinster's roster lists players who had left or
+// retired before 2025/26 kicked off.
+//
+// What that means in practice, worst first:
+//   - Season-specific facts are unreliable. Squad membership, player ages, the
+//     Champions Cup pool draw and the round weekends all change every year, and
+//     they are exactly what recall gets wrong. Treat them as placeholder.
+//   - Structural facts are probably right but still unchecked: which leagues
+//     exist, how many clubs are in each, the points systems, the bonus-point
+//     rules, the playoff shapes. These are stable year to year, which is why
+//     they are likelier to have survived - not because anyone confirmed them.
+//   - Each player's `rating` is authored judgement and never claimed otherwise.
+//     No public dataset scores these players 0-99. The ten attributes are
+//     *derived* from the rating rather than typed out, which is both less
 //     error-prone and more honest about where the information came from.
-//   - Generated: which clubs meet in which round. The round weekends are real;
-//     the pairings within them come from the engine's own round-robin
-//     scheduler, seeded, so the calendar has the right shape without claiming
-//     to be the published fixture list.
+//   - Which clubs meet in which round is generated: the pairings come from the
+//     engine's own seeded round-robin, so the calendar has the right shape
+//     without claiming to be the published fixture list.
+//
+// Replacing the rosters from a real source is a ROADMAP item. Until then this is
+// a plausible league, not the 2025/26 season, and nothing here should be quoted
+// as fact.
 //
 // Fixtures are generated through `scheduleGroupStage` from /engine rather than
 // a copy of it, so the shipped calendar and a test calendar cannot diverge.
