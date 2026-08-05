@@ -9,7 +9,9 @@
 //
 // Contracts cover players and staff alike: all four staff categories are
 // hireable and firable on contracts (design brief v2).
+import { MARKET } from '../config';
 import { randomInt, type Rng } from '../rng';
+import { daysBetweenGameDates, type SeasonsById } from '../season/calendar';
 import type {
   Club,
   Contract,
@@ -21,7 +23,7 @@ import type {
   StaffId,
   WorldState,
 } from '../types';
-import { seasonsRemaining, wageForClub } from './valuation';
+import { wageForClub } from './valuation';
 
 /** Longest starting deal, in seasons. */
 export const MAX_INITIAL_CONTRACT_SEASONS = 4;
@@ -114,12 +116,21 @@ export function findContractForStaff(world: WorldState, staffId: StaffId): Contr
   return findContract(world, { subjectType: 'staff', staffId });
 }
 
+/** Days until a deal runs out. Negative once it already has. */
+export function daysUntilExpiry(contract: Contract, now: GameDate, seasons: SeasonsById): number {
+  return daysBetweenGameDates(seasons, now, contract.endDate);
+}
+
 /**
- * True once a deal has a season or less to run. This is the point a player
+ * True once a deal is inside its final months. This is the point a player
  * becomes recruitable, since pre-contract agreements are signed in advance.
+ *
+ * Measured in days rather than whole seasons: "approaching expiry" is a
+ * question about months, and a season-granular answer would make a player with
+ * ten months left and one with ten days left equally approachable.
  */
-export function isExpiring(contract: Contract, now: GameDate): boolean {
-  return seasonsRemaining(contract, now) <= 1;
+export function isExpiring(contract: Contract, now: GameDate, seasons: SeasonsById): boolean {
+  return daysUntilExpiry(contract, now, seasons) <= MARKET.approachWindowDays;
 }
 
 /** True when the deal has run out entirely and the player is free to leave. */
@@ -163,12 +174,40 @@ export function weeklyWageBill(club: Club, world: WorldState): number {
 }
 
 /**
+ * Everything a club's wage budget is already spoken for: signed contracts plus
+ * the wages it would owe if every offer still live were accepted.
+ *
+ * Counting live offers is what stops a club opening ten negotiations it could
+ * only honour if nine of them failed. A renewal only commits the *rise*, since
+ * the deal it replaces is already in the bill.
+ */
+export function committedWagesPerWeek(club: Club, world: WorldState): number {
+  let total = weeklyWageBill(club, world);
+
+  for (const offer of Object.values(world.negotiationOffers)) {
+    if (!offer || offer.clubId !== club.id) {
+      continue;
+    }
+    // Only offers that could still turn into wages. Rejected, expired and
+    // withdrawn ones never will; signed ones are already in the wage bill.
+    if (offer.status !== 'pending' && offer.status !== 'accepted') {
+      continue;
+    }
+    const existing = findContract(world, offer.subject);
+    const alreadyCounted = existing && existing.clubId === club.id ? existing.wagePerWeek : 0;
+    total += Math.max(0, offer.wagePerWeek - alreadyCounted);
+  }
+
+  return total;
+}
+
+/**
  * Weekly wage headroom left at a club. The only constraint on recruitment is
- * club finances - there is no salary cap (design brief v2) - so this is what
- * a manager actually negotiates against.
+ * club finances - there is no salary cap and no squad size limit (design brief
+ * v2) - so this is the one thing that ever says no.
  */
 export function wageHeadroom(club: Club, world: WorldState): number {
-  return club.finances.wageBudgetPerWeek - weeklyWageBill(club, world);
+  return club.finances.wageBudgetPerWeek - committedWagesPerWeek(club, world);
 }
 
 /** Players at a club whose deals are running down. */
@@ -180,6 +219,6 @@ export function expiringPlayers(club: Club, world: WorldState, now: GameDate): P
         return false;
       }
       const contract = findContractForPlayer(world, player.id);
-      return contract !== undefined && isExpiring(contract, now);
+      return contract !== undefined && isExpiring(contract, now, world.seasons);
     });
 }

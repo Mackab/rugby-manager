@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
 import {
+  addGameDays,
   CalendarError,
   daysBetween,
+  daysBetweenGameDates,
   gameDateToRealDate,
   isAwayOnInternationalDuty,
   isInternationalWindow,
+  isOnOrAfter,
+  NOMINAL_SEASON_DAYS,
   realDateToGameDate,
   seasonLengthInDays,
 } from '../../src/engine/season/calendar';
@@ -119,6 +123,49 @@ describe('international windows', () => {
     expect(
       isAwayOnInternationalDuty(season, outside, { internationalEligibility: 'Ireland' }),
     ).toBe(false);
+  });
+});
+
+describe('game-date arithmetic', () => {
+  const seasons = world.seasons;
+  const length = seasonLengthInDays(season);
+
+  it('counts days within a season', () => {
+    expect(daysBetweenGameDates(seasons, { season: 1, day: 10 }, { season: 1, day: 40 })).toBe(30);
+    expect(daysBetweenGameDates(seasons, { season: 1, day: 40 }, { season: 1, day: 10 })).toBe(-30);
+  });
+
+  it('counts across the season boundary using the real season length', () => {
+    expect(daysBetweenGameDates(seasons, { season: 1, day: 1 }, { season: 2, day: 1 })).toBe(length);
+  });
+
+  it('measures unauthored future seasons at a nominal year', () => {
+    // Contracts routinely outlast the seasons that ship as data - a four-year
+    // deal signed in the only authored season ends in season 5.
+    expect(daysBetweenGameDates(seasons, { season: 2, day: 1 }, { season: 3, day: 1 })).toBe(
+      NOMINAL_SEASON_DAYS,
+    );
+  });
+
+  it('rolls into the next season instead of inventing a day 400', () => {
+    const late = { season: 1, day: length - 5 };
+    expect(addGameDays(seasons, late, 10)).toEqual({ season: 2, day: 5 });
+    // And back again, so the two are inverses.
+    expect(addGameDays(seasons, { season: 2, day: 5 }, -10)).toEqual(late);
+  });
+
+  it('leaves a date alone when nothing is added', () => {
+    expect(addGameDays(seasons, { season: 1, day: 200 }, 0)).toEqual({ season: 1, day: 200 });
+  });
+
+  it('refuses to count back past the start of time', () => {
+    expect(() => addGameDays(seasons, { season: 0, day: 1 }, -1)).toThrow(CalendarError);
+  });
+
+  it('orders dates across seasons', () => {
+    expect(isOnOrAfter({ season: 2, day: 1 }, { season: 1, day: 300 })).toBe(true);
+    expect(isOnOrAfter({ season: 1, day: 300 }, { season: 1, day: 300 })).toBe(true);
+    expect(isOnOrAfter({ season: 1, day: 299 }, { season: 1, day: 300 })).toBe(false);
   });
 });
 

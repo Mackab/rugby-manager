@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
 import { MARKET } from '../../src/engine/config';
 import {
+  askingWageFrom,
+  committedWagesPerWeek,
   contractFromOffer,
+  daysUntilExpiry,
   estimateWageDemand,
   expireOffer,
   expiringPlayers,
@@ -18,10 +21,13 @@ import {
   renewalAskingWage,
   resolveOffer,
   seasonsRemaining,
+  thinkingDays,
   wageForClub,
   wageHeadroom,
   weeklyWageBill,
+  withdrawOffer,
   MAX_INITIAL_CONTRACT_SEASONS,
+  type OfferTerms,
 } from '../../src/engine/market';
 import { createNewGame } from '../../src/engine/newGame';
 import { calculateOverall } from '../../src/engine/people';
@@ -39,6 +45,9 @@ import type {
 
 const baseWorld = loadWorld();
 const NOW: GameDate = { season: 1, day: 1 };
+/** Late in the season, when deals ending at the season line are within reach. */
+const LATE: GameDate = { season: 1, day: 250 };
+const SEASONS = baseWorld.seasons;
 
 const leinster = baseWorld.clubs['leinster' as ClubId]!;
 const munster = baseWorld.clubs['munster' as ClubId]!;
@@ -176,9 +185,18 @@ describe('contract state', () => {
     expect(seasonsRemaining(undefined, NOW)).toBe(0);
   });
 
-  it('flags a deal with a season or less left as expiring', () => {
-    expect(isExpiring(contractRunning(1), NOW)).toBe(true);
-    expect(isExpiring(contractRunning(3), NOW)).toBe(false);
+  it('measures time to expiry in days, across the season boundary', () => {
+    // The stub season runs 2025-08-01 to 2026-06-30: 334 days.
+    expect(daysUntilExpiry(contractRunning(1), NOW, SEASONS)).toBe(334);
+    expect(daysUntilExpiry(contractRunning(1), LATE, SEASONS)).toBe(85);
+  });
+
+  it('flags a deal only once it is inside its final months', () => {
+    // A season out, the same deal is nobody's business but his club's.
+    expect(isExpiring(contractRunning(1), NOW, SEASONS)).toBe(false);
+    // Come the spring, he can be approached.
+    expect(isExpiring(contractRunning(1), LATE, SEASONS)).toBe(true);
+    expect(isExpiring(contractRunning(3), LATE, SEASONS)).toBe(false);
   });
 
   it('knows when a deal has actually run out', () => {
@@ -217,11 +235,47 @@ describe('contract state', () => {
     );
   });
 
+  it('counts a live offer against the budget before it is accepted', () => {
+    const target = playerNamed('Crowley');
+    const contract = findContractForPlayer(world, target.id)!;
+    const w: WorldState = {
+      ...world,
+      contracts: {
+        ...world.contracts,
+        [contract.id]: { ...contract, endDate: { season: NOW.season + 1, day: 1 } },
+      },
+    };
+    const before = wageHeadroom(leinster, w);
+
+    const offer = makeOffer(
+      'offer-headroom' as NegotiationOfferId,
+      leinster,
+      { subjectType: 'player', playerId: target.id },
+      {
+        wagePerWeek: 4_000,
+        lengthSeasons: 2,
+        startDate: { season: NOW.season + 1, day: 1 },
+        responseDeadlineDays: 21,
+      },
+      w,
+      LATE,
+    );
+    const withOffer: WorldState = { ...w, negotiationOffers: { [offer.id]: offer } };
+
+    expect(committedWagesPerWeek(leinster, withOffer)).toBe(
+      committedWagesPerWeek(leinster, w) + 4_000,
+    );
+    expect(wageHeadroom(leinster, withOffer)).toBe(before - 4_000);
+  });
+
   it('lists the players whose deals are running down', () => {
-    const expiring = expiringPlayers(leinster, world, NOW);
+    const expiring = expiringPlayers(leinster, world, LATE);
+    expect(expiring.length).toBeGreaterThan(0);
     for (const player of expiring) {
-      expect(isExpiring(findContractForPlayer(world, player.id)!, NOW)).toBe(true);
+      expect(isExpiring(findContractForPlayer(world, player.id)!, LATE, SEASONS)).toBe(true);
     }
+    // Nobody is approachable from day one of a four-year contract cycle.
+    expect(expiringPlayers(leinster, world, NOW)).toHaveLength(0);
   });
 });
 
@@ -229,21 +283,22 @@ describe('negotiation', () => {
   const world = contractedWorld();
   const target = playerNamed('Crowley'); // a Munster player
   const OFFER_ID = 'offer-1' as NegotiationOfferId;
+  /** Long enough that the target always gets to answer. */
+  const PATIENT = 30;
 
-  /** A date past the point Crowley's own contract runs out. */
+  /** The day Crowley's own contract runs out, which is when a new one may start. */
   function afterContract(): GameDate {
-    const contract = findContractForPlayer(world, target.id)!;
-    return { season: contract.endDate.season, day: 1 };
+    return { season: LATE.season + 1, day: 1 };
   }
 
   function expiringWorld(): WorldState {
-    // Put the target into the last year of his deal so he can be approached.
+    // Put the target into the last months of his deal so he can be approached.
     const contract = findContractForPlayer(world, target.id)!;
     return {
       ...world,
       contracts: {
         ...world.contracts,
-        [contract.id]: { ...contract, endDate: { season: NOW.season + 1, day: 1 } },
+        [contract.id]: { ...contract, endDate: afterContract() },
       },
     };
   }
@@ -263,126 +318,118 @@ describe('negotiation', () => {
     };
   }
 
+  /** An offer from Leinster on the given terms, made on the given day. */
+  function offerFrom(
+    w: WorldState,
+    terms: Partial<OfferTerms> = {},
+    id: NegotiationOfferId = OFFER_ID,
+    on: GameDate = LATE,
+  ) {
+    return makeOffer(
+      id,
+      w.clubs[leinster.id]!,
+      { subjectType: 'player', playerId: target.id },
+      {
+        wagePerWeek: 6_000,
+        lengthSeasons: 3,
+        startDate: afterContract(),
+        responseDeadlineDays: PATIENT,
+        ...terms,
+      },
+      w,
+      on,
+    );
+  }
+
   it('refuses to approach a player who is not near the end of his contract', () => {
+    const contract = findContractForPlayer(world, target.id)!;
     const locked: WorldState = {
       ...world,
       contracts: {
         ...world.contracts,
-        [findContractForPlayer(world, target.id)!.id]: {
-          ...findContractForPlayer(world, target.id)!,
-          endDate: { season: NOW.season + 4, day: 1 },
-        },
+        [contract.id]: { ...contract, endDate: { season: LATE.season + 4, day: 1 } },
       },
     };
 
     expect(() =>
-      makeOffer(
-        OFFER_ID,
-        leinster,
-        { subjectType: 'player', playerId: target.id },
-        { wagePerWeek: 8000, lengthSeasons: 3, startDate: { season: NOW.season + 4, day: 1 } },
-        locked,
-        NOW,
-      ),
+      offerFrom(locked, { wagePerWeek: 8_000, startDate: { season: LATE.season + 4, day: 1 } }),
     ).toThrow(/under contract elsewhere/i);
   });
 
   it('refuses a pre-contract that would start before the current one ends', () => {
-    const w = expiringWorld();
-    expect(() =>
-      makeOffer(
-        OFFER_ID,
-        leinster,
-        { subjectType: 'player', playerId: target.id },
-        { wagePerWeek: 8000, lengthSeasons: 3, startDate: NOW },
-        w,
-        NOW,
-      ),
-    ).toThrow(/cannot start before/i);
+    expect(() => offerFrom(expiringWorld(), { startDate: LATE })).toThrow(/cannot start before/i);
   });
 
   it('refuses wages the club has no room for', () => {
     const w = expiringWorld();
-    expect(() =>
-      makeOffer(
-        OFFER_ID,
-        leinster,
-        { subjectType: 'player', playerId: target.id },
-        {
-          wagePerWeek: wageHeadroom(leinster, w) + 1,
-          lengthSeasons: 3,
-          startDate: afterContract(),
-        },
-        w,
-        NOW,
-      ),
-    ).toThrow(NegotiationError);
+    expect(() => offerFrom(w, { wagePerWeek: wageHeadroom(leinster, w) + 1 })).toThrow(
+      NegotiationError,
+    );
   });
 
-  it('opens as pending with a response deadline in the future', () => {
-    const w = expiringWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      leinster,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 6000, lengthSeasons: 3, startDate: afterContract() },
-      w,
-      NOW,
+  it('refuses an offer that gives the target no time at all', () => {
+    expect(() => offerFrom(expiringWorld(), { responseDeadlineDays: 0 })).toThrow(
+      /at least a day/i,
     );
+  });
+
+  it('refuses a second offer from the same club while one is on the table', () => {
+    const w = expiringWorld();
+    const first = offerFrom(w);
+    const withFirst: WorldState = { ...w, negotiationOffers: { [first.id]: first } };
+
+    expect(() => offerFrom(withFirst, {}, 'offer-2' as NegotiationOfferId)).toThrow(
+      /already has an offer/i,
+    );
+  });
+
+  it('opens as pending, with the deadline the club set and a decision date of its own', () => {
+    const offer = offerFrom(expiringWorld());
 
     expect(offer.status).toBe('pending');
-    expect(offer.offeredDate).toEqual(NOW);
-    expect(isOnOrAfter(offer.responseDueDate, offer.offeredDate)).toBe(true);
-    expect(offer.responseDueDate.day).toBeGreaterThan(NOW.day);
+    expect(offer.offeredDate).toEqual(LATE);
+    expect(offer.responseDeadlineDays).toBe(PATIENT);
+    expect(offer.responseDueDate).toEqual({ season: LATE.season, day: LATE.day + PATIENT });
+    // The target's own clock is his: it runs from the day he was asked, and
+    // here it comfortably beats the club's deadline.
+    expect(isOnOrAfter(offer.decisionDate, offer.offeredDate)).toBe(true);
+    expect(isOnOrAfter(offer.responseDueDate, offer.decisionDate)).toBe(true);
   });
 
   it('does not answer before the target has had time to think', () => {
     const rich = richWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      rich.clubs[leinster.id]!,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 99_000, lengthSeasons: 3, startDate: afterContract() },
-      rich,
-      NOW,
-    );
+    const offer = offerFrom(rich, { wagePerWeek: 99_000 });
 
-    expect(resolveOffer(offer, rich, { season: NOW.season, day: NOW.day + 1 }).status).toBe(
+    expect(resolveOffer(offer, rich, { season: LATE.season, day: LATE.day + 1 }).status).toBe(
       'pending',
     );
   });
 
-  it('accepts a generous offer once the deadline arrives', () => {
+  it('lapses unanswered when the club demands a faster answer than the target gives', () => {
     const rich = richWorld();
-    const wanted = wageForClub(target, leinster);
-    const offer = makeOffer(
-      OFFER_ID,
-      rich.clubs[leinster.id]!,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: wanted * 1.2, lengthSeasons: 3, startDate: afterContract() },
-      rich,
-      NOW,
-    );
+    const impatient = offerFrom(rich, { wagePerWeek: 99_000, responseDeadlineDays: 1 });
 
-    const answered = resolveOffer(offer, rich, offer.responseDueDate);
+    expect(thinkingDays(rich, impatient.subject)).toBeGreaterThan(1);
+    // Generous terms, but the deadline arrives before he has made his mind up.
+    expect(resolveOffer(impatient, rich, impatient.responseDueDate).status).toBe('expired');
+  });
+
+  it('accepts a generous offer on the day the target decides', () => {
+    const rich = richWorld();
+    const offer = offerFrom(rich, { wagePerWeek: askingWageFor(rich) * 1.2 });
+
+    const answered = resolveOffer(offer, rich, offer.decisionDate);
     expect(answered.status).toBe('accepted');
     if (answered.status === 'accepted') {
-      expect(answered.respondedDate).toEqual(offer.responseDueDate);
+      expect(answered.respondedDate).toEqual(offer.decisionDate);
     }
   });
 
   it('rejects a lowball with a reason naming a number', () => {
     const w = expiringWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      leinster,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 1, lengthSeasons: 3, startDate: afterContract() },
-      w,
-      NOW,
-    );
+    const offer = offerFrom(w, { wagePerWeek: 1 });
 
-    const answered = resolveOffer(offer, w, offer.responseDueDate);
+    const answered = resolveOffer(offer, w, offer.decisionDate);
     expect(answered.status).toBe('rejected');
     if (answered.status === 'rejected') {
       expect(answered.reason).toMatch(/\d/);
@@ -391,48 +438,33 @@ describe('negotiation', () => {
   });
 
   it('lapses an offer nobody answered', () => {
-    const w = expiringWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      leinster,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 6000, lengthSeasons: 3, startDate: afterContract() },
-      w,
-      NOW,
-    );
+    const offer = offerFrom(expiringWorld());
 
     expect(expireOffer(offer, offer.responseDueDate).status).toBe('expired');
     // Still pending while the deadline is in the future.
-    expect(expireOffer(offer, NOW).status).toBe('pending');
+    expect(expireOffer(offer, LATE).status).toBe('pending');
+  });
+
+  it('withdraws a pending offer, and only a pending one', () => {
+    const offer = offerFrom(expiringWorld());
+    const withdrawn = withdrawOffer(offer);
+
+    expect(withdrawn.status).toBe('withdrawn');
+    expect(() => withdrawOffer(withdrawn)).toThrow(NegotiationError);
   });
 
   it('leaves an already-resolved offer alone', () => {
     const w = expiringWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      leinster,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 6000, lengthSeasons: 3, startDate: afterContract() },
-      w,
-      NOW,
-    );
-    const settled = { ...offer, status: 'withdrawn' as const };
+    const settled = { ...offerFrom(w), status: 'withdrawn' as const };
 
-    expect(resolveOffer(settled, w, offer.responseDueDate)).toEqual(settled);
+    expect(resolveOffer(settled, w, settled.responseDueDate)).toEqual(settled);
   });
 
   it('turns an accepted offer into a contract starting on the agreed date', () => {
     const rich = richWorld();
     const start = afterContract();
-    const offer = makeOffer(
-      OFFER_ID,
-      rich.clubs[leinster.id]!,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: wageForClub(target, leinster) * 1.2, lengthSeasons: 3, startDate: start },
-      rich,
-      NOW,
-    );
-    const accepted = resolveOffer(offer, rich, offer.responseDueDate);
+    const offer = offerFrom(rich, { wagePerWeek: askingWageFor(rich) * 1.2, startDate: start });
+    const accepted = resolveOffer(offer, rich, offer.decisionDate);
 
     const contract = contractFromOffer('new-contract' as ContractId, accepted);
     expect(contract.startDate).toEqual(start);
@@ -441,17 +473,14 @@ describe('negotiation', () => {
   });
 
   it('refuses to make a contract from an offer nobody accepted', () => {
-    const w = expiringWorld();
-    const offer = makeOffer(
-      OFFER_ID,
-      leinster,
-      { subjectType: 'player', playerId: target.id },
-      { wagePerWeek: 6000, lengthSeasons: 3, startDate: afterContract() },
-      w,
-      NOW,
-    );
+    const offer = offerFrom(expiringWorld());
     expect(() => contractFromOffer('c' as ContractId, offer)).toThrow(NegotiationError);
   });
+
+  /** What Leinster would have to pay the target on the day it asks. */
+  function askingWageFor(w: WorldState): number {
+    return askingWageFrom(w, target, w.clubs[leinster.id]!, LATE);
+  }
 });
 
 describe('new game contract generation', () => {

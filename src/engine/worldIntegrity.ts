@@ -249,10 +249,22 @@ function assertOffersValid(world: WorldState): void {
       fail(`Offer ${offer.id} references unknown staff ${offer.subject.staffId}`);
     }
 
-    const due = offer.responseDueDate;
     const offered = offer.offeredDate;
-    if (due.season < offered.season || (due.season === offered.season && due.day < offered.day)) {
+    const isBefore = (date: { season: number; day: number }): boolean =>
+      date.season < offered.season || (date.season === offered.season && date.day < offered.day);
+
+    if (isBefore(offer.responseDueDate)) {
       fail(`Offer ${offer.id} is due for an answer before it was made`);
     }
+    // The target cannot have made his mind up before he was asked.
+    if (isBefore(offer.decisionDate)) {
+      fail(`Offer ${offer.id} has the target deciding before the offer was made`);
+    }
+
+    // Nothing is asserted about a `signed` offer beyond this. It is a record of
+    // a negotiation that once completed, not a claim about the present: the
+    // contract it produced may since have expired and been replaced by a move
+    // elsewhere, and requiring it to still exist would make a career stop
+    // loading the second time a player changed club.
   }
 }

@@ -102,6 +102,50 @@ describe('the v1 -> v2 migration still describes the old format correctly', () =
   });
 });
 
+describe('the v3 -> v4 migration', () => {
+  // Unlike v2 -> v3, this one converts: nothing about a v3 save is
+  // unrepresentable, the recruitment model just learned to tell the club's
+  // deadline apart from the target's own decision date.
+  function v3Save(offer: Record<string, unknown>) {
+    return {
+      saveVersion: 3,
+      world: { negotiationOffers: { 'offer-1': { id: 'offer-1', ...offer } } },
+    };
+  }
+
+  it('reads the club deadline back off the date the target was going to answer', () => {
+    const migrated = migrations[3]!(
+      v3Save({
+        offeredDate: { season: 1, day: 100 },
+        responseDueDate: { season: 1, day: 110 },
+        status: 'pending',
+      }),
+    );
+    const offers = (migrated.world as Record<string, Record<string, Record<string, unknown>>>)
+      .negotiationOffers!;
+
+    expect(migrated.saveVersion).toBe(4);
+    expect(offers['offer-1']!.responseDeadlineDays).toBe(10);
+    // An in-flight negotiation still answers on exactly the day it would have.
+    expect(offers['offer-1']!.decisionDate).toEqual({ season: 1, day: 110 });
+  });
+
+  it('carries a save with no offers across untouched', () => {
+    const migrated = migrations[3]!({ saveVersion: 3, world: { clubs: {} } });
+    expect(migrated.saveVersion).toBe(4);
+    expect((migrated.world as Record<string, unknown>).negotiationOffers).toEqual({});
+  });
+
+  it('takes a real save from v3 to a shape the current schema accepts', () => {
+    const current = JSON.parse(serializeSave(newSave())) as Record<string, unknown>;
+    const asV3 = { ...current, saveVersion: 3 };
+
+    const migrated = migrateSave(asV3);
+    expect(migrated.saveVersion).toBe(CURRENT_SAVE_VERSION);
+    expect(() => deserializeSave(JSON.stringify(migrated))).not.toThrow();
+  });
+});
+
 describe('saves from before the squad model changed', () => {
   // The v2 -> v3 rework replaced the attribute system, the position list and
   // the whole transfer mechanic. None of it converts, so the migration says so

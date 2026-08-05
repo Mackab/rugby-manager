@@ -86,30 +86,19 @@ Status values: Not started / In progress / Blocked / Done
     club peaks around 150 as a regular starter but only ~135 on the bench, so
     selection visibly shapes development.
 - [x] Transfers & contracts
-  - Valuation first: a player's market value and wage demand derive from
-    ability, age, remaining potential, and how long his contract has left.
-    Everything else in the market negotiates against those two numbers.
+  - **Superseded.** This was built against the original brief's fee model:
+    market value, club-to-club offers, and a reluctance-to-sell markup. Design
+    brief v2 removed transfer fees entirely — see the rework entry below and
+    the recruitment entry after it for what actually shipped.
   - Contracts are generated for the shipped squads, which ship without any —
-    a world where nobody is contracted has no transfer market to speak of.
-  - AI clubs answer offers by weighing the fee against their own asking price,
-    which is the market value marked up by how reluctant they are to sell:
-    squad depth at the position, whether the player starts, and contract
-    length left. Offers resolve to accept / counter / reject, matching the
-    `TransferOffer` discriminated union already in the model.
-  - Rugby-scale money, not football's: fees top out near €1.3M and wages near
-    €11k/week (~€570k/year), because rugby union transfer fees are modest and
-    many moves happen at contract expiry for nothing. Club wage bills land at
-    €7.8-10.7M/year, in range for the URC and Top 14 salary caps.
+    a world where nobody is contracted has no recruitment to speak of. That
+    part survives unchanged.
   - **Data limitation:** the stub squads are 24-25 players who are almost all
-    internationals, so a club's whole roster sits near the cap. A real squad
+    internationals, so a club's whole roster sits near its budget. A real squad
     is ~40 with a long academy tail on far less. Wage-bill realism will
     improve on its own once the dataset is full-size.
 
 ### Phase 3 remaining
-- Negotiation is single-round: an offer resolves to accept / counter / reject,
-  but nothing yet tracks a back-and-forth over time, applies an accepted
-  transfer to the world, or has AI clubs initiate their own bids. That needs
-  the season loop's clock, so it belongs with Phase 4.
 - Scouting (`ScoutReport` is modelled but unused) is still to do.
 
 ### Phase 3 scope notes
@@ -164,6 +153,46 @@ real saves existed, so correctness was prioritised over migration convenience.
 - Competition tiebreakers and playoff formats — not modelled speculatively
   before anything consumes them.
 - Premiership and Challenge Cup — no clubs in the stub set to populate them.
+
+## Recruitment model — design brief v2 (2026-08-05)
+Done. The data-model rework above deleted the fee machinery; this completed the
+replacement. Save version 4.
+
+- [x] **Response time is a term the club sets.** `responseDeadlineDays` is
+      offered alongside wage, length and start date. The target keeps his own
+      hidden `decisionDate`, driven by his standing — demand an answer faster
+      than he gives one and the offer lapses unanswered, however good the money.
+- [x] **Approachability is measured in days, not seasons.** `isExpiring` now
+      asks whether a deal is inside its final ~six months, so a player with ten
+      months left and one with ten days left are no longer equally gettable.
+      Day arithmetic across the season boundary lives in `addGameDays` /
+      `daysBetweenGameDates`; the old local `addDays` could invent a day 400.
+- [x] **The existing contract affects willingness to move**
+      (`/engine/market/willingness.ts`). The asking wage is marked up by time
+      left to run, the standing gap between his club and the suitor, and
+      whether he is first choice — and floored at his current wage, because
+      nobody takes a pay cut to move. Re-signing is priced as a renewal instead.
+- [x] **AI clubs compete** (`/engine/market/aiRecruitment.ts`). Each club looks
+      for positions where it lacks cover for next season and bids for the best
+      approachable player it can afford, one roll a day so the market plays out
+      over weeks. `resolveDueOffers` has a target weigh every live offer at once
+      and sign for the best, rather than accepting whichever landed first.
+- [x] **Finances are the only constraint, and they bite.** `wageHeadroom` now
+      counts wages committed to live offers, not just signed contracts, so a
+      club cannot open ten negotiations it could honour only if nine failed.
+- [x] **Pre-contracts become signings** (`/engine/market/signings.ts`).
+      `applyDueSignings` creates the contract and moves the player in one step,
+      because `assertWorldIntegrity` requires the two to agree.
+
+### Deliberately deferred
+- Nothing calls the day's three market functions yet — `proposeAiOffers`,
+  `resolveDueOffers`, `applyDueSignings` are pure and tested headless, and
+  wiring them to the clock is Phase 4.
+- No counter-offers. A rejection names the wage the target wants, which is
+  enough to re-offer against; a `countered` status would need a back-and-forth
+  state machine the day loop does not have yet.
+- Staff accept any offer that was legal to make. They have no derived rating to
+  price against until the hiring screen exists.
 
 ## Phase 4 — Season Loop
 - [ ] The day-by-day advance loop and its halt conditions (own match day,

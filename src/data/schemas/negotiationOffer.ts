@@ -12,8 +12,10 @@ import { gameDateSchema } from './primitives';
  * made to the *person*, not negotiated with a selling club, and it carries a
  * start date that may be months away.
  *
- * The target goes away and responds after a delay, which is why the offer
- * records both when it was made and when an answer is due.
+ * The terms are wage, contract length, start date and response time. The
+ * target goes away and responds after a delay rather than on the spot, so the
+ * offer records when it was made, how long the club is prepared to wait, and
+ * when the target will actually make his mind up.
  */
 const negotiationOfferBaseSchema = z.object({
   id: negotiationOfferIdSchema,
@@ -25,8 +27,24 @@ const negotiationOfferBaseSchema = z.object({
   /** When the proposed contract would begin. */
   startDate: gameDateSchema,
   offeredDate: gameDateSchema,
-  /** The offer lapses if no answer has arrived by this date. */
+  /**
+   * How long the club gives the target to answer - a term the club sets, not
+   * something the engine decides. Squeezing a wanted player for a fast answer
+   * risks the offer lapsing before he has made up his mind; a long window
+   * leaves room for a rival to outbid you.
+   */
+  responseDeadlineDays: z.number().int().min(1),
+  /** `offeredDate` + `responseDeadlineDays`. The offer lapses on this day. */
   responseDueDate: gameDateSchema,
+  /**
+   * When the target will actually answer. Hidden from the club - the UI shows
+   * the deadline it set, never this.
+   *
+   * Fixed when the offer is made rather than recomputed on demand, because it
+   * derives from the target's standing, and standing drifts as he develops:
+   * recomputing would quietly move the date mid-negotiation.
+   */
+  decisionDate: gameDateSchema,
 });
 
 export const negotiationOfferSchema = z.discriminatedUnion('status', [
@@ -34,6 +52,16 @@ export const negotiationOfferSchema = z.discriminatedUnion('status', [
   negotiationOfferBaseSchema.extend({
     status: z.literal('accepted'),
     respondedDate: gameDateSchema,
+  }),
+  /**
+   * Accepted and since turned into a contract. Terminal, and the reason
+   * applying signings is idempotent: a signed offer is never looked at again,
+   * and the negotiation stays in the record rather than being deleted.
+   */
+  negotiationOfferBaseSchema.extend({
+    status: z.literal('signed'),
+    respondedDate: gameDateSchema,
+    signedDate: gameDateSchema,
   }),
   negotiationOfferBaseSchema.extend({
     status: z.literal('rejected'),

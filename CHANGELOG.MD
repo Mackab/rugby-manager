@@ -4,6 +4,69 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-05 — Recruitment: competing clubs, response deadlines, signings
+The data-model rework earlier today deleted the fee machinery. This completes
+the replacement it left behind: what makes a player hard to sign, rival clubs
+chasing the same signature, and a pre-contract turning into a squad member.
+Save version 4.
+
+### Added
+- **Willingness to move** (`/src/engine/market/willingness.ts`). `wageForClub`
+  says what a player is worth in the abstract; `askingWageFrom` says what *this*
+  player wants from *this* club. The ask is marked up by how long his current
+  deal has left, the standing gap between his club and the suitor, and whether
+  he is first choice at his position — then floored at his current wage, because
+  nobody takes a pay cut to move. Re-signing is priced as a renewal instead, so
+  loyalty and the renewal uplift can't charge twice for the same idea.
+- **AI clubs recruiting** (`/src/engine/market/aiRecruitment.ts`).
+  `proposeAiOffers` finds positions where a club lacks cover for next season and
+  bids for the best approachable player it can afford. One roll per club per day,
+  so the market plays out over weeks rather than resolving on the first
+  afternoon — which is what leaves the manager time to be outbid.
+- **Competing offers.** `resolveDueOffers` groups every live offer by target: as
+  soon as the first reaches its decision date he weighs them all together, signs
+  for the best, and turns the rest down naming the club that got him. Answering
+  them one at a time would have him accept a mediocre bid on Tuesday and a
+  better one on Thursday.
+- **Signings** (`/src/engine/market/signings.ts`). `applyDueSignings` turns an
+  accepted pre-contract into a contract *and* moves the player in one step —
+  `assertWorldIntegrity` requires a contract's club to be the club its subject
+  plays for, so doing either alone would produce a world that fails its own
+  checks. `signed` is a terminal offer status, which makes it idempotent without
+  deleting the negotiation.
+- `addGameDays` and `daysBetweenGameDates` in the calendar, plus `withdrawOffer`
+  and `committedWagesPerWeek`.
+
+### Changed
+- **Response time is now a term the club sets.** An offer carries
+  `responseDeadlineDays`; the target carries his own hidden `decisionDate`,
+  driven by his standing. Squeeze a wanted player for a fast answer and the
+  offer lapses unanswered however good the money — and give him a long window
+  and a rival has time to gatecrash. Previously the engine decided the wait and
+  the club had no say.
+- **Approachability is measured in days, not whole seasons.** `isExpiring` asks
+  whether a deal is inside its final ~six months, so a player with ten months
+  left and one with ten days left are no longer equally gettable. This is also
+  the predicate behind the brief's "contract entering its final months" halt.
+- **Wage headroom counts commitments, not just contracts.** Wages promised to
+  live offers now reduce it, so a club cannot open ten negotiations it could
+  honour only if nine of them failed. With no salary cap and no squad size
+  limit, this is the one thing that ever says no. An offer is measured by what
+  it adds to the bill, so a renewal commits only the rise — a club at its
+  ceiling can still re-sign its own players.
+- Date arithmetic rolls across the season boundary. The old local `addDays` in
+  negotiation produced a day 400 for anything counted from late in a season,
+  which then converted to a real date outside it.
+- `makeOffer` now also refuses a renewal that would overlap the deal it
+  replaces, a second offer from a club that already has one on the table, and
+  any approach to a player who has already agreed terms elsewhere.
+
+### Fixed
+- Save version 4, with a real v3 → v4 conversion (not a refusal): the old
+  `responseDueDate` becomes the target's decision date, and the club's deadline
+  is read back off it, so in-flight negotiations answer on exactly the day they
+  would have.
+
 ## 2026-08-05 — Data model rework for design brief v2
 `rugby-manager-design-brief-v2.md` supersedes the original brief and changes
 the domain model substantially. Taken as one breaking change while no UI and no

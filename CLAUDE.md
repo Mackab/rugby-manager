@@ -61,7 +61,8 @@ Repo structure (code style guide §2):
   /engine        Pure TypeScript simulation. NO React, NO DOM, NO imports from /ui.
     /match       Box-score simulator, selection, team ratings
     /season      Calendar (real date <-> game day), international windows
-    /market      Wages, contracts, negotiation offers
+    /market      Wages, contracts, willingness to move, negotiation,
+                 AI recruitment, signings
     /people      Development, training, staff quality, derived overall rating
     /rng         Seeded random (mulberry32)
     types.ts     Domain types - single source of truth, derived from /data/schemas
@@ -102,9 +103,19 @@ real-world save timestamps); `Fixture.realDate` is an ISO **string**.
 - **A player has one position; a teamsheet has 15 jerseys.** `SelectedPlayer`
   carries the shirt he was picked in, which is what ratings split the pack by.
 - **No transfer fees, no mid-contract transfers.** Recruitment is contract
-  negotiation only: a player is approachable once his deal is expiring, and a
-  pre-contract cannot start before it ends. There is no market *value* in the
-  codebase, only wage demands.
+  negotiation only: a player is approachable once his deal is inside its final
+  months (`MARKET.approachWindowDays`, measured in days — not whole seasons),
+  and a pre-contract cannot start before it ends. There is no market *value* in
+  the codebase, only wage demands.
+- **An offer's deadline and its answer date are two different things.**
+  `responseDeadlineDays` is a term the *club* sets; `decisionDate` is when the
+  target actually makes his mind up, derived from his standing and hidden from
+  the UI. A deadline shorter than his thinking time lapses the offer unanswered,
+  however good the money. Don't collapse the two back together.
+- **`wageForClub` is not the number to beat — `askingWageFrom` is.** The second
+  adds willingness to move (time left on the deal, standing gap, squad status)
+  and floors the result at his current wage. Comparing an offer against
+  `wageForClub` skips all the friction the market has.
 - **`Fixture.realDate` is authored; `Fixture.date` is derived** by `loadWorld`
   from the season anchor, and `assertWorldIntegrity` asserts they agree.
 
@@ -112,16 +123,25 @@ Build order (code style guide §10): engine + data model → headless season sim
 passing tests → box-score match engine → transfers/scouting → UI screens →
 polish.
 
-**Current state.** The data model is on design brief v2 (save version 3).
+**Current state.** The data model is on design brief v2 (save version 4).
 Working: world loading and integrity checks, the seeded RNG, derived overall
-ratings, the calendar (real date ↔ game day, international windows), the
-box-score match engine with Energy/Fitness/minutes/injury durations, player
-development and training, wages, contracts (players *and* staff), and contract
-negotiation. `createNewGame()` generates contracts at kickoff.
+ratings, the calendar (real date ↔ game day, international windows, day
+arithmetic across season boundaries), the box-score match engine with
+Energy/Fitness/minutes/injury durations, player development and training, wages,
+contracts (players *and* staff), and the whole recruitment loop — negotiation
+with a club-set response deadline, willingness to move, AI clubs competing for
+the same targets, and pre-contracts becoming signings. `createNewGame()`
+generates contracts at kickoff.
 
 Not built: the day-by-day advance loop and halt conditions, league tables,
 applying match results to the world, tactics wired into match outcomes,
 scouting behaviour, news generation, and the entire UI and state layer.
+
+The three market functions the day loop will call are written, pure and tested
+headless, but **nothing calls them yet**: `proposeAiOffers` (AI clubs open
+negotiations) → `resolveDueOffers` (targets answer, competing offers resolve
+against each other) → `applyDueSignings` (accepted pre-contracts take effect).
+That order matters and belongs to the season loop, not the market.
 
 Money is weekly throughout (`Contract.wagePerWeek`,
 `Club.finances.wageBudgetPerWeek`) and deliberately rugby-scale: top wages

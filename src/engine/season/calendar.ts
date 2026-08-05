@@ -9,7 +9,21 @@
 // reserves Date for real-world save timestamps, and going through it here
 // would drag in timezone behaviour that could shift a fixture across a day
 // boundary depending on where the machine is.
-import type { GameDate, RealDate, Season } from '../types';
+import type { GameDate, RealDate, Season, WorldState } from '../types';
+
+/** Every season the world knows about, keyed by id - as a `WorldState` holds them. */
+export type SeasonsById = WorldState['seasons'];
+
+/**
+ * Length assumed for a season the world has no record of.
+ *
+ * Contracts routinely run past the last authored season - a four-year deal
+ * signed in the only season that ships ends in season 5 - so day arithmetic
+ * has to be able to measure across years nobody has written yet. A nominal
+ * year is the honest answer; once those seasons exist as data, their real
+ * lengths are used instead.
+ */
+export const NOMINAL_SEASON_DAYS = 365;
 
 /**
  * Days since 1970-01-01 for a proleptic Gregorian date.
@@ -96,6 +110,65 @@ export function gameDateToRealDate(season: Season, date: GameDate): RealDate {
 /** Total days the season spans, inclusive of both ends. */
 export function seasonLengthInDays(season: Season): number {
   return daysBetween(season.startRealDate, season.endRealDate) + 1;
+}
+
+/** Days in a numbered season, falling back to a nominal year if it isn't authored. */
+function lengthOfSeasonNumber(seasons: SeasonsById, seasonNumber: number): number {
+  for (const season of Object.values(seasons)) {
+    if (season && season.seasonNumber === seasonNumber) {
+      return seasonLengthInDays(season);
+    }
+  }
+  return NOMINAL_SEASON_DAYS;
+}
+
+/**
+ * A game date flattened to a single day number, so two dates in different
+ * seasons can be compared and subtracted.
+ *
+ * The origin (day 1 of season 0) is arbitrary and never leaves this module -
+ * only differences are meaningful, which is why this is not exported.
+ */
+function absoluteDay(seasons: SeasonsById, date: GameDate): number {
+  let total = 0;
+  for (let season = 0; season < date.season; season++) {
+    total += lengthOfSeasonNumber(seasons, season);
+  }
+  return total + date.day - 1;
+}
+
+/** Whole days from `from` to `to`, across season boundaries. Negative if `to` is earlier. */
+export function daysBetweenGameDates(seasons: SeasonsById, from: GameDate, to: GameDate): number {
+  return absoluteDay(seasons, to) - absoluteDay(seasons, from);
+}
+
+/**
+ * `days` after `date`, rolling into the next season rather than running off the
+ * end of this one. Naive `day + days` arithmetic invents a day 400 for anything
+ * counted from late in a season, which then converts to a real date outside it.
+ */
+export function addGameDays(seasons: SeasonsById, date: GameDate, days: number): GameDate {
+  let season = date.season;
+  let day = date.day + days;
+
+  while (day > lengthOfSeasonNumber(seasons, season)) {
+    day -= lengthOfSeasonNumber(seasons, season);
+    season += 1;
+  }
+  while (day < 1) {
+    if (season === 0) {
+      throw new CalendarError(`Cannot count ${days} days back from season 0, day ${date.day}`);
+    }
+    season -= 1;
+    day += lengthOfSeasonNumber(seasons, season);
+  }
+
+  return { season, day };
+}
+
+/** True when `a` falls on or after `b`. */
+export function isOnOrAfter(a: GameDate, b: GameDate): boolean {
+  return a.season > b.season || (a.season === b.season && a.day >= b.day);
 }
 
 /** Whether a game day falls inside one of the season's international windows. */

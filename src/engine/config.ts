@@ -396,4 +396,66 @@ export const MARKET = {
   baseResponseDays: 7,
   /** How far below his demand an offer can sit and still be accepted. */
   wageAcceptanceTolerance: 0.95,
+
+  /**
+   * How close to expiry a deal has to be before its holder can be approached.
+   * Roughly the back half of a season, which is what makes a pre-contract a
+   * decision taken months out rather than a formality.
+   */
+  approachWindowDays: 180,
+
+  /**
+   * Willingness to move. Each is a multiplier on the wage a player would
+   * otherwise ask, and they compound.
+   */
+  reluctance: {
+    /**
+     * Premium per whole season still to run on the current deal. Committing to
+     * a pre-contract years out means turning down whatever else comes along in
+     * the meantime, and that has a price.
+     */
+    perSeasonRemaining: 0.12,
+    /**
+     * Premium for dropping a full 99 points of club standing, pro rata. A step
+     * up discounts by the same slope, floored so a glamour move is never free.
+     */
+    perStandingGap: 0.35,
+    minStandingDiscount: 0.85,
+    /**
+     * Premium for prising away a first-choice player, tapering to nothing for
+     * one who is nowhere near his club's best at the position.
+     */
+    firstChoicePremium: 0.2,
+  },
+
+  /** How an offer is judged once it clears the asking wage. */
+  offerScore: {
+    /** Weight on how far the wage beats the ask. Dominant on purpose. */
+    wage: 1,
+    /** Weight on contract length - security is worth something, but less. */
+    length: 0.08,
+    /** Weight on the suitor's standing, as a fraction of 99. */
+    standing: 0.25,
+    /** Spread of the seeded jitter, so two identical packages don't always tie. */
+    jitter: 0.04,
+  },
+
+  /** AI clubs recruiting for themselves. */
+  ai: {
+    /** Players per position an AI club wants under contract for next season. */
+    targetDepthByPosition: 2,
+    /** Chance a given AI club opens negotiations on a given day. */
+    offerChancePerDay: 0.08,
+    /** Most new negotiations one AI club will open in a day. */
+    maxOffersPerClubPerDay: 1,
+    /** Markup band an AI club bids over the asking wage. */
+    minWageMarkup: 1,
+    maxWageMarkup: 1.15,
+    /** Contract length band an AI club offers, in seasons. */
+    minLengthSeasons: 2,
+    maxLengthSeasons: 4,
+    /** Response deadline band an AI club sets, in days. */
+    minDeadlineDays: 10,
+    maxDeadlineDays: 28,
+  },
 } as const;

@@ -58,6 +58,42 @@ export const migrations: Record<number, Migration> = {
         'cannot be upgraded - please start a new career.',
     );
   },
+
+  // v3 -> v4: response time became a term the club sets, and the date the
+  // target answers on became separate from the date the offer lapses.
+  //
+  // In v3 `responseDueDate` was both at once - it was computed from the
+  // target's own thinking time, and the club had no say. Carrying it over as
+  // the decision date keeps every in-flight negotiation answering on exactly
+  // the day it would have, and reading the deadline back off it gives the club
+  // a term consistent with what it was already waiting for.
+  3: (save) => {
+    const world = (save.world ?? {}) as Record<string, unknown>;
+    const offers = (world.negotiationOffers ?? {}) as Record<string, Record<string, unknown>>;
+    const migratedOffers: Record<string, unknown> = {};
+
+    for (const [offerId, offer] of Object.entries(offers)) {
+      const offered = offer.offeredDate as { season: number; day: number } | undefined;
+      const due = offer.responseDueDate as { season: number; day: number } | undefined;
+      // A v3 deadline was always within its own season - the arithmetic that
+      // produced it never rolled over a season boundary - so a same-season
+      // day difference is exact. The fallback only covers malformed rows.
+      const deadlineDays =
+        offered && due && offered.season === due.season ? Math.max(1, due.day - offered.day) : 14;
+
+      migratedOffers[offerId] = {
+        ...offer,
+        responseDeadlineDays: offer.responseDeadlineDays ?? deadlineDays,
+        decisionDate: offer.decisionDate ?? due,
+      };
+    }
+
+    return {
+      ...save,
+      saveVersion: 4,
+      world: { ...world, negotiationOffers: migratedOffers },
+    };
+  },
 };
 
 /**

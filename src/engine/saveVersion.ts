@@ -10,4 +10,7 @@
 //   3 - design brief v2: 0-99 attributes split by unit, derived overall
 //       rating, Fitness/Energy split, persistent injuries, seasons and real
 //       calendar dates, negotiation offers in place of transfer offers
-export const CURRENT_SAVE_VERSION = 3;
+//   4 - recruitment: response time became a negotiation term
+//       (`responseDeadlineDays`), offers carry the target's own `decisionDate`,
+//       and a signed offer is a terminal status rather than a deleted row
+export const CURRENT_SAVE_VERSION = 4;
