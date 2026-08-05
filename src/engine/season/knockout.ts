@@ -183,7 +183,11 @@ function entrantsFor(
   roundIndex: number,
 ): Seed[] | undefined {
   if (roundIndex === 0) {
-    return groupStageComplete(world, competition) ? seedQualifiers(world, competition) : undefined;
+    if (!groupStageComplete(world, competition)) {
+      return undefined;
+    }
+    // The seeds with byes sit this round out; they join at the next one.
+    return seedQualifiers(world, competition).slice(spec.byes);
   }
 
   const previous = spec.rounds[roundIndex - 1];
@@ -195,8 +199,9 @@ function entrantsFor(
     return undefined;
   }
 
+  const qualified = seedQualifiers(world, competition);
   const seedOf = new Map<ClubId, number>();
-  for (const seed of seedQualifiers(world, competition)) {
+  for (const seed of qualified) {
     seedOf.set(seed.clubId, seed.seed);
   }
 
@@ -216,8 +221,12 @@ function entrantsFor(
     );
   }
 
-  // Re-order by original seed so the bracket pairs best against worst again.
-  return winners.sort((a, b) => a.seed - b.seed);
+  // Clubs held back with a bye enter here, alongside the first round's winners.
+  const entering = roundIndex === 1 ? qualified.slice(0, spec.byes) : [];
+
+  // Re-order by original seed so the bracket pairs best against worst again -
+  // which is how a bye pays off: the top seed meets the weakest survivor.
+  return [...entering, ...winners].sort((a, b) => a.seed - b.seed);
 }
 
 /**

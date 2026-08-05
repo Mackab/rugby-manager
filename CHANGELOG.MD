@@ -4,6 +4,82 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-05 — The 2025/26 season (stage B: the content)
+Stage A built the season loop against a generated world. This is the world the
+game actually ships: **40 clubs, 1,324 players, 200 staff, five competitions and
+496 group fixtures**, replacing a stub of 3 clubs and 3 fixtures.
+
+### Added
+- **Five competitions with their real formats.** URC (16 clubs, 18 rounds, top 8
+  → quarter-finals), Gallagher Premiership (10, 18, top 4 → semi-finals), Top 14
+  (14, 26, top 6 with the top two given a bye into the semi-finals), Investec
+  Champions Cup (24 in four pools of six, four rounds, top four per pool → round
+  of 16) and EPCR Challenge Cup.
+- **40 real clubs** across the three leagues, with real rosters — every player's
+  name, position, age and nationality.
+- **`scripts/buildWorld.ts`** (`pnpm build:world`) generates the shipped JSON
+  from compact one-line-per-player sources in `scripts/source/`. Fixtures are
+  generated through the engine's own `scheduleGroupStage` rather than a copy of
+  it, so the shipped calendar and a test calendar cannot diverge. The generated
+  JSON is committed, so the game still loads plain data and a human can still
+  hand-edit it.
+- **`tests/data/world.test.ts`** — the content canary: every club can field a 23
+  in every position, every pool partitions its entrants, nobody is entered in
+  both European competitions, no club plays twice in a day, and **a full 2025/26
+  season simulates end to end** with five winners, tables that reconcile, and
+  scoring in the real band.
+- `src/vite-env.d.ts`, so `import.meta.glob` typechecks.
+
+### Changed
+- **The Top 14's try bonus is a try _difference_, not a threshold.** The LNR
+  awards it for winning while outscoring the opposition by three tries; a beaten
+  side takes nothing however many it scored. That is a different rule from the
+  URC's "four tries, win or lose", not the same rule with different numbers, so
+  `LeaguePointsSystem` gained `tryBonusMode: 'threshold' | 'difference'`.
+- **Knockout brackets can carry byes.** `KnockoutStage.byes` holds top seeds back
+  to the second round, which is how the Top 14 works: third to sixth contest the
+  barrages while the top two wait in the semi-finals. Without it the bracket
+  would have to pretend the top two played a round they did not.
+- **`loadWorld` globs the squad files** instead of importing them one by one. A
+  hand-maintained list of forty imports is a file every new club has to remember
+  to appear in, and forgetting leaves a club with an empty squad rather than an
+  error. Sorted by path, so squad order is stable across machines.
+
+### Fixed
+Going from 3 clubs to 40 turned two linear scans into quadratic ones. Both were
+invisible on the stub dataset and neither changes behaviour:
+- **`proposeAiOffers` indexed its contract lookups.** It asks "is he
+  approachable?" and "what would he sign for?" of every player at every position
+  a club is short in, and each answer called `findContractForPlayer`, which
+  scans all 1,524 contracts. `indexContractsByPlayer` builds the map once per
+  call; `askingWageFrom` and `moveReluctance` now take it optionally.
+- **`wageHeadroom` was hoisted out of the candidate loop.** It folds over every
+  contract and live offer of a club and cannot change while candidates are only
+  being *rejected*, so it is computed once and recomputed only when an offer
+  actually commits money.
+
+Together these took a full 2025/26 season from ~50s to ~20s, and the market
+stress tests from over six minutes to five seconds. A rejected third change is
+worth recording: capping each club to a 25-name shortlist was faster still, but
+it broke a test that correctly insists a club with little headroom keeps looking
+past the expensive names — the cheap player it can afford sits at the bottom of
+a rating-sorted list. Truncating by rating quietly removed him.
+
+### Fidelity
+The dataset looks more authoritative than it is, so: club lists, competition
+formats, points systems, playoff structures, the EPCR pool weekends and the
+Champions Cup pool draw are real. **Player ratings are authored judgement** — no
+public dataset scores these players 0-99 — and the ten attributes are derived
+from the rating rather than typed out. **Fixture pairings are generated**: the
+round weekends are real, the pairings within them are the seeded round-robin.
+
+Two deliberate deviations, both recorded in the source data:
+- The Challenge Cup's real 18 entrants include Black Lion and the Cheetahs, who
+  play in none of the three modelled leagues. The other 16 are redrawn as four
+  pools of four so every club plays the same number of pool matches.
+- Its knockout takes the best 8 of its own 16 rather than 12 plus four dropping
+  out of the Champions Cup; cross-competition qualification is not modelled.
+
 ## 2026-08-05 — The season loop (stage A: the engine)
 The engine had a match simulator, a calendar, development, contracts and a whole
 recruitment loop, and **nothing called any of it**. `applyMatchResult`,

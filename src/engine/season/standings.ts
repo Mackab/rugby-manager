@@ -143,12 +143,33 @@ function emptyRow(clubId: ClubId): StandingsRow {
 }
 
 /**
+ * Whether a side earned the try bonus.
+ *
+ * The two modes reward opposite things and neither is the "obvious" reading of
+ * a try bonus, so this is kept apart from the rest of the fold: `threshold` is
+ * volume and pays a beaten side, `difference` is dominance and pays only the
+ * winner.
+ */
+function earnedTryBonus(
+  scored: number,
+  conceded: number,
+  tries: number,
+  triesConceded: number,
+  points: LeaguePointsSystem,
+): boolean {
+  if (points.tryBonusMode === 'threshold') {
+    return tries >= points.tryBonusThreshold;
+  }
+  return scored > conceded && tries - triesConceded >= points.tryBonusThreshold;
+}
+
+/**
  * Adds one side's half of a match to its row.
  *
- * Both bonus points are rugby-specific and easy to get subtly wrong: the try
- * bonus goes to anyone who reaches the threshold whether they won or lost, and
- * the losing bonus goes only to the losing side and only within the margin. A
- * draw earns neither losing bonus, because neither side lost.
+ * Both bonus points are rugby-specific and easy to get subtly wrong: the losing
+ * bonus goes only to the losing side and only within the margin, and a draw
+ * earns none of it because neither side lost. The try bonus depends on the
+ * competition's mode - see `earnedTryBonus`.
  */
 function accumulate(
   row: StandingsRow,
@@ -181,7 +202,7 @@ function accumulate(
     }
   }
 
-  if (tries >= points.tryBonusThreshold) {
+  if (earnedTryBonus(scored, conceded, tries, triesConceded, points)) {
     next.tryBonuses += 1;
     next.points += points.tryBonusPoints;
   }
@@ -405,7 +426,8 @@ export function pointsFromResult(
   scored: number,
   conceded: number,
   tries: number,
+  triesConceded: number,
   points: LeaguePointsSystem,
 ): number {
-  return accumulate(emptyRow('' as ClubId), scored, conceded, tries, 0, points).points;
+  return accumulate(emptyRow('' as ClubId), scored, conceded, tries, triesConceded, points).points;
 }

@@ -1,0 +1,342 @@
+{
+  "season": {
+    "id": "season-2025-26",
+    "label": "2025/26",
+    "seasonNumber": 1,
+    "//": "Day 1 is the start of pre-season, two months before the first competitive round (design brief v2). The Top 14 opens on 6 September 2025, so pre-season begins in early July.",
+    "startRealDate": "2025-07-07",
+    "endRealDate": "2026-06-27",
+    "internationalWindows": [
+      {
+        "name": "Autumn Nations Series",
+        "startRealDate": "2025-10-27",
+        "endRealDate": "2025-11-30"
+      },
+      {
+        "name": "Six Nations",
+        "startRealDate": "2026-01-26",
+        "endRealDate": "2026-03-14"
+      }
+    ]
+  },
+  "//europeanPoolWeekends": "The real EPCR pool weekends for 2025/26. Both cups play these four, and the domestic leagues stand down for them - which is why the league round allocator skips them.",
+  "europeanPoolWeekends": [
+    "2025-12-06",
+    "2025-12-13",
+    "2026-01-10",
+    "2026-01-17"
+  ],
+  "competitions": [
+    {
+      "id": "urc",
+      "name": "United Rugby Championship",
+      "type": "league",
+      "country": "Ireland / Wales / Scotland / Italy / South Africa",
+      "rounds": 18,
+      "firstRound": "2025-09-27",
+      "lastRound": "2026-05-16",
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ],
+      "knockout": {
+        "qualifiers": 8,
+        "byes": 0,
+        "qualifyBy": "overall-rank",
+        "rounds": [
+          {
+            "name": "Quarter-final",
+            "realDate": "2026-05-30"
+          },
+          {
+            "name": "Semi-final",
+            "realDate": "2026-06-13"
+          },
+          {
+            "name": "Grand Final",
+            "realDate": "2026-06-20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "premiership",
+      "name": "Gallagher Premiership",
+      "type": "league",
+      "country": "England",
+      "rounds": 18,
+      "firstRound": "2025-09-26",
+      "lastRound": "2026-05-30",
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ],
+      "knockout": {
+        "qualifiers": 4,
+        "byes": 0,
+        "qualifyBy": "overall-rank",
+        "rounds": [
+          {
+            "name": "Semi-final",
+            "realDate": "2026-06-13"
+          },
+          {
+            "name": "Final",
+            "realDate": "2026-06-20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "top14",
+      "name": "Top 14",
+      "type": "league",
+      "country": "France",
+      "rounds": 26,
+      "firstRound": "2025-09-06",
+      "lastRound": "2026-06-06",
+      "//pointsSystem": "The LNR's try bonus is a try DIFFERENCE of three on a win, not an absolute count - a beaten side takes nothing however many it scored. Losing bonus is five points, not seven.",
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "difference",
+        "tryBonusThreshold": 3,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 5,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ],
+      "//knockout": "Six qualify, and the top two are held back to the semi-finals while 3rd-6th contest the barrages - which is what `byes` is for.",
+      "knockout": {
+        "qualifiers": 6,
+        "byes": 2,
+        "qualifyBy": "overall-rank",
+        "rounds": [
+          {
+            "name": "Barrage",
+            "realDate": "2026-06-13"
+          },
+          {
+            "name": "Semi-final",
+            "realDate": "2026-06-20"
+          },
+          {
+            "name": "Final",
+            "realDate": "2026-06-27"
+          }
+        ]
+      }
+    },
+    {
+      "id": "champions-cup",
+      "name": "Investec Champions Cup",
+      "type": "cup",
+      "country": "Europe",
+      "qualificationCriteria": "Top finishers in the URC, Gallagher Premiership and Top 14",
+      "rounds": 4,
+      "pools": [
+        {
+          "name": "Pool 1",
+          "clubIds": [
+            "glasgow",
+            "toulouse",
+            "sale",
+            "saracens",
+            "sharks",
+            "clermont"
+          ]
+        },
+        {
+          "name": "Pool 2",
+          "clubIds": [
+            "bath",
+            "toulon",
+            "castres",
+            "edinburgh",
+            "munster",
+            "gloucester"
+          ]
+        },
+        {
+          "name": "Pool 3",
+          "clubIds": [
+            "leinster",
+            "harlequins",
+            "stormers",
+            "leicester",
+            "la-rochelle",
+            "bayonne"
+          ]
+        },
+        {
+          "name": "Pool 4",
+          "clubIds": [
+            "bordeaux",
+            "northampton",
+            "bristol",
+            "bulls",
+            "pau",
+            "scarlets"
+          ]
+        }
+      ],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ],
+      "knockout": {
+        "qualifiers": 16,
+        "byes": 0,
+        "qualifyBy": "group-position",
+        "rounds": [
+          {
+            "name": "Round of 16",
+            "realDate": "2026-04-04"
+          },
+          {
+            "name": "Quarter-final",
+            "realDate": "2026-04-11"
+          },
+          {
+            "name": "Semi-final",
+            "realDate": "2026-05-02"
+          },
+          {
+            "name": "Final",
+            "realDate": "2026-05-23"
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge-cup",
+      "name": "EPCR Challenge Cup",
+      "type": "cup",
+      "country": "Europe",
+      "qualificationCriteria": "Clubs not qualifying for the Champions Cup, plus invited sides",
+      "rounds": 4,
+      "//pools": "The real competition is three pools of six. Two of its eighteen entrants - Black Lion and the Cheetahs - play in none of the three modelled leagues and are out of scope, leaving sixteen. Those sixteen are redrawn as four pools of four rather than three uneven ones, so every club plays the same number of pool matches. Each pool still mixes leagues, as the real draw does.",
+      "pools": [
+        {
+          "name": "Pool 1",
+          "clubIds": [
+            "zebre",
+            "connacht",
+            "montpellier",
+            "newcastle"
+          ]
+        },
+        {
+          "name": "Pool 2",
+          "clubIds": [
+            "ospreys",
+            "benetton",
+            "montauban",
+            "exeter"
+          ]
+        },
+        {
+          "name": "Pool 3",
+          "clubIds": [
+            "dragons",
+            "lions",
+            "perpignan",
+            "lyon"
+          ]
+        },
+        {
+          "name": "Pool 4",
+          "clubIds": [
+            "ulster",
+            "cardiff",
+            "stade-francais",
+            "racing92"
+          ]
+        }
+      ],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ],
+      "//knockout": "The real competition takes twelve from its own pools plus four dropping out of the Champions Cup. Cross-competition qualification is not modelled, so the bracket is the eight best of its own twelve - see the Stage B notes in CHANGELOG.md.",
+      "knockout": {
+        "qualifiers": 8,
+        "byes": 0,
+        "qualifyBy": "group-position",
+        "rounds": [
+          {
+            "name": "Quarter-final",
+            "realDate": "2026-04-11"
+          },
+          {
+            "name": "Semi-final",
+            "realDate": "2026-05-02"
+          },
+          {
+            "name": "Final",
+            "realDate": "2026-05-22"
+          }
+        ]
+      }
+    }
+  ]
+}

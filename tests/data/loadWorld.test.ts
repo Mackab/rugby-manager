@@ -5,12 +5,17 @@ describe('loadWorld', () => {
   it('assembles every entity collection from the shipped JSON', () => {
     const world = loadWorld();
 
-    expect(Object.keys(world.clubs)).toHaveLength(3);
-    expect(Object.keys(world.players)).toHaveLength(74);
-    expect(Object.keys(world.staff)).toHaveLength(15);
-    expect(Object.keys(world.competitions)).toHaveLength(3);
+    // The 2025/26 dataset: 16 URC clubs, 10 in the Premiership, 14 in the
+    // Top 14. Counts rather than an exact list, so adding a player to a squad
+    // is a one-line data change and not a test edit.
+    expect(Object.keys(world.clubs)).toHaveLength(40);
+    expect(Object.keys(world.players).length).toBeGreaterThan(1200);
+    expect(Object.keys(world.staff)).toHaveLength(200);
+    expect(Object.keys(world.competitions)).toHaveLength(5);
     expect(Object.keys(world.seasons)).toHaveLength(1);
-    expect(Object.keys(world.fixtures)).toHaveLength(3);
+    // Group-stage fixtures only; knockout ties are drawn by the season loop
+    // once their feeder stage finishes.
+    expect(Object.keys(world.fixtures).length).toBeGreaterThan(400);
 
     // Nothing simulated yet - these fill up during a career.
     expect(world.matchResults).toEqual({});
@@ -38,7 +43,7 @@ describe('loadWorld', () => {
     }
   });
 
-  it('includes both leagues and the cross-league cup', () => {
+  it('includes the three leagues and the two European cups', () => {
     const world = loadWorld();
     const byType = Object.values(world.competitions).reduce<Record<string, number>>(
       (counts, competition) => {
@@ -47,7 +52,14 @@ describe('loadWorld', () => {
       },
       {},
     );
-    expect(byType).toEqual({ league: 2, cup: 1 });
+    expect(byType).toEqual({ league: 3, cup: 2 });
+    expect(Object.keys(world.competitions).sort()).toEqual([
+      'challenge-cup',
+      'champions-cup',
+      'premiership',
+      'top14',
+      'urc',
+    ]);
   });
 
   it('gives every club a squad big enough to field a matchday 23', () => {

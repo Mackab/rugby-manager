@@ -49,6 +49,71 @@ const world = (): WorldState => ({
   contracts: generateInitialContracts(baseWorld, START, createRng(1)),
 });
 
+/**
+ * The shipped world cut down to a handful of clubs.
+ *
+ * The market stress tests below open the whole market at once - every contract
+ * expiring, so every player in the world is approachable - and then run it for
+ * a hundred days or more. That is a deliberately extreme scenario, and against
+ * forty clubs and thirteen hundred players it costs minutes per test while
+ * proving nothing the same scenario over six clubs does not. What they are
+ * about is the *logic*: rival clubs competing, budgets holding, offers being
+ * answered. Content scale is `tests/data/world.test.ts`'s job.
+ */
+const STRESS_CLUBS = [
+  'leinster',
+  'munster',
+  'ulster',
+  'connacht',
+  'glasgow',
+  'edinburgh',
+] as const;
+
+function trimmed(): WorldState {
+  const keep = new Set<string>(STRESS_CLUBS);
+  const clubs = Object.fromEntries(
+    Object.entries(baseWorld.clubs).filter(([id]) => keep.has(id)),
+  ) as WorldState['clubs'];
+  const players = Object.fromEntries(
+    Object.entries(baseWorld.players).filter(([, p]) => p && keep.has(p.clubId ?? '')),
+  ) as WorldState['players'];
+  const staff = Object.fromEntries(
+    Object.entries(baseWorld.staff).filter(([, s]) => s && keep.has(s.clubId ?? '')),
+  ) as WorldState['staff'];
+  const fixtures = Object.fromEntries(
+    Object.entries(baseWorld.fixtures).filter(
+      ([, f]) => f && keep.has(f.homeClubId) && keep.has(f.awayClubId),
+    ),
+  ) as WorldState['fixtures'];
+
+  // Competitions have to come down with the clubs: a cup pool naming a club
+  // that is no longer in the world fails `assertWorldIntegrity`, which these
+  // tests call on every simulated day. All six are URC sides, so the URC is the
+  // only competition left standing.
+  const competitions = Object.fromEntries(
+    Object.entries(baseWorld.competitions).filter(([id]) => id === 'urc'),
+  ) as WorldState['competitions'];
+  const seasons = Object.fromEntries(
+    Object.entries(baseWorld.seasons).map(([id, season]) => [
+      id,
+      { ...season!, competitionIds: season!.competitionIds.filter((c) => c === 'urc') },
+    ]),
+  ) as WorldState['seasons'];
+
+  const trimmedWorld: WorldState = {
+    ...baseWorld,
+    clubs,
+    players,
+    staff,
+    competitions,
+    seasons,
+    fixtures: Object.fromEntries(
+      Object.entries(fixtures).filter(([, f]) => f && f.competitionId === 'urc'),
+    ) as WorldState['fixtures'],
+  };
+  return { ...trimmedWorld, contracts: generateInitialContracts(trimmedWorld, START, createRng(1)) };
+}
+
 const clubOf = (w: WorldState, id: string): Club => w.clubs[id as ClubId]!;
 
 function playerNamed(last: string): Player {
@@ -519,7 +584,7 @@ describe('a renewal only commits the rise', () => {
 describe('AI clubs recruiting', () => {
   /** Everyone's deal runs out at the season line, so the whole market is live. */
   function openMarket(): WorldState {
-    const w = world();
+    const w = trimmed();
     const contracts: Record<string, Contract> = {};
     for (const contract of Object.values(w.contracts)) {
       contracts[contract!.id] = { ...contract!, endDate: NEXT_SEASON };
@@ -657,6 +722,7 @@ describe('AI clubs recruiting', () => {
 });
 
 describe('a headless run of the market', () => {
+  // Six clubs, not forty - see `trimmed()`.
   /**
    * The three pure functions the day loop will call, in the order it will call
    * them. Nothing here knows about the calendar beyond the day it is handed.
@@ -671,7 +737,7 @@ describe('a headless run of the market', () => {
   }
 
   function run(seed: number, days = 150): WorldState {
-    const start = world();
+    const start = trimmed();
     const contracts: Record<string, Contract> = {};
     for (const contract of Object.values(start.contracts)) {
       contracts[contract!.id] = { ...contract!, endDate: NEXT_SEASON };

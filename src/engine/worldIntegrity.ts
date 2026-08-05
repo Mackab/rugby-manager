@@ -191,24 +191,39 @@ function assertCompetitionsValid(world: WorldState): void {
       fail(`Competition ${competition.id} has a knockout stage with no group stage to feed it`);
     }
 
-    const first = knockout.rounds[0];
-    if (!first || first.ties * 2 !== knockout.qualifiers) {
+    if (knockout.byes >= knockout.qualifiers) {
       fail(
-        `Competition ${competition.id} qualifies ${knockout.qualifiers} clubs but its first ` +
-          `knockout round holds ${first ? first.ties * 2 : 0}`,
+        `Competition ${competition.id} gives byes to ${knockout.byes} of ${knockout.qualifiers} ` +
+          'qualifiers, leaving nobody to play the first round',
       );
     }
-    // Each round has to consume exactly the winners of the one before, or the
-    // bracket either strands clubs or runs out of them.
+
+    const first = knockout.rounds[0];
+    if (!first || first.ties * 2 !== knockout.qualifiers - knockout.byes) {
+      fail(
+        `Competition ${competition.id} sends ${knockout.qualifiers - knockout.byes} clubs into ` +
+          `its first knockout round (${knockout.qualifiers} qualifiers less ${knockout.byes} ` +
+          `byes) but that round holds ${first ? first.ties * 2 : 0}`,
+      );
+    }
+
+    // Each round has to consume exactly the winners of the one before, plus the
+    // bye seeds entering at round two - or the bracket strands clubs or runs
+    // out of them.
     for (const [index, round] of knockout.rounds.entries()) {
       const previous = knockout.rounds[index - 1];
-      if (previous && round.ties * 2 !== previous.ties) {
+      if (!previous) {
+        continue;
+      }
+      const entering = previous.ties + (index === 1 ? knockout.byes : 0);
+      if (round.ties * 2 !== entering) {
         fail(
           `Competition ${competition.id} ${round.name} holds ${round.ties * 2} clubs but ` +
-            `${previous.name} produces ${previous.ties} winners`,
+            `${entering} arrive from ${previous.name}`,
         );
       }
     }
+
     const last = knockout.rounds[knockout.rounds.length - 1];
     if (!last || last.ties !== 1) {
       fail(`Competition ${competition.id} has a knockout stage that never narrows to one tie`);

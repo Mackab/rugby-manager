@@ -108,6 +108,27 @@ export function findContract(world: WorldState, subject: ContractSubject): Contr
   return undefined;
 }
 
+/**
+ * Every player's contract, keyed by player.
+ *
+ * `findContractForPlayer` scans the whole collection, which is fine once and
+ * ruinous in a loop. Recruitment asks "what would he sign for?" of hundreds of
+ * players a day, and each answer needs his current deal - so the hot paths
+ * build this once and look up instead. Optional everywhere it is accepted, so
+ * a caller with one question to ask does not have to care.
+ */
+export type ContractIndex = Map<PlayerId, Contract>;
+
+export function indexContractsByPlayer(world: WorldState): ContractIndex {
+  const index: ContractIndex = new Map();
+  for (const contract of Object.values(world.contracts)) {
+    if (contract?.subject.subjectType === 'player') {
+      index.set(contract.subject.playerId, contract);
+    }
+  }
+  return index;
+}
+
 export function findContractForPlayer(world: WorldState, playerId: PlayerId): Contract | undefined {
   return findContract(world, { subjectType: 'player', playerId });
 }

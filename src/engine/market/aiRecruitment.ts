@@ -22,7 +22,12 @@ import type {
   Position,
   WorldState,
 } from '../types';
-import { findContractForPlayer, isExpiring, wageHeadroom } from './contracts';
+import {
+  indexContractsByPlayer,
+  isExpiring,
+  wageHeadroom,
+  type ContractIndex,
+} from './contracts';
 import { agreedOfferFor, makeOffer } from './negotiation';
 import { askingWageFrom } from './willingness';
 
@@ -45,14 +50,19 @@ function clubsById(world: WorldState): Club[] {
  * wants. A player in the last months of his deal is not cover: he may well be
  * gone, which is precisely when a club goes looking.
  */
-function thinPositions(world: WorldState, club: Club, now: GameDate): Position[] {
+function thinPositions(
+  world: WorldState,
+  club: Club,
+  now: GameDate,
+  contracts: ContractIndex,
+): Position[] {
   const secure = new Map<Position, number>();
   for (const playerId of club.squadPlayerIds) {
     const player = world.players[playerId];
     if (!player) {
       continue;
     }
-    const contract = findContractForPlayer(world, player.id);
+    const contract = contracts.get(player.id);
     if (contract && !isExpiring(contract, now, world.seasons)) {
       secure.set(player.position, (secure.get(player.position) ?? 0) + 1);
     }
@@ -64,7 +74,13 @@ function thinPositions(world: WorldState, club: Club, now: GameDate): Position[]
 }
 
 /** Whether this club could approach this player today. */
-function isApproachable(world: WorldState, player: Player, club: Club, now: GameDate): boolean {
+function isApproachable(
+  world: WorldState,
+  player: Player,
+  club: Club,
+  now: GameDate,
+  contracts: ContractIndex,
+): boolean {
   if (player.clubId === club.id) {
     return false;
   }
@@ -85,7 +101,7 @@ function isApproachable(world: WorldState, player: Player, club: Club, now: Game
     return false;
   }
 
-  const contract = findContractForPlayer(world, player.id);
+  const contract = contracts.get(player.id);
   return contract === undefined || isExpiring(contract, now, world.seasons);
 }
 
@@ -94,8 +110,12 @@ function isApproachable(world: WorldState, player: Player, club: Club, now: Game
  * already has. Never backdated - a deal that lapsed in the autumn does not
  * mean the club is signing him retrospectively.
  */
-function earliestStart(world: WorldState, player: Player, now: GameDate): GameDate {
-  const contract = findContractForPlayer(world, player.id);
+function earliestStart(
+  player: Player,
+  now: GameDate,
+  contracts: ContractIndex,
+): GameDate {
+  const contract = contracts.get(player.id);
   if (!contract || isOnOrAfter(now, contract.endDate)) {
     return now;
   }
@@ -119,6 +139,9 @@ export function proposeAiOffers(
   // Offers made earlier in this call have to count against the budget and the
   // duplicate check straight away, so the world is threaded through as it goes.
   let working = world;
+  // Contracts do not change within a single call - only offers do - so the
+  // index is built once and reused by every club.
+  const contracts = indexContractsByPlayer(world);
 
   for (const club of clubsById(world)) {
     if (club.id === options.excludeClubId) {
@@ -128,7 +151,7 @@ export function proposeAiOffers(
       continue;
     }
 
-    const wanted = new Set(thinPositions(working, club, now));
+    const wanted = new Set(thinPositions(working, club, now, contracts));
     if (wanted.size === 0) {
       continue;
     }
@@ -136,13 +159,19 @@ export function proposeAiOffers(
     const targets = Object.values(working.players)
       .filter((player): player is Player => player !== undefined)
       .filter((player) => wanted.has(player.position))
-      .filter((player) => isApproachable(working, player, club, now))
+      .filter((player) => isApproachable(working, player, club, now, contracts))
       .sort((a, b) => {
         const gap = calculateOverall(b) - calculateOverall(a);
         return gap !== 0 ? gap : a.id < b.id ? -1 : 1;
       });
 
+    // Hoisted: headroom is a fold over every contract and live offer of the
+    // club, and it cannot change while we are only *rejecting* candidates. Left
+    // inside the loop it re-scanned fifteen hundred contracts per name on the
+    // shortlist. Recomputed below whenever an offer actually commits money.
+    let headroom = wageHeadroom(club, working);
     let opened = 0;
+
     for (const player of targets) {
       if (opened >= MARKET.ai.maxOffersPerClubPerDay) {
         break;
@@ -150,8 +179,8 @@ export function proposeAiOffers(
 
       const markupRange = MARKET.ai.maxWageMarkup - MARKET.ai.minWageMarkup;
       const markup = MARKET.ai.minWageMarkup + rng() * markupRange;
-      const wagePerWeek = Math.round(askingWageFrom(working, player, club, now) * markup);
-      if (wagePerWeek > wageHeadroom(club, working)) {
+      const wagePerWeek = Math.round(askingWageFrom(working, player, club, now, contracts) * markup);
+      if (wagePerWeek > headroom) {
         // Out of its price range. Keep looking rather than giving up on the
         // whole list: the list runs best-first by rating, but the asking wage
         // does not follow it - willingness to move and the no-pay-cut floor
@@ -166,7 +195,7 @@ export function proposeAiOffers(
         {
           wagePerWeek,
           lengthSeasons: randomInt(rng, MARKET.ai.minLengthSeasons, MARKET.ai.maxLengthSeasons),
-          startDate: earliestStart(working, player, now),
+          startDate: earliestStart(player, now, contracts),
           responseDeadlineDays: randomInt(
             rng,
             MARKET.ai.minDeadlineDays,
@@ -182,6 +211,7 @@ export function proposeAiOffers(
         ...working,
         negotiationOffers: { ...working.negotiationOffers, [offer.id]: offer },
       };
+      headroom = wageHeadroom(club, working);
       opened += 1;
     }
   }

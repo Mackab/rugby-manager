@@ -177,11 +177,25 @@ describe('the tables reconcile with the matches behind them', () => {
         }
         expected.set(
           fixture.homeClubId,
-          home + pointsFromResult(score.home, score.away, score.result.home.tries, pointsSystem),
+          home +
+            pointsFromResult(
+              score.home,
+              score.away,
+              score.result.home.tries,
+              score.result.away.tries,
+              pointsSystem,
+            ),
         );
         expected.set(
           fixture.awayClubId,
-          away + pointsFromResult(score.away, score.home, score.result.away.tries, pointsSystem),
+          away +
+            pointsFromResult(
+              score.away,
+              score.home,
+              score.result.away.tries,
+              score.result.home.tries,
+              pointsSystem,
+            ),
         );
       }
 

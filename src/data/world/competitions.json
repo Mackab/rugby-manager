@@ -2,60 +2,440 @@
   {
     "id": "urc",
     "name": "United Rugby Championship",
-    "type": "league",
     "country": "Ireland / Wales / Scotland / Italy / South Africa",
+    "type": "league",
     "groupStage": {
       "groups": null,
-      "rounds": 2,
-      "roundDates": ["2025-10-04", "2025-12-27"],
+      "rounds": 18,
+      "roundDates": [
+        "2025-09-27",
+        "2025-10-11",
+        "2025-10-18",
+        "2025-11-01",
+        "2025-11-15",
+        "2025-11-29",
+        "2025-12-20",
+        "2026-01-03",
+        "2026-01-31",
+        "2026-02-07",
+        "2026-02-21",
+        "2026-03-07",
+        "2026-03-14",
+        "2026-03-28",
+        "2026-04-11",
+        "2026-04-25",
+        "2026-05-02",
+        "2026-05-16"
+      ],
       "pointsSystem": {
         "win": 4,
         "draw": 2,
         "loss": 0,
+        "tryBonusMode": "threshold",
         "tryBonusThreshold": 4,
         "tryBonusPoints": 1,
         "losingBonusMargin": 7,
         "losingBonusPoints": 1
       },
-      "tiebreakers": ["points", "matchesWon", "pointsDifference", "triesFor", "headToHead"]
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ]
     },
-    "knockoutStage": null,
+    "knockoutStage": {
+      "qualifiers": 8,
+      "byes": 0,
+      "qualifyBy": "overall-rank",
+      "seeding": "standard-bracket",
+      "homeAdvantageToHigherSeed": true,
+      "rounds": [
+        {
+          "name": "Quarter-final",
+          "round": 19,
+          "realDate": "2026-05-30",
+          "ties": 4
+        },
+        {
+          "name": "Semi-final",
+          "round": 20,
+          "realDate": "2026-06-13",
+          "ties": 2
+        },
+        {
+          "name": "Grand Final",
+          "round": 21,
+          "realDate": "2026-06-20",
+          "ties": 1
+        }
+      ]
+    },
+    "promotionRelegation": null
+  },
+  {
+    "id": "premiership",
+    "name": "Gallagher Premiership",
+    "country": "England",
+    "type": "league",
+    "groupStage": {
+      "groups": null,
+      "rounds": 18,
+      "roundDates": [
+        "2025-09-26",
+        "2025-10-10",
+        "2025-10-24",
+        "2025-10-31",
+        "2025-11-14",
+        "2025-11-28",
+        "2025-12-26",
+        "2026-01-23",
+        "2026-02-06",
+        "2026-02-13",
+        "2026-02-27",
+        "2026-03-13",
+        "2026-03-27",
+        "2026-04-10",
+        "2026-04-24",
+        "2026-05-01",
+        "2026-05-15",
+        "2026-05-29"
+      ],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ]
+    },
+    "knockoutStage": {
+      "qualifiers": 4,
+      "byes": 0,
+      "qualifyBy": "overall-rank",
+      "seeding": "standard-bracket",
+      "homeAdvantageToHigherSeed": true,
+      "rounds": [
+        {
+          "name": "Semi-final",
+          "round": 19,
+          "realDate": "2026-06-13",
+          "ties": 2
+        },
+        {
+          "name": "Final",
+          "round": 20,
+          "realDate": "2026-06-20",
+          "ties": 1
+        }
+      ]
+    },
     "promotionRelegation": null
   },
   {
     "id": "top14",
     "name": "Top 14",
-    "type": "league",
     "country": "France",
-    "groupStage": null,
-    "knockoutStage": null,
-    "promotionRelegation": {
-      "promotionSpots": 1,
-      "relegationSpots": 1
-    }
-  },
-  {
-    "id": "champions-cup",
-    "name": "Investec Champions Cup",
-    "type": "cup",
-    "country": "Europe",
-    "qualificationCriteria": "Top finishers in the URC, Premiership and Top 14",
-    "drawFormat": "group-then-knockout",
+    "type": "league",
     "groupStage": {
-      "groups": [{ "name": "Pool A", "clubIds": ["toulouse", "leinster"] }],
-      "rounds": 1,
-      "roundDates": ["2026-01-17"],
+      "groups": null,
+      "rounds": 26,
+      "roundDates": [
+        "2025-09-06",
+        "2025-09-13",
+        "2025-09-27",
+        "2025-10-04",
+        "2025-10-18",
+        "2025-10-25",
+        "2025-11-01",
+        "2025-11-15",
+        "2025-11-22",
+        "2025-12-20",
+        "2025-12-27",
+        "2026-01-03",
+        "2026-01-31",
+        "2026-02-07",
+        "2026-02-21",
+        "2026-02-28",
+        "2026-03-07",
+        "2026-03-21",
+        "2026-03-28",
+        "2026-04-11",
+        "2026-04-18",
+        "2026-04-25",
+        "2026-05-09",
+        "2026-05-16",
+        "2026-05-30",
+        "2026-06-06"
+      ],
       "pointsSystem": {
         "win": 4,
         "draw": 2,
         "loss": 0,
+        "tryBonusMode": "difference",
+        "tryBonusThreshold": 3,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 5,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ]
+    },
+    "knockoutStage": {
+      "qualifiers": 6,
+      "byes": 2,
+      "qualifyBy": "overall-rank",
+      "seeding": "standard-bracket",
+      "homeAdvantageToHigherSeed": true,
+      "rounds": [
+        {
+          "name": "Barrage",
+          "round": 27,
+          "realDate": "2026-06-13",
+          "ties": 2
+        },
+        {
+          "name": "Semi-final",
+          "round": 28,
+          "realDate": "2026-06-20",
+          "ties": 2
+        },
+        {
+          "name": "Final",
+          "round": 29,
+          "realDate": "2026-06-27",
+          "ties": 1
+        }
+      ]
+    },
+    "promotionRelegation": null
+  },
+  {
+    "id": "champions-cup",
+    "name": "Investec Champions Cup",
+    "country": "Europe",
+    "type": "cup",
+    "qualificationCriteria": "Top finishers in the URC, Gallagher Premiership and Top 14",
+    "drawFormat": "group-then-knockout",
+    "groupStage": {
+      "groups": [
+        {
+          "name": "Pool 1",
+          "clubIds": [
+            "glasgow",
+            "toulouse",
+            "sale",
+            "saracens",
+            "sharks",
+            "clermont"
+          ]
+        },
+        {
+          "name": "Pool 2",
+          "clubIds": [
+            "bath",
+            "toulon",
+            "castres",
+            "edinburgh",
+            "munster",
+            "gloucester"
+          ]
+        },
+        {
+          "name": "Pool 3",
+          "clubIds": [
+            "leinster",
+            "harlequins",
+            "stormers",
+            "leicester",
+            "la-rochelle",
+            "bayonne"
+          ]
+        },
+        {
+          "name": "Pool 4",
+          "clubIds": [
+            "bordeaux",
+            "northampton",
+            "bristol",
+            "bulls",
+            "pau",
+            "scarlets"
+          ]
+        }
+      ],
+      "rounds": 4,
+      "roundDates": [
+        "2025-12-06",
+        "2025-12-13",
+        "2026-01-10",
+        "2026-01-17"
+      ],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
         "tryBonusThreshold": 4,
         "tryBonusPoints": 1,
         "losingBonusMargin": 7,
         "losingBonusPoints": 1
       },
-      "tiebreakers": ["points", "matchesWon", "pointsDifference", "triesFor"]
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ]
     },
-    "knockoutStage": null
+    "knockoutStage": {
+      "qualifiers": 16,
+      "byes": 0,
+      "qualifyBy": "group-position",
+      "seeding": "standard-bracket",
+      "homeAdvantageToHigherSeed": true,
+      "rounds": [
+        {
+          "name": "Round of 16",
+          "round": 5,
+          "realDate": "2026-04-04",
+          "ties": 8
+        },
+        {
+          "name": "Quarter-final",
+          "round": 6,
+          "realDate": "2026-04-11",
+          "ties": 4
+        },
+        {
+          "name": "Semi-final",
+          "round": 7,
+          "realDate": "2026-05-02",
+          "ties": 2
+        },
+        {
+          "name": "Final",
+          "round": 8,
+          "realDate": "2026-05-23",
+          "ties": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "challenge-cup",
+    "name": "EPCR Challenge Cup",
+    "country": "Europe",
+    "type": "cup",
+    "qualificationCriteria": "Clubs not qualifying for the Champions Cup, plus invited sides",
+    "drawFormat": "group-then-knockout",
+    "groupStage": {
+      "groups": [
+        {
+          "name": "Pool 1",
+          "clubIds": [
+            "zebre",
+            "connacht",
+            "montpellier",
+            "newcastle"
+          ]
+        },
+        {
+          "name": "Pool 2",
+          "clubIds": [
+            "ospreys",
+            "benetton",
+            "montauban",
+            "exeter"
+          ]
+        },
+        {
+          "name": "Pool 3",
+          "clubIds": [
+            "dragons",
+            "lions",
+            "perpignan",
+            "lyon"
+          ]
+        },
+        {
+          "name": "Pool 4",
+          "clubIds": [
+            "ulster",
+            "cardiff",
+            "stade-francais",
+            "racing92"
+          ]
+        }
+      ],
+      "rounds": 4,
+      "roundDates": [
+        "2025-12-06",
+        "2025-12-13",
+        "2026-01-10",
+        "2026-01-17"
+      ],
+      "pointsSystem": {
+        "win": 4,
+        "draw": 2,
+        "loss": 0,
+        "tryBonusMode": "threshold",
+        "tryBonusThreshold": 4,
+        "tryBonusPoints": 1,
+        "losingBonusMargin": 7,
+        "losingBonusPoints": 1
+      },
+      "tiebreakers": [
+        "points",
+        "matchesWon",
+        "pointsDifference",
+        "triesFor",
+        "headToHead"
+      ]
+    },
+    "knockoutStage": {
+      "qualifiers": 8,
+      "byes": 0,
+      "qualifyBy": "group-position",
+      "seeding": "standard-bracket",
+      "homeAdvantageToHigherSeed": true,
+      "rounds": [
+        {
+          "name": "Quarter-final",
+          "round": 5,
+          "realDate": "2026-04-11",
+          "ties": 4
+        },
+        {
+          "name": "Semi-final",
+          "round": 6,
+          "realDate": "2026-05-02",
+          "ties": 2
+        },
+        {
+          "name": "Final",
+          "round": 7,
+          "realDate": "2026-05-22",
+          "ties": 1
+        }
+      ]
+    }
   }
 ]

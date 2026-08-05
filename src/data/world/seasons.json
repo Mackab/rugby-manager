@@ -3,23 +3,25 @@
     "id": "season-2025-26",
     "label": "2025/26",
     "seasonNumber": 1,
-    "startRealDate": "2025-08-01",
-    "endRealDate": "2026-06-30",
+    "startRealDate": "2025-07-07",
+    "endRealDate": "2026-06-27",
     "competitionIds": [
       "urc",
+      "premiership",
       "top14",
-      "champions-cup"
+      "champions-cup",
+      "challenge-cup"
     ],
     "internationalWindows": [
       {
         "name": "Autumn Nations Series",
-        "startDay": 93,
-        "endDay": 123
+        "startDay": 113,
+        "endDay": 147
       },
       {
         "name": "Six Nations",
-        "startDay": 185,
-        "endDay": 241
+        "startDay": 204,
+        "endDay": 251
       }
     ]
   }

@@ -18,11 +18,21 @@ import {
 import clubsJson from './world/clubs.json';
 import competitionsJson from './world/competitions.json';
 import fixturesJson from './world/fixtures.json';
-import leinsterPlayersJson from './world/players/leinster.json';
-import munsterPlayersJson from './world/players/munster.json';
-import toulousePlayersJson from './world/players/toulouse.json';
 import seasonsJson from './world/seasons.json';
 import staffJson from './world/staff.json';
+
+/**
+ * Every squad file, one per club.
+ *
+ * Globbed rather than listed: there are forty of them, and a per-club import
+ * list is a file every new club has to remember to appear in - exactly the kind
+ * of thing that goes wrong quietly, leaving a club with an empty squad instead
+ * of failing at load. `eager` keeps this a build-time inline, so `loadWorld`
+ * stays synchronous and the data still ships as part of the bundle.
+ */
+const playerModules = import.meta.glob<{ default: unknown[] }>('./world/players/*.json', {
+  eager: true,
+});
 
 function byId<K extends string, T extends { id: K }>(
   label: string,
@@ -48,11 +58,17 @@ export function loadWorld(): WorldState {
   const seasons: Season[] = seasonsJson.map((raw) => seasonSchema.parse(raw));
   const clubs: Club[] = clubsJson.map((raw) => clubSchema.parse(raw));
   const staff: Staff[] = staffJson.map((raw) => staffSchema.parse(raw));
-  const players: Player[] = [
-    ...leinsterPlayersJson,
-    ...munsterPlayersJson,
-    ...toulousePlayersJson,
-  ].map((raw) => playerSchema.parse(raw));
+  // Sorted by path so the squad order is the same on every machine - glob order
+  // is not guaranteed, and an unstable player order would make world data a
+  // source of non-determinism (code style guide §5).
+  const players: Player[] = Object.keys(playerModules)
+    .sort()
+    .flatMap((path) => playerModules[path]?.default ?? [])
+    .map((raw) => playerSchema.parse(raw));
+
+  if (players.length === 0) {
+    throw new Error('No squad files found in /data/world/players - the world has no players');
+  }
 
   // Fixtures are authored with a real calendar date; the game-clock date is
   // derived here rather than hand-written, so the two cannot disagree.

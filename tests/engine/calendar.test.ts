@@ -64,7 +64,17 @@ describe('game date <-> real date', () => {
   });
 
   it('refuses a date before the season begins', () => {
-    expect(() => realDateToGameDate(season, '2025-07-31')).toThrow(CalendarError);
+    // Derived from the season rather than hardcoded, so moving the shipped
+    // calendar is a content change and not a test failure.
+    const dayBefore = gameDateToRealDate(season, { season: season.seasonNumber, day: 1 });
+    const epoch = Date.UTC(
+      Number(dayBefore.slice(0, 4)),
+      Number(dayBefore.slice(5, 7)) - 1,
+      Number(dayBefore.slice(8, 10)),
+    );
+    const before = new Date(epoch - 86_400_000).toISOString().slice(0, 10);
+
+    expect(() => realDateToGameDate(season, before)).toThrow(CalendarError);
   });
 
   it('refuses a game date from another season', () => {

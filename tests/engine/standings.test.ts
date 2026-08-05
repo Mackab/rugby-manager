@@ -21,9 +21,25 @@ const URC_POINTS: LeaguePointsSystem = {
   win: 4,
   draw: 2,
   loss: 0,
+  tryBonusMode: 'threshold',
   tryBonusThreshold: 4,
   tryBonusPoints: 1,
   losingBonusMargin: 7,
+  losingBonusPoints: 1,
+};
+
+/**
+ * The real Top 14 system, which is not the URC's with different numbers: the
+ * try bonus is a try *difference* of three and only a winner can take it.
+ */
+const TOP14_POINTS: LeaguePointsSystem = {
+  win: 4,
+  draw: 2,
+  loss: 0,
+  tryBonusMode: 'difference',
+  tryBonusThreshold: 3,
+  tryBonusPoints: 1,
+  losingBonusMargin: 5,
   losingBonusPoints: 1,
 };
 
@@ -124,38 +140,59 @@ function twoClubLeague() {
 
 describe('bonus-point scoring', () => {
   it('awards four for a win, two for a draw, none for a loss', () => {
-    expect(pointsFromResult(30, 10, 0, URC_POINTS)).toBe(4);
-    expect(pointsFromResult(20, 20, 0, URC_POINTS)).toBe(2);
-    expect(pointsFromResult(10, 40, 0, URC_POINTS)).toBe(0);
+    expect(pointsFromResult(30, 10, 0, 0, URC_POINTS)).toBe(4);
+    expect(pointsFromResult(20, 20, 0, 0, URC_POINTS)).toBe(2);
+    expect(pointsFromResult(10, 40, 0, 0, URC_POINTS)).toBe(0);
   });
 
-  it('gives a try bonus at the threshold, to winner and loser alike', () => {
-    expect(pointsFromResult(30, 10, 3, URC_POINTS)).toBe(4);
-    expect(pointsFromResult(30, 10, 4, URC_POINTS)).toBe(5);
+  it('gives a threshold try bonus to winner and loser alike', () => {
+    expect(pointsFromResult(30, 10, 3, 0, URC_POINTS)).toBe(4);
+    expect(pointsFromResult(30, 10, 4, 0, URC_POINTS)).toBe(5);
     // A losing side scoring four tries still earns it.
-    expect(pointsFromResult(24, 40, 4, URC_POINTS)).toBe(1);
+    expect(pointsFromResult(24, 40, 4, 6, URC_POINTS)).toBe(1);
   });
 
   it('gives a losing bonus inside the margin and not outside it', () => {
-    expect(pointsFromResult(20, 27, 0, URC_POINTS)).toBe(1);
-    expect(pointsFromResult(20, 28, 0, URC_POINTS)).toBe(0);
+    expect(pointsFromResult(20, 27, 0, 0, URC_POINTS)).toBe(1);
+    expect(pointsFromResult(20, 28, 0, 0, URC_POINTS)).toBe(0);
   });
 
   it('gives no losing bonus for a draw, because nobody lost', () => {
-    expect(pointsFromResult(20, 20, 0, URC_POINTS)).toBe(2);
+    expect(pointsFromResult(20, 20, 0, 0, URC_POINTS)).toBe(2);
   });
 
-  it('reads the thresholds off the competition rather than hardcoding rugby', () => {
-    // The Top 14 wants three tries and a five-point margin, not four and seven.
-    const top14: LeaguePointsSystem = {
-      ...URC_POINTS,
-      tryBonusThreshold: 3,
-      losingBonusMargin: 5,
-    };
-    expect(pointsFromResult(30, 10, 3, top14)).toBe(5);
-    expect(pointsFromResult(30, 10, 3, URC_POINTS)).toBe(4);
-    expect(pointsFromResult(20, 26, 0, top14)).toBe(0);
-    expect(pointsFromResult(20, 26, 0, URC_POINTS)).toBe(1);
+  it('reads the margins off the competition rather than hardcoding rugby', () => {
+    // The Top 14 wants a five-point losing margin, not seven.
+    expect(pointsFromResult(20, 26, 0, 0, TOP14_POINTS)).toBe(0);
+    expect(pointsFromResult(20, 26, 0, 0, URC_POINTS)).toBe(1);
+    expect(pointsFromResult(20, 25, 0, 0, TOP14_POINTS)).toBe(1);
+  });
+
+  describe('the Top 14 try-difference bonus', () => {
+    it('pays a winner who outscores by three tries', () => {
+      expect(pointsFromResult(30, 10, 4, 1, TOP14_POINTS)).toBe(5);
+      // Three tries scored but only two more than the opposition: no bonus.
+      expect(pointsFromResult(30, 10, 3, 1, TOP14_POINTS)).toBe(4);
+    });
+
+    it('pays a losing side nothing, however many tries it scored', () => {
+      // Six tries to one and still beaten - under the URC's rule this is worth
+      // a bonus point, and under the LNR's it is deliberately worth none.
+      expect(pointsFromResult(34, 36, 6, 1, TOP14_POINTS)).toBe(1);
+      expect(pointsFromResult(34, 36, 6, 1, URC_POINTS)).toBe(2);
+    });
+
+    it('pays a drawn match nothing either, since only a winner qualifies', () => {
+      expect(pointsFromResult(30, 30, 5, 1, TOP14_POINTS)).toBe(2);
+      expect(pointsFromResult(30, 30, 5, 1, URC_POINTS)).toBe(3);
+    });
+
+    it('differs from a threshold rule on the same scoreline', () => {
+      // Four tries to three, won: a threshold rule pays, a difference rule
+      // does not. The two systems are not the same idea with different numbers.
+      expect(pointsFromResult(28, 25, 4, 3, URC_POINTS)).toBe(5);
+      expect(pointsFromResult(28, 25, 4, 3, TOP14_POINTS)).toBe(4);
+    });
   });
 });
 

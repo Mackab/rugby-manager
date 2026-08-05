@@ -129,27 +129,46 @@ Build order (code style guide §10): engine + data model → headless season sim
 passing tests → box-score match engine → transfers/scouting → UI screens →
 polish.
 
-**Current state.** The data model is on design brief v2 (save version 5).
+**Current state.** The data model is on design brief v2 (save version 6), and
+the game runs end to end headless: `simulateSeason` plays a full 2025/26 season
+across five competitions and produces tables, winners and statistics.
+
 Working: world loading and integrity checks, the seeded RNG, derived overall
-ratings, the calendar (real date ↔ game day, international windows, day
-arithmetic across season boundaries), the box-score match engine with tactics,
-Energy/Fitness/minutes/injury durations and automatic substitutions, applying a
-result back to the world (`applyMatchResult`), player development and training,
-wages, contracts (players *and* staff), and the whole recruitment loop —
-negotiation with a club-set response deadline, willingness to move, AI clubs
-competing for the same targets, and pre-contracts becoming signings.
-`createNewGame()` generates contracts at kickoff.
+ratings, the calendar, the box-score match engine with tactics,
+Energy/Fitness/minutes/injury durations and automatic substitutions, player
+development and training, wages, contracts (players *and* staff), the whole
+recruitment loop, and **the season loop** — `advanceDay`/`playMatchDay`, halt
+conditions, derived league and pool tables, fixture scheduling, cup pools and
+knockout brackets, injury countdowns, daily fitness recovery, monthly
+development slices, and season-end processing.
 
-Not built: the day-by-day advance loop and halt conditions, league tables,
-scouting behaviour, news generation, and the entire UI and state layer.
-`applyMatchResult` is written and tested but, like the three market functions
-below, nothing calls it — that wiring is the day loop's job.
+Not built: scouting behaviour, news generation, and the entire UI and state
+layer. `ScoutReport` is modelled and nothing produces one.
 
-The three market functions the day loop will call are written, pure and tested
-headless, but **nothing calls them yet**: `proposeAiOffers` (AI clubs open
-negotiations) → `resolveDueOffers` (targets answer, competing offers resolve
-against each other) → `applyDueSignings` (accepted pre-contracts take effect).
-That order matters and belongs to the season loop, not the market.
+**Season loop rules that are easy to get wrong**
+- **The order of operations in `advanceDay` is load-bearing** and the file says
+  so. Condition ticks *before* the day's matches; knockout rounds are drawn
+  *before* simulation; the market runs `proposeAiOffers` → `resolveDueOffers` →
+  `applyDueSignings`, an order the market documents but does not enforce. Note
+  `resolveDueOffers` returns the offers record, not a world.
+- **The managed club's fixture is never simulated by the loop.** `advanceDay`
+  halts on it and then *refuses to move* until `playMatchDay` resolves it —
+  calling it again just re-raises the halt. Anything that reads "who is resting
+  today" must exclude both squads of that held fixture, or the human's club
+  collects a rest day on its own match day.
+- **Standings are derived, never stored.** `computeStandings` folds played
+  fixtures on demand. Don't add a standings collection to `WorldState`.
+- **Halts are found by diffing** the world either side of a day, never by a
+  `notified` flag on the entity. Adding a flag reintroduces a second truth.
+- **Try bonuses come in two flavours.** `tryBonusMode` is `threshold` (four
+  tries, win or lose — URC, Premiership) or `difference` (outscore by three
+  *and* win — Top 14). They are different rules, not different numbers.
+- **A bracket can have byes.** `KnockoutStage.byes` holds top seeds back to
+  round two; the Top 14's top two enter at the semi-finals.
+- **World data is generated from `scripts/source/`** by `pnpm build:world`.
+  Edit the sources, not `/src/data/world/*.json` — the latter is overwritten.
+  Player *attributes* are derived from an authored rating; the rating is the
+  number to change.
 
 Money is weekly throughout (`Contract.wagePerWeek`,
 `Club.finances.wageBudgetPerWeek`) and deliberately rugby-scale: top wages

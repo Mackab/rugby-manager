@@ -14,7 +14,7 @@ import { MARKET } from '../config';
 import { calculateOverall } from '../people/overall';
 import { NOMINAL_SEASON_DAYS } from '../season/calendar';
 import type { Club, GameDate, Player, WorldState } from '../types';
-import { daysUntilExpiry, findContractForPlayer } from './contracts';
+import { daysUntilExpiry, findContractForPlayer, type ContractIndex } from './contracts';
 import { renewalAskingWage, wageForClub } from './valuation';
 
 /**
@@ -66,8 +66,9 @@ export function moveReluctance(
   player: Player,
   suitor: Club,
   now: GameDate,
+  contracts?: ContractIndex,
 ): number {
-  const contract = findContractForPlayer(world, player.id);
+  const contract = contracts ? contracts.get(player.id) : findContractForPlayer(world, player.id);
   if (!contract || contract.clubId === suitor.id) {
     return 1;
   }
@@ -107,13 +108,14 @@ export function askingWageFrom(
   player: Player,
   suitor: Club,
   now: GameDate,
+  contracts?: ContractIndex,
 ): number {
-  const contract = findContractForPlayer(world, player.id);
+  const contract = contracts ? contracts.get(player.id) : findContractForPlayer(world, player.id);
   const incumbent = contract !== undefined && contract.clubId === suitor.id;
 
   const base = incumbent
     ? renewalAskingWage(player, suitor)
-    : wageForClub(player, suitor) * moveReluctance(world, player, suitor, now);
+    : wageForClub(player, suitor) * moveReluctance(world, player, suitor, now, contracts);
 
   const floor = contract ? contract.wagePerWeek : 0;
   return Math.round(Math.max(base, floor));

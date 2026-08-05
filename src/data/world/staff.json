@@ -1,45 +1,2295 @@
 [
   {
-    "id": "leinster-leo-cullen",
-    "firstName": "Leo",
-    "lastName": "Cullen",
-    "age": 47,
+    "id": "leinster-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Leinster Rugby head-coach",
+    "age": 36,
     "nationality": "Ireland",
     "clubId": "leinster",
     "role": "coach",
+    "speciality": "head",
     "coaching": {
-      "attack": 68,
-      "defence": 70,
-      "setPiece": 78,
-      "technical": 67,
-      "manManagement": 77
-    },
-    "speciality": "head"
+      "attack": 89,
+      "defence": 88,
+      "setPiece": 90,
+      "technical": 89,
+      "manManagement": 97
+    }
   },
   {
-    "id": "leinster-jacques-nienaber",
-    "firstName": "Jacques",
-    "lastName": "Nienaber",
+    "id": "leinster-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Leinster Rugby attack-coach",
     "age": 52,
-    "nationality": "South Africa",
+    "nationality": "Ireland",
     "clubId": "leinster",
     "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 91,
+      "defence": 86,
+      "setPiece": 87,
+      "technical": 91,
+      "manManagement": 88
+    }
+  },
+  {
+    "id": "leinster-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Leinster Rugby fitness",
+    "age": 44,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 91,
+      "recovery": 95
+    }
+  },
+  {
+    "id": "leinster-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Leinster Rugby physio",
+    "age": 48,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "role": "physio",
+    "medical": {
+      "treatment": 96,
+      "injuryPrevention": 88
+    }
+  },
+  {
+    "id": "leinster-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Leinster Rugby scout",
+    "age": 57,
+    "nationality": "Ireland",
+    "clubId": "leinster",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 90,
+      "judgingPotential": 86,
+      "regionKnowledge": 91
+    },
+    "homeRegion": "Ireland"
+  },
+  {
+    "id": "munster-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Munster Rugby head-coach",
+    "age": 52,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 79,
+      "defence": 85,
+      "setPiece": 83,
+      "technical": 86,
+      "manManagement": 86
+    }
+  },
+  {
+    "id": "munster-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Munster Rugby attack-coach",
+    "age": 61,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 88,
+      "defence": 81,
+      "setPiece": 81,
+      "technical": 84,
+      "manManagement": 84
+    }
+  },
+  {
+    "id": "munster-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Munster Rugby fitness",
+    "age": 55,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 81,
+      "recovery": 81
+    }
+  },
+  {
+    "id": "munster-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Munster Rugby physio",
+    "age": 55,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "physio",
+    "medical": {
+      "treatment": 86,
+      "injuryPrevention": 86
+    }
+  },
+  {
+    "id": "munster-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Munster Rugby scout",
+    "age": 46,
+    "nationality": "Ireland",
+    "clubId": "munster",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 82,
+      "judgingPotential": 82,
+      "regionKnowledge": 88
+    },
+    "homeRegion": "Ireland"
+  },
+  {
+    "id": "ulster-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Ulster Rugby head-coach",
+    "age": 59,
+    "nationality": "Ireland",
+    "clubId": "ulster",
+    "role": "coach",
+    "speciality": "head",
     "coaching": {
       "attack": 78,
-      "defence": 76,
-      "setPiece": 78,
-      "technical": 69,
-      "manManagement": 76
-    },
-    "speciality": "defence"
+      "defence": 72,
+      "setPiece": 73,
+      "technical": 79,
+      "manManagement": 79
+    }
   },
   {
-    "id": "leinster-cillian-reardon",
-    "firstName": "Cillian",
-    "lastName": "Reardon",
-    "age": 38,
+    "id": "ulster-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Ulster Rugby attack-coach",
+    "age": 52,
     "nationality": "Ireland",
-    "clubId": "leinster",
+    "clubId": "ulster",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 80,
+      "defence": 65,
+      "setPiece": 75,
+      "technical": 70,
+      "manManagement": 75
+    }
+  },
+  {
+    "id": "ulster-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Ulster Rugby fitness",
+    "age": 45,
+    "nationality": "Ireland",
+    "clubId": "ulster",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 80,
+      "recovery": 76
+    }
+  },
+  {
+    "id": "ulster-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Ulster Rugby physio",
+    "age": 37,
+    "nationality": "Ireland",
+    "clubId": "ulster",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 76
+    }
+  },
+  {
+    "id": "ulster-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Ulster Rugby scout",
+    "age": 51,
+    "nationality": "Ireland",
+    "clubId": "ulster",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 80,
+      "judgingPotential": 77,
+      "regionKnowledge": 80
+    },
+    "homeRegion": "Ireland"
+  },
+  {
+    "id": "connacht-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Connacht Rugby head-coach",
+    "age": 62,
+    "nationality": "Ireland",
+    "clubId": "connacht",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 73,
+      "defence": 71,
+      "setPiece": 69,
+      "technical": 71,
+      "manManagement": 75
+    }
+  },
+  {
+    "id": "connacht-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Connacht Rugby attack-coach",
+    "age": 55,
+    "nationality": "Ireland",
+    "clubId": "connacht",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 76,
+      "defence": 61,
+      "setPiece": 66,
+      "technical": 67,
+      "manManagement": 65
+    }
+  },
+  {
+    "id": "connacht-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Connacht Rugby fitness",
+    "age": 50,
+    "nationality": "Ireland",
+    "clubId": "connacht",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 73,
+      "recovery": 70
+    }
+  },
+  {
+    "id": "connacht-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Connacht Rugby physio",
+    "age": 50,
+    "nationality": "Ireland",
+    "clubId": "connacht",
+    "role": "physio",
+    "medical": {
+      "treatment": 76,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "connacht-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Connacht Rugby scout",
+    "age": 58,
+    "nationality": "Ireland",
+    "clubId": "connacht",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 75,
+      "judgingPotential": 65,
+      "regionKnowledge": 76
+    },
+    "homeRegion": "Ireland"
+  },
+  {
+    "id": "glasgow-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Glasgow Warriors head-coach",
+    "age": 43,
+    "nationality": "Scotland",
+    "clubId": "glasgow",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 80,
+      "defence": 80,
+      "setPiece": 83,
+      "technical": 88,
+      "manManagement": 86
+    }
+  },
+  {
+    "id": "glasgow-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Glasgow Warriors attack-coach",
+    "age": 58,
+    "nationality": "Scotland",
+    "clubId": "glasgow",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 90,
+      "defence": 75,
+      "setPiece": 76,
+      "technical": 84,
+      "manManagement": 80
+    }
+  },
+  {
+    "id": "glasgow-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Glasgow Warriors fitness",
+    "age": 45,
+    "nationality": "Scotland",
+    "clubId": "glasgow",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 80,
+      "recovery": 89
+    }
+  },
+  {
+    "id": "glasgow-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Glasgow Warriors physio",
+    "age": 61,
+    "nationality": "Scotland",
+    "clubId": "glasgow",
+    "role": "physio",
+    "medical": {
+      "treatment": 84,
+      "injuryPrevention": 78
+    }
+  },
+  {
+    "id": "glasgow-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Glasgow Warriors scout",
+    "age": 56,
+    "nationality": "Scotland",
+    "clubId": "glasgow",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 89,
+      "judgingPotential": 80,
+      "regionKnowledge": 82
+    },
+    "homeRegion": "Scotland"
+  },
+  {
+    "id": "edinburgh-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Edinburgh Rugby head-coach",
+    "age": 49,
+    "nationality": "Scotland",
+    "clubId": "edinburgh",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 72,
+      "defence": 73,
+      "setPiece": 71,
+      "technical": 71,
+      "manManagement": 72
+    }
+  },
+  {
+    "id": "edinburgh-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Edinburgh Rugby attack-coach",
+    "age": 37,
+    "nationality": "Scotland",
+    "clubId": "edinburgh",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 76,
+      "defence": 70,
+      "setPiece": 67,
+      "technical": 76,
+      "manManagement": 74
+    }
+  },
+  {
+    "id": "edinburgh-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Edinburgh Rugby fitness",
+    "age": 35,
+    "nationality": "Scotland",
+    "clubId": "edinburgh",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 78,
+      "recovery": 72
+    }
+  },
+  {
+    "id": "edinburgh-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Edinburgh Rugby physio",
+    "age": 58,
+    "nationality": "Scotland",
+    "clubId": "edinburgh",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "edinburgh-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Edinburgh Rugby scout",
+    "age": 35,
+    "nationality": "Scotland",
+    "clubId": "edinburgh",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 74,
+      "judgingPotential": 74,
+      "regionKnowledge": 81
+    },
+    "homeRegion": "Scotland"
+  },
+  {
+    "id": "cardiff-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Cardiff Rugby head-coach",
+    "age": 47,
+    "nationality": "Wales",
+    "clubId": "cardiff",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 67,
+      "defence": 73,
+      "setPiece": 64,
+      "technical": 71,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "cardiff-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Cardiff Rugby attack-coach",
+    "age": 43,
+    "nationality": "Wales",
+    "clubId": "cardiff",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 66,
+      "defence": 57,
+      "setPiece": 60,
+      "technical": 63,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "cardiff-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Cardiff Rugby fitness",
+    "age": 52,
+    "nationality": "Wales",
+    "clubId": "cardiff",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 64,
+      "recovery": 68
+    }
+  },
+  {
+    "id": "cardiff-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Cardiff Rugby physio",
+    "age": 38,
+    "nationality": "Wales",
+    "clubId": "cardiff",
+    "role": "physio",
+    "medical": {
+      "treatment": 66,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "cardiff-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Cardiff Rugby scout",
+    "age": 36,
+    "nationality": "Wales",
+    "clubId": "cardiff",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 72,
+      "judgingPotential": 62,
+      "regionKnowledge": 69
+    },
+    "homeRegion": "Wales"
+  },
+  {
+    "id": "ospreys-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Ospreys head-coach",
+    "age": 49,
+    "nationality": "Wales",
+    "clubId": "ospreys",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 65,
+      "defence": 71,
+      "setPiece": 63,
+      "technical": 68,
+      "manManagement": 74
+    }
+  },
+  {
+    "id": "ospreys-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Ospreys attack-coach",
+    "age": 48,
+    "nationality": "Wales",
+    "clubId": "ospreys",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 72,
+      "defence": 65,
+      "setPiece": 65,
+      "technical": 73,
+      "manManagement": 65
+    }
+  },
+  {
+    "id": "ospreys-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Ospreys fitness",
+    "age": 39,
+    "nationality": "Wales",
+    "clubId": "ospreys",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 68,
+      "recovery": 66
+    }
+  },
+  {
+    "id": "ospreys-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Ospreys physio",
+    "age": 34,
+    "nationality": "Wales",
+    "clubId": "ospreys",
+    "role": "physio",
+    "medical": {
+      "treatment": 65,
+      "injuryPrevention": 65
+    }
+  },
+  {
+    "id": "ospreys-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Ospreys scout",
+    "age": 42,
+    "nationality": "Wales",
+    "clubId": "ospreys",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 72,
+      "judgingPotential": 71,
+      "regionKnowledge": 74
+    },
+    "homeRegion": "Wales"
+  },
+  {
+    "id": "scarlets-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Scarlets head-coach",
+    "age": 57,
+    "nationality": "Wales",
+    "clubId": "scarlets",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 75,
+      "defence": 69,
+      "setPiece": 74,
+      "technical": 66,
+      "manManagement": 71
+    }
+  },
+  {
+    "id": "scarlets-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Scarlets attack-coach",
+    "age": 43,
+    "nationality": "Wales",
+    "clubId": "scarlets",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 76,
+      "defence": 67,
+      "setPiece": 66,
+      "technical": 70,
+      "manManagement": 66
+    }
+  },
+  {
+    "id": "scarlets-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Scarlets fitness",
+    "age": 48,
+    "nationality": "Wales",
+    "clubId": "scarlets",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 74,
+      "recovery": 67
+    }
+  },
+  {
+    "id": "scarlets-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Scarlets physio",
+    "age": 53,
+    "nationality": "Wales",
+    "clubId": "scarlets",
+    "role": "physio",
+    "medical": {
+      "treatment": 74,
+      "injuryPrevention": 68
+    }
+  },
+  {
+    "id": "scarlets-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Scarlets scout",
+    "age": 37,
+    "nationality": "Wales",
+    "clubId": "scarlets",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 68,
+      "judgingPotential": 69,
+      "regionKnowledge": 70
+    },
+    "homeRegion": "Wales"
+  },
+  {
+    "id": "dragons-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Dragons RFC head-coach",
+    "age": 53,
+    "nationality": "Wales",
+    "clubId": "dragons",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 64,
+      "defence": 60,
+      "setPiece": 60,
+      "technical": 62,
+      "manManagement": 56
+    }
+  },
+  {
+    "id": "dragons-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Dragons RFC attack-coach",
+    "age": 41,
+    "nationality": "Wales",
+    "clubId": "dragons",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 65,
+      "defence": 57,
+      "setPiece": 49,
+      "technical": 60,
+      "manManagement": 58
+    }
+  },
+  {
+    "id": "dragons-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Dragons RFC fitness",
+    "age": 36,
+    "nationality": "Wales",
+    "clubId": "dragons",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 64,
+      "recovery": 58
+    }
+  },
+  {
+    "id": "dragons-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Dragons RFC physio",
+    "age": 55,
+    "nationality": "Wales",
+    "clubId": "dragons",
+    "role": "physio",
+    "medical": {
+      "treatment": 60,
+      "injuryPrevention": 63
+    }
+  },
+  {
+    "id": "dragons-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Dragons RFC scout",
+    "age": 59,
+    "nationality": "Wales",
+    "clubId": "dragons",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 55,
+      "judgingPotential": 55,
+      "regionKnowledge": 65
+    },
+    "homeRegion": "Wales"
+  },
+  {
+    "id": "benetton-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Benetton Rugby head-coach",
+    "age": 51,
+    "nationality": "Italy",
+    "clubId": "benetton",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 75,
+      "defence": 67,
+      "setPiece": 63,
+      "technical": 73,
+      "manManagement": 66
+    }
+  },
+  {
+    "id": "benetton-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Benetton Rugby attack-coach",
+    "age": 53,
+    "nationality": "Italy",
+    "clubId": "benetton",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 69,
+      "defence": 68,
+      "setPiece": 63,
+      "technical": 63,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "benetton-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Benetton Rugby fitness",
+    "age": 45,
+    "nationality": "Italy",
+    "clubId": "benetton",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 67,
+      "recovery": 70
+    }
+  },
+  {
+    "id": "benetton-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Benetton Rugby physio",
+    "age": 55,
+    "nationality": "Italy",
+    "clubId": "benetton",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 63
+    }
+  },
+  {
+    "id": "benetton-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Benetton Rugby scout",
+    "age": 62,
+    "nationality": "Italy",
+    "clubId": "benetton",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 75,
+      "judgingPotential": 65,
+      "regionKnowledge": 77
+    },
+    "homeRegion": "Italy"
+  },
+  {
+    "id": "zebre-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Zebre Parma head-coach",
+    "age": 34,
+    "nationality": "Italy",
+    "clubId": "zebre",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 55,
+      "defence": 59,
+      "setPiece": 53,
+      "technical": 59,
+      "manManagement": 58
+    }
+  },
+  {
+    "id": "zebre-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Zebre Parma attack-coach",
+    "age": 39,
+    "nationality": "Italy",
+    "clubId": "zebre",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 58,
+      "defence": 52,
+      "setPiece": 49,
+      "technical": 57,
+      "manManagement": 56
+    }
+  },
+  {
+    "id": "zebre-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Zebre Parma fitness",
+    "age": 35,
+    "nationality": "Italy",
+    "clubId": "zebre",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 62,
+      "recovery": 52
+    }
+  },
+  {
+    "id": "zebre-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Zebre Parma physio",
+    "age": 54,
+    "nationality": "Italy",
+    "clubId": "zebre",
+    "role": "physio",
+    "medical": {
+      "treatment": 55,
+      "injuryPrevention": 50
+    }
+  },
+  {
+    "id": "zebre-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Zebre Parma scout",
+    "age": 48,
+    "nationality": "Italy",
+    "clubId": "zebre",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 58,
+      "judgingPotential": 52,
+      "regionKnowledge": 61
+    },
+    "homeRegion": "Italy"
+  },
+  {
+    "id": "bulls-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Bulls head-coach",
+    "age": 59,
+    "nationality": "South Africa",
+    "clubId": "bulls",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 84,
+      "defence": 81,
+      "setPiece": 88,
+      "technical": 88,
+      "manManagement": 84
+    }
+  },
+  {
+    "id": "bulls-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Bulls attack-coach",
+    "age": 39,
+    "nationality": "South Africa",
+    "clubId": "bulls",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 87,
+      "defence": 76,
+      "setPiece": 83,
+      "technical": 85,
+      "manManagement": 85
+    }
+  },
+  {
+    "id": "bulls-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Bulls fitness",
+    "age": 59,
+    "nationality": "South Africa",
+    "clubId": "bulls",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 87,
+      "recovery": 82
+    }
+  },
+  {
+    "id": "bulls-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Bulls physio",
+    "age": 47,
+    "nationality": "South Africa",
+    "clubId": "bulls",
+    "role": "physio",
+    "medical": {
+      "treatment": 87,
+      "injuryPrevention": 80
+    }
+  },
+  {
+    "id": "bulls-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Bulls scout",
+    "age": 44,
+    "nationality": "South Africa",
+    "clubId": "bulls",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 87,
+      "judgingPotential": 79,
+      "regionKnowledge": 87
+    },
+    "homeRegion": "South Africa"
+  },
+  {
+    "id": "stormers-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Stormers head-coach",
+    "age": 45,
+    "nationality": "South Africa",
+    "clubId": "stormers",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 77,
+      "defence": 77,
+      "setPiece": 81,
+      "technical": 82,
+      "manManagement": 78
+    }
+  },
+  {
+    "id": "stormers-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Stormers attack-coach",
+    "age": 57,
+    "nationality": "South Africa",
+    "clubId": "stormers",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 86,
+      "defence": 71,
+      "setPiece": 70,
+      "technical": 73,
+      "manManagement": 73
+    }
+  },
+  {
+    "id": "stormers-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Stormers fitness",
+    "age": 57,
+    "nationality": "South Africa",
+    "clubId": "stormers",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 85,
+      "recovery": 78
+    }
+  },
+  {
+    "id": "stormers-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Stormers physio",
+    "age": 59,
+    "nationality": "South Africa",
+    "clubId": "stormers",
+    "role": "physio",
+    "medical": {
+      "treatment": 76,
+      "injuryPrevention": 75
+    }
+  },
+  {
+    "id": "stormers-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Stormers scout",
+    "age": 56,
+    "nationality": "South Africa",
+    "clubId": "stormers",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 81,
+      "judgingPotential": 77,
+      "regionKnowledge": 83
+    },
+    "homeRegion": "South Africa"
+  },
+  {
+    "id": "sharks-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Sharks head-coach",
+    "age": 50,
+    "nationality": "South Africa",
+    "clubId": "sharks",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 74,
+      "defence": 82,
+      "setPiece": 80,
+      "technical": 83,
+      "manManagement": 76
+    }
+  },
+  {
+    "id": "sharks-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Sharks attack-coach",
+    "age": 38,
+    "nationality": "South Africa",
+    "clubId": "sharks",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 85,
+      "defence": 71,
+      "setPiece": 76,
+      "technical": 79,
+      "manManagement": 81
+    }
+  },
+  {
+    "id": "sharks-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Sharks fitness",
+    "age": 47,
+    "nationality": "South Africa",
+    "clubId": "sharks",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 78,
+      "recovery": 73
+    }
+  },
+  {
+    "id": "sharks-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Sharks physio",
+    "age": 58,
+    "nationality": "South Africa",
+    "clubId": "sharks",
+    "role": "physio",
+    "medical": {
+      "treatment": 74,
+      "injuryPrevention": 77
+    }
+  },
+  {
+    "id": "sharks-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Sharks scout",
+    "age": 60,
+    "nationality": "South Africa",
+    "clubId": "sharks",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 84,
+      "judgingPotential": 81,
+      "regionKnowledge": 79
+    },
+    "homeRegion": "South Africa"
+  },
+  {
+    "id": "lions-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Lions head-coach",
+    "age": 58,
+    "nationality": "South Africa",
+    "clubId": "lions",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 71,
+      "defence": 67,
+      "setPiece": 62,
+      "technical": 66,
+      "manManagement": 70
+    }
+  },
+  {
+    "id": "lions-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Lions attack-coach",
+    "age": 36,
+    "nationality": "South Africa",
+    "clubId": "lions",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 74,
+      "defence": 66,
+      "setPiece": 66,
+      "technical": 69,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "lions-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Lions fitness",
+    "age": 56,
+    "nationality": "South Africa",
+    "clubId": "lions",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 73,
+      "recovery": 71
+    }
+  },
+  {
+    "id": "lions-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Lions physio",
+    "age": 48,
+    "nationality": "South Africa",
+    "clubId": "lions",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 70
+    }
+  },
+  {
+    "id": "lions-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Lions scout",
+    "age": 41,
+    "nationality": "South Africa",
+    "clubId": "lions",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 66,
+      "judgingPotential": 65,
+      "regionKnowledge": 70
+    },
+    "homeRegion": "South Africa"
+  },
+  {
+    "id": "bath-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Bath Rugby head-coach",
+    "age": 44,
+    "nationality": "England",
+    "clubId": "bath",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 89,
+      "defence": 86,
+      "setPiece": 89,
+      "technical": 89,
+      "manManagement": 92
+    }
+  },
+  {
+    "id": "bath-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Bath Rugby attack-coach",
+    "age": 55,
+    "nationality": "England",
+    "clubId": "bath",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 88,
+      "defence": 78,
+      "setPiece": 85,
+      "technical": 89,
+      "manManagement": 90
+    }
+  },
+  {
+    "id": "bath-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Bath Rugby fitness",
+    "age": 52,
+    "nationality": "England",
+    "clubId": "bath",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 84,
+      "recovery": 85
+    }
+  },
+  {
+    "id": "bath-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Bath Rugby physio",
+    "age": 50,
+    "nationality": "England",
+    "clubId": "bath",
+    "role": "physio",
+    "medical": {
+      "treatment": 93,
+      "injuryPrevention": 82
+    }
+  },
+  {
+    "id": "bath-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Bath Rugby scout",
+    "age": 60,
+    "nationality": "England",
+    "clubId": "bath",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 92,
+      "judgingPotential": 91,
+      "regionKnowledge": 89
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "leicester-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Leicester Tigers head-coach",
+    "age": 50,
+    "nationality": "England",
+    "clubId": "leicester",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 82,
+      "defence": 85,
+      "setPiece": 83,
+      "technical": 85,
+      "manManagement": 89
+    }
+  },
+  {
+    "id": "leicester-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Leicester Tigers attack-coach",
+    "age": 47,
+    "nationality": "England",
+    "clubId": "leicester",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 87,
+      "defence": 80,
+      "setPiece": 81,
+      "technical": 78,
+      "manManagement": 86
+    }
+  },
+  {
+    "id": "leicester-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Leicester Tigers fitness",
+    "age": 57,
+    "nationality": "England",
+    "clubId": "leicester",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 89,
+      "recovery": 81
+    }
+  },
+  {
+    "id": "leicester-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Leicester Tigers physio",
+    "age": 47,
+    "nationality": "England",
+    "clubId": "leicester",
+    "role": "physio",
+    "medical": {
+      "treatment": 79,
+      "injuryPrevention": 78
+    }
+  },
+  {
+    "id": "leicester-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Leicester Tigers scout",
+    "age": 49,
+    "nationality": "England",
+    "clubId": "leicester",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 88,
+      "judgingPotential": 80,
+      "regionKnowledge": 89
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "bristol-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Bristol Bears head-coach",
+    "age": 51,
+    "nationality": "England",
+    "clubId": "bristol",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 79,
+      "defence": 81,
+      "setPiece": 77,
+      "technical": 82,
+      "manManagement": 87
+    }
+  },
+  {
+    "id": "bristol-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Bristol Bears attack-coach",
+    "age": 57,
+    "nationality": "England",
+    "clubId": "bristol",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 87,
+      "defence": 70,
+      "setPiece": 78,
+      "technical": 74,
+      "manManagement": 80
+    }
+  },
+  {
+    "id": "bristol-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Bristol Bears fitness",
+    "age": 54,
+    "nationality": "England",
+    "clubId": "bristol",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 84,
+      "recovery": 75
+    }
+  },
+  {
+    "id": "bristol-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Bristol Bears physio",
+    "age": 61,
+    "nationality": "England",
+    "clubId": "bristol",
+    "role": "physio",
+    "medical": {
+      "treatment": 82,
+      "injuryPrevention": 75
+    }
+  },
+  {
+    "id": "bristol-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Bristol Bears scout",
+    "age": 61,
+    "nationality": "England",
+    "clubId": "bristol",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 76,
+      "judgingPotential": 82,
+      "regionKnowledge": 83
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "saracens-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Saracens head-coach",
+    "age": 56,
+    "nationality": "England",
+    "clubId": "saracens",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 84,
+      "defence": 87,
+      "setPiece": 81,
+      "technical": 83,
+      "manManagement": 82
+    }
+  },
+  {
+    "id": "saracens-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Saracens attack-coach",
+    "age": 52,
+    "nationality": "England",
+    "clubId": "saracens",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 80,
+      "defence": 81,
+      "setPiece": 75,
+      "technical": 77,
+      "manManagement": 82
+    }
+  },
+  {
+    "id": "saracens-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Saracens fitness",
+    "age": 57,
+    "nationality": "England",
+    "clubId": "saracens",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 77,
+      "recovery": 84
+    }
+  },
+  {
+    "id": "saracens-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Saracens physio",
+    "age": 50,
+    "nationality": "England",
+    "clubId": "saracens",
+    "role": "physio",
+    "medical": {
+      "treatment": 80,
+      "injuryPrevention": 83
+    }
+  },
+  {
+    "id": "saracens-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Saracens scout",
+    "age": 34,
+    "nationality": "England",
+    "clubId": "saracens",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 80,
+      "judgingPotential": 83,
+      "regionKnowledge": 81
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "northampton-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Northampton Saints head-coach",
+    "age": 51,
+    "nationality": "England",
+    "clubId": "northampton",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 78,
+      "defence": 79,
+      "setPiece": 78,
+      "technical": 80,
+      "manManagement": 84
+    }
+  },
+  {
+    "id": "northampton-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Northampton Saints attack-coach",
+    "age": 47,
+    "nationality": "England",
+    "clubId": "northampton",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 85,
+      "defence": 76,
+      "setPiece": 76,
+      "technical": 86,
+      "manManagement": 85
+    }
+  },
+  {
+    "id": "northampton-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Northampton Saints fitness",
+    "age": 57,
+    "nationality": "England",
+    "clubId": "northampton",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 84,
+      "recovery": 79
+    }
+  },
+  {
+    "id": "northampton-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Northampton Saints physio",
+    "age": 41,
+    "nationality": "England",
+    "clubId": "northampton",
+    "role": "physio",
+    "medical": {
+      "treatment": 84,
+      "injuryPrevention": 78
+    }
+  },
+  {
+    "id": "northampton-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Northampton Saints scout",
+    "age": 35,
+    "nationality": "England",
+    "clubId": "northampton",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 87,
+      "judgingPotential": 76,
+      "regionKnowledge": 82
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "sale-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Sale Sharks head-coach",
+    "age": 44,
+    "nationality": "England",
+    "clubId": "sale",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 83,
+      "defence": 81,
+      "setPiece": 74,
+      "technical": 74,
+      "manManagement": 81
+    }
+  },
+  {
+    "id": "sale-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Sale Sharks attack-coach",
+    "age": 34,
+    "nationality": "England",
+    "clubId": "sale",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 78,
+      "defence": 73,
+      "setPiece": 70,
+      "technical": 74,
+      "manManagement": 75
+    }
+  },
+  {
+    "id": "sale-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Sale Sharks fitness",
+    "age": 48,
+    "nationality": "England",
+    "clubId": "sale",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 77,
+      "recovery": 81
+    }
+  },
+  {
+    "id": "sale-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Sale Sharks physio",
+    "age": 51,
+    "nationality": "England",
+    "clubId": "sale",
+    "role": "physio",
+    "medical": {
+      "treatment": 78,
+      "injuryPrevention": 74
+    }
+  },
+  {
+    "id": "sale-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Sale Sharks scout",
+    "age": 48,
+    "nationality": "England",
+    "clubId": "sale",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 80,
+      "judgingPotential": 78,
+      "regionKnowledge": 79
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "gloucester-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Gloucester Rugby head-coach",
+    "age": 46,
+    "nationality": "England",
+    "clubId": "gloucester",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 72,
+      "defence": 71,
+      "setPiece": 78,
+      "technical": 76,
+      "manManagement": 76
+    }
+  },
+  {
+    "id": "gloucester-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Gloucester Rugby attack-coach",
+    "age": 49,
+    "nationality": "England",
+    "clubId": "gloucester",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 73,
+      "defence": 74,
+      "setPiece": 71,
+      "technical": 71,
+      "manManagement": 77
+    }
+  },
+  {
+    "id": "gloucester-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Gloucester Rugby fitness",
+    "age": 52,
+    "nationality": "England",
+    "clubId": "gloucester",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 81,
+      "recovery": 72
+    }
+  },
+  {
+    "id": "gloucester-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Gloucester Rugby physio",
+    "age": 40,
+    "nationality": "England",
+    "clubId": "gloucester",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "gloucester-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Gloucester Rugby scout",
+    "age": 51,
+    "nationality": "England",
+    "clubId": "gloucester",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 71,
+      "judgingPotential": 69,
+      "regionKnowledge": 80
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "harlequins-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Harlequins head-coach",
+    "age": 54,
+    "nationality": "England",
+    "clubId": "harlequins",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 73,
+      "defence": 78,
+      "setPiece": 71,
+      "technical": 81,
+      "manManagement": 77
+    }
+  },
+  {
+    "id": "harlequins-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Harlequins attack-coach",
+    "age": 54,
+    "nationality": "England",
+    "clubId": "harlequins",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 83,
+      "defence": 71,
+      "setPiece": 70,
+      "technical": 79,
+      "manManagement": 77
+    }
+  },
+  {
+    "id": "harlequins-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Harlequins fitness",
+    "age": 48,
+    "nationality": "England",
+    "clubId": "harlequins",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 83,
+      "recovery": 81
+    }
+  },
+  {
+    "id": "harlequins-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Harlequins physio",
+    "age": 51,
+    "nationality": "England",
+    "clubId": "harlequins",
+    "role": "physio",
+    "medical": {
+      "treatment": 76,
+      "injuryPrevention": 78
+    }
+  },
+  {
+    "id": "harlequins-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Harlequins scout",
+    "age": 56,
+    "nationality": "England",
+    "clubId": "harlequins",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 79,
+      "judgingPotential": 71,
+      "regionKnowledge": 76
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "exeter-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Exeter Chiefs head-coach",
+    "age": 44,
+    "nationality": "England",
+    "clubId": "exeter",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 69,
+      "defence": 68,
+      "setPiece": 68,
+      "technical": 67,
+      "manManagement": 75
+    }
+  },
+  {
+    "id": "exeter-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Exeter Chiefs attack-coach",
+    "age": 46,
+    "nationality": "England",
+    "clubId": "exeter",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 73,
+      "defence": 64,
+      "setPiece": 70,
+      "technical": 74,
+      "manManagement": 72
+    }
+  },
+  {
+    "id": "exeter-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Exeter Chiefs fitness",
+    "age": 46,
+    "nationality": "England",
+    "clubId": "exeter",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 69,
+      "recovery": 72
+    }
+  },
+  {
+    "id": "exeter-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Exeter Chiefs physio",
+    "age": 40,
+    "nationality": "England",
+    "clubId": "exeter",
+    "role": "physio",
+    "medical": {
+      "treatment": 73,
+      "injuryPrevention": 71
+    }
+  },
+  {
+    "id": "exeter-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Exeter Chiefs scout",
+    "age": 49,
+    "nationality": "England",
+    "clubId": "exeter",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 69,
+      "judgingPotential": 69,
+      "regionKnowledge": 72
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "newcastle-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Newcastle Red Bulls head-coach",
+    "age": 61,
+    "nationality": "England",
+    "clubId": "newcastle",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 64,
+      "defence": 67,
+      "setPiece": 60,
+      "technical": 59,
+      "manManagement": 63
+    }
+  },
+  {
+    "id": "newcastle-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Newcastle Red Bulls attack-coach",
+    "age": 54,
+    "nationality": "England",
+    "clubId": "newcastle",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 71,
+      "defence": 63,
+      "setPiece": 61,
+      "technical": 59,
+      "manManagement": 57
+    }
+  },
+  {
+    "id": "newcastle-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Newcastle Red Bulls fitness",
+    "age": 60,
+    "nationality": "England",
+    "clubId": "newcastle",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 65,
+      "recovery": 68
+    }
+  },
+  {
+    "id": "newcastle-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Newcastle Red Bulls physio",
+    "age": 43,
+    "nationality": "England",
+    "clubId": "newcastle",
+    "role": "physio",
+    "medical": {
+      "treatment": 68,
+      "injuryPrevention": 60
+    }
+  },
+  {
+    "id": "newcastle-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Newcastle Red Bulls scout",
+    "age": 34,
+    "nationality": "England",
+    "clubId": "newcastle",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 63,
+      "judgingPotential": 66,
+      "regionKnowledge": 71
+    },
+    "homeRegion": "England"
+  },
+  {
+    "id": "toulouse-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Stade Toulousain head-coach",
+    "age": 57,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 91,
+      "defence": 96,
+      "setPiece": 92,
+      "technical": 95,
+      "manManagement": 93
+    }
+  },
+  {
+    "id": "toulouse-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Stade Toulousain attack-coach",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 93,
+      "defence": 91,
+      "setPiece": 85,
+      "technical": 94,
+      "manManagement": 92
+    }
+  },
+  {
+    "id": "toulouse-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Stade Toulousain fitness",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 96,
+      "recovery": 98
+    }
+  },
+  {
+    "id": "toulouse-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Stade Toulousain physio",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "physio",
+    "medical": {
+      "treatment": 95,
+      "injuryPrevention": 97
+    }
+  },
+  {
+    "id": "toulouse-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Stade Toulousain scout",
+    "age": 57,
+    "nationality": "France",
+    "clubId": "toulouse",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 90,
+      "judgingPotential": 93,
+      "regionKnowledge": 94
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "bordeaux-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Union Bordeaux Begles head-coach",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "bordeaux",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 90,
+      "defence": 88,
+      "setPiece": 91,
+      "technical": 92,
+      "manManagement": 84
+    }
+  },
+  {
+    "id": "bordeaux-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Union Bordeaux Begles attack-coach",
+    "age": 54,
+    "nationality": "France",
+    "clubId": "bordeaux",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 87,
+      "defence": 87,
+      "setPiece": 82,
+      "technical": 85,
+      "manManagement": 86
+    }
+  },
+  {
+    "id": "bordeaux-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Union Bordeaux Begles fitness",
+    "age": 60,
+    "nationality": "France",
+    "clubId": "bordeaux",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 91,
+      "recovery": 89
+    }
+  },
+  {
+    "id": "bordeaux-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Union Bordeaux Begles physio",
+    "age": 56,
+    "nationality": "France",
+    "clubId": "bordeaux",
+    "role": "physio",
+    "medical": {
+      "treatment": 85,
+      "injuryPrevention": 91
+    }
+  },
+  {
+    "id": "bordeaux-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Union Bordeaux Begles scout",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "bordeaux",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 83,
+      "judgingPotential": 90,
+      "regionKnowledge": 89
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "la-rochelle-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Stade Rochelais head-coach",
+    "age": 37,
+    "nationality": "France",
+    "clubId": "la-rochelle",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 86,
+      "defence": 86,
+      "setPiece": 88,
+      "technical": 79,
+      "manManagement": 85
+    }
+  },
+  {
+    "id": "la-rochelle-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Stade Rochelais attack-coach",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "la-rochelle",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 92,
+      "defence": 74,
+      "setPiece": 81,
+      "technical": 87,
+      "manManagement": 83
+    }
+  },
+  {
+    "id": "la-rochelle-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Stade Rochelais fitness",
+    "age": 49,
+    "nationality": "France",
+    "clubId": "la-rochelle",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 83,
+      "recovery": 81
+    }
+  },
+  {
+    "id": "la-rochelle-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Stade Rochelais physio",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "la-rochelle",
+    "role": "physio",
+    "medical": {
+      "treatment": 86,
+      "injuryPrevention": 84
+    }
+  },
+  {
+    "id": "la-rochelle-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Stade Rochelais scout",
+    "age": 50,
+    "nationality": "France",
+    "clubId": "la-rochelle",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 80,
+      "judgingPotential": 85,
+      "regionKnowledge": 87
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "toulon-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "RC Toulonnais head-coach",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "toulon",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 87,
+      "defence": 87,
+      "setPiece": 81,
+      "technical": 79,
+      "manManagement": 86
+    }
+  },
+  {
+    "id": "toulon-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "RC Toulonnais attack-coach",
+    "age": 35,
+    "nationality": "France",
+    "clubId": "toulon",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 81,
+      "defence": 81,
+      "setPiece": 74,
+      "technical": 83,
+      "manManagement": 83
+    }
+  },
+  {
+    "id": "toulon-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "RC Toulonnais fitness",
+    "age": 49,
+    "nationality": "France",
+    "clubId": "toulon",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 84,
+      "recovery": 85
+    }
+  },
+  {
+    "id": "toulon-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "RC Toulonnais physio",
+    "age": 60,
+    "nationality": "France",
+    "clubId": "toulon",
+    "role": "physio",
+    "medical": {
+      "treatment": 80,
+      "injuryPrevention": 79
+    }
+  },
+  {
+    "id": "toulon-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "RC Toulonnais scout",
+    "age": 57,
+    "nationality": "France",
+    "clubId": "toulon",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 88,
+      "judgingPotential": 78,
+      "regionKnowledge": 87
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "racing92-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Racing 92 head-coach",
+    "age": 35,
+    "nationality": "France",
+    "clubId": "racing92",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 82,
+      "defence": 79,
+      "setPiece": 79,
+      "technical": 74,
+      "manManagement": 78
+    }
+  },
+  {
+    "id": "racing92-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Racing 92 attack-coach",
+    "age": 36,
+    "nationality": "France",
+    "clubId": "racing92",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 79,
+      "defence": 78,
+      "setPiece": 70,
+      "technical": 75,
+      "manManagement": 75
+    }
+  },
+  {
+    "id": "racing92-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Racing 92 fitness",
+    "age": 62,
+    "nationality": "France",
+    "clubId": "racing92",
     "role": "fitnessTrainer",
     "fitness": {
       "conditioning": 78,
@@ -47,180 +2297,705 @@
     }
   },
   {
-    "id": "leinster-garreth-farrell",
-    "firstName": "Garreth",
-    "lastName": "Farrell",
-    "age": 41,
-    "nationality": "Ireland",
-    "clubId": "leinster",
+    "id": "racing92-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Racing 92 physio",
+    "age": 43,
+    "nationality": "France",
+    "clubId": "racing92",
     "role": "physio",
     "medical": {
-      "treatment": 72,
-      "injuryPrevention": 67
+      "treatment": 74,
+      "injuryPrevention": 80
     }
   },
   {
-    "id": "leinster-peter-smyth",
-    "firstName": "Peter",
-    "lastName": "Smyth",
-    "age": 49,
-    "nationality": "Ireland",
-    "clubId": "leinster",
+    "id": "racing92-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Racing 92 scout",
+    "age": 50,
+    "nationality": "France",
+    "clubId": "racing92",
     "role": "scout",
     "scouting": {
-      "judgingAbility": 71,
+      "judgingAbility": 75,
       "judgingPotential": 79,
-      "regionKnowledge": 72
+      "regionKnowledge": 85
     },
-    "homeRegion": "Ireland"
+    "homeRegion": "France"
   },
   {
-    "id": "munster-ian-costello",
-    "firstName": "Ian",
-    "lastName": "Costello",
-    "age": 45,
-    "nationality": "Ireland",
-    "clubId": "munster",
+    "id": "stade-francais-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Stade Francais Paris head-coach",
+    "age": 48,
+    "nationality": "France",
+    "clubId": "stade-francais",
     "role": "coach",
+    "speciality": "head",
     "coaching": {
-      "attack": 66,
-      "defence": 70,
-      "setPiece": 69,
-      "technical": 60,
-      "manManagement": 65
-    },
-    "speciality": "head"
+      "attack": 77,
+      "defence": 81,
+      "setPiece": 77,
+      "technical": 80,
+      "manManagement": 73
+    }
   },
   {
-    "id": "munster-denis-leamy",
-    "firstName": "Denis",
-    "lastName": "Leamy",
-    "age": 43,
-    "nationality": "Ireland",
-    "clubId": "munster",
+    "id": "stade-francais-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Stade Francais Paris attack-coach",
+    "age": 51,
+    "nationality": "France",
+    "clubId": "stade-francais",
     "role": "coach",
+    "speciality": "attack",
     "coaching": {
-      "attack": 66,
-      "defence": 61,
-      "setPiece": 60,
-      "technical": 59,
-      "manManagement": 70
-    },
-    "speciality": "defence"
+      "attack": 75,
+      "defence": 66,
+      "setPiece": 73,
+      "technical": 77,
+      "manManagement": 73
+    }
   },
   {
-    "id": "munster-aled-walters",
-    "firstName": "Aled",
-    "lastName": "Walters",
-    "age": 42,
-    "nationality": "Wales",
-    "clubId": "munster",
+    "id": "stade-francais-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Stade Francais Paris fitness",
+    "age": 36,
+    "nationality": "France",
+    "clubId": "stade-francais",
     "role": "fitnessTrainer",
     "fitness": {
-      "conditioning": 60,
+      "conditioning": 74,
       "recovery": 72
     }
   },
   {
-    "id": "munster-damien-mordan",
-    "firstName": "Damien",
-    "lastName": "Mordan",
+    "id": "stade-francais-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Stade Francais Paris physio",
     "age": 40,
-    "nationality": "Ireland",
-    "clubId": "munster",
+    "nationality": "France",
+    "clubId": "stade-francais",
     "role": "physio",
     "medical": {
-      "treatment": 61,
-      "injuryPrevention": 60
+      "treatment": 80,
+      "injuryPrevention": 78
     }
   },
   {
-    "id": "munster-fergal-duffy",
-    "firstName": "Fergal",
-    "lastName": "Duffy",
-    "age": 46,
-    "nationality": "Ireland",
-    "clubId": "munster",
-    "role": "scout",
-    "scouting": {
-      "judgingAbility": 65,
-      "judgingPotential": 64,
-      "regionKnowledge": 61
-    },
-    "homeRegion": "Ireland"
-  },
-  {
-    "id": "toulouse-ugo-mola",
-    "firstName": "Ugo",
-    "lastName": "Mola",
-    "age": 52,
-    "nationality": "France",
-    "clubId": "toulouse",
-    "role": "coach",
-    "coaching": {
-      "attack": 79,
-      "defence": 78,
-      "setPiece": 71,
-      "technical": 83,
-      "manManagement": 77
-    },
-    "speciality": "head"
-  },
-  {
-    "id": "toulouse-clement-poitrenaud",
-    "firstName": "Clement",
-    "lastName": "Poitrenaud",
-    "age": 43,
-    "nationality": "France",
-    "clubId": "toulouse",
-    "role": "coach",
-    "coaching": {
-      "attack": 73,
-      "defence": 70,
-      "setPiece": 73,
-      "technical": 83,
-      "manManagement": 77
-    },
-    "speciality": "attack"
-  },
-  {
-    "id": "toulouse-nicolas-antoine",
-    "firstName": "Nicolas",
-    "lastName": "Antoine",
-    "age": 39,
-    "nationality": "France",
-    "clubId": "toulouse",
-    "role": "fitnessTrainer",
-    "fitness": {
-      "conditioning": 84,
-      "recovery": 81
-    }
-  },
-  {
-    "id": "toulouse-julien-bardy",
-    "firstName": "Julien",
-    "lastName": "Bardy",
-    "age": 37,
-    "nationality": "France",
-    "clubId": "toulouse",
-    "role": "physio",
-    "medical": {
-      "treatment": 81,
-      "injuryPrevention": 84
-    }
-  },
-  {
-    "id": "toulouse-bernard-goutta",
-    "firstName": "Bernard",
-    "lastName": "Goutta",
+    "id": "stade-francais-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Stade Francais Paris scout",
     "age": 48,
     "nationality": "France",
-    "clubId": "toulouse",
+    "clubId": "stade-francais",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 77,
+      "judgingPotential": 70,
+      "regionKnowledge": 81
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "clermont-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "ASM Clermont Auvergne head-coach",
+    "age": 59,
+    "nationality": "France",
+    "clubId": "clermont",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 80,
+      "defence": 83,
+      "setPiece": 72,
+      "technical": 72,
+      "manManagement": 79
+    }
+  },
+  {
+    "id": "clermont-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "ASM Clermont Auvergne attack-coach",
+    "age": 62,
+    "nationality": "France",
+    "clubId": "clermont",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 76,
+      "defence": 74,
+      "setPiece": 75,
+      "technical": 81,
+      "manManagement": 80
+    }
+  },
+  {
+    "id": "clermont-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "ASM Clermont Auvergne fitness",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "clermont",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 81,
+      "recovery": 74
+    }
+  },
+  {
+    "id": "clermont-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "ASM Clermont Auvergne physio",
+    "age": 52,
+    "nationality": "France",
+    "clubId": "clermont",
+    "role": "physio",
+    "medical": {
+      "treatment": 76,
+      "injuryPrevention": 73
+    }
+  },
+  {
+    "id": "clermont-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "ASM Clermont Auvergne scout",
+    "age": 48,
+    "nationality": "France",
+    "clubId": "clermont",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 74,
+      "judgingPotential": 70,
+      "regionKnowledge": 77
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "castres-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Castres Olympique head-coach",
+    "age": 61,
+    "nationality": "France",
+    "clubId": "castres",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 78,
+      "defence": 72,
+      "setPiece": 74,
+      "technical": 78,
+      "manManagement": 70
+    }
+  },
+  {
+    "id": "castres-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Castres Olympique attack-coach",
+    "age": 36,
+    "nationality": "France",
+    "clubId": "castres",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 79,
+      "defence": 68,
+      "setPiece": 71,
+      "technical": 74,
+      "manManagement": 69
+    }
+  },
+  {
+    "id": "castres-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Castres Olympique fitness",
+    "age": 59,
+    "nationality": "France",
+    "clubId": "castres",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 69,
+      "recovery": 73
+    }
+  },
+  {
+    "id": "castres-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Castres Olympique physio",
+    "age": 34,
+    "nationality": "France",
+    "clubId": "castres",
+    "role": "physio",
+    "medical": {
+      "treatment": 74,
+      "injuryPrevention": 74
+    }
+  },
+  {
+    "id": "castres-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Castres Olympique scout",
+    "age": 50,
+    "nationality": "France",
+    "clubId": "castres",
     "role": "scout",
     "scouting": {
       "judgingAbility": 78,
       "judgingPotential": 74,
+      "regionKnowledge": 74
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "lyon-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Lyon OU head-coach",
+    "age": 37,
+    "nationality": "France",
+    "clubId": "lyon",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 76,
+      "defence": 67,
+      "setPiece": 72,
+      "technical": 76,
+      "manManagement": 71
+    }
+  },
+  {
+    "id": "lyon-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Lyon OU attack-coach",
+    "age": 48,
+    "nationality": "France",
+    "clubId": "lyon",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 74,
+      "defence": 62,
+      "setPiece": 69,
+      "technical": 69,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "lyon-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Lyon OU fitness",
+    "age": 45,
+    "nationality": "France",
+    "clubId": "lyon",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 74,
+      "recovery": 70
+    }
+  },
+  {
+    "id": "lyon-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Lyon OU physio",
+    "age": 46,
+    "nationality": "France",
+    "clubId": "lyon",
+    "role": "physio",
+    "medical": {
+      "treatment": 67,
+      "injuryPrevention": 68
+    }
+  },
+  {
+    "id": "lyon-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Lyon OU scout",
+    "age": 54,
+    "nationality": "France",
+    "clubId": "lyon",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 68,
+      "judgingPotential": 72,
       "regionKnowledge": 71
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "pau-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Section Paloise head-coach",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "pau",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 73,
+      "defence": 68,
+      "setPiece": 70,
+      "technical": 74,
+      "manManagement": 74
+    }
+  },
+  {
+    "id": "pau-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Section Paloise attack-coach",
+    "age": 34,
+    "nationality": "France",
+    "clubId": "pau",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 68,
+      "defence": 66,
+      "setPiece": 61,
+      "technical": 71,
+      "manManagement": 72
+    }
+  },
+  {
+    "id": "pau-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Section Paloise fitness",
+    "age": 55,
+    "nationality": "France",
+    "clubId": "pau",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 74,
+      "recovery": 65
+    }
+  },
+  {
+    "id": "pau-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Section Paloise physio",
+    "age": 50,
+    "nationality": "France",
+    "clubId": "pau",
+    "role": "physio",
+    "medical": {
+      "treatment": 75,
+      "injuryPrevention": 65
+    }
+  },
+  {
+    "id": "pau-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Section Paloise scout",
+    "age": 43,
+    "nationality": "France",
+    "clubId": "pau",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 66,
+      "judgingPotential": 63,
+      "regionKnowledge": 78
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "bayonne-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Aviron Bayonnais head-coach",
+    "age": 60,
+    "nationality": "France",
+    "clubId": "bayonne",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 68,
+      "defence": 76,
+      "setPiece": 70,
+      "technical": 68,
+      "manManagement": 73
+    }
+  },
+  {
+    "id": "bayonne-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Aviron Bayonnais attack-coach",
+    "age": 43,
+    "nationality": "France",
+    "clubId": "bayonne",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 79,
+      "defence": 71,
+      "setPiece": 72,
+      "technical": 75,
+      "manManagement": 68
+    }
+  },
+  {
+    "id": "bayonne-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Aviron Bayonnais fitness",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "bayonne",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 70,
+      "recovery": 74
+    }
+  },
+  {
+    "id": "bayonne-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Aviron Bayonnais physio",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "bayonne",
+    "role": "physio",
+    "medical": {
+      "treatment": 75,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "bayonne-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Aviron Bayonnais scout",
+    "age": 56,
+    "nationality": "France",
+    "clubId": "bayonne",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 78,
+      "judgingPotential": 67,
+      "regionKnowledge": 79
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "perpignan-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "USA Perpignan head-coach",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "perpignan",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 64,
+      "defence": 62,
+      "setPiece": 64,
+      "technical": 58,
+      "manManagement": 61
+    }
+  },
+  {
+    "id": "perpignan-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "USA Perpignan attack-coach",
+    "age": 44,
+    "nationality": "France",
+    "clubId": "perpignan",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 63,
+      "defence": 56,
+      "setPiece": 60,
+      "technical": 62,
+      "manManagement": 63
+    }
+  },
+  {
+    "id": "perpignan-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "USA Perpignan fitness",
+    "age": 48,
+    "nationality": "France",
+    "clubId": "perpignan",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 65,
+      "recovery": 57
+    }
+  },
+  {
+    "id": "perpignan-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "USA Perpignan physio",
+    "age": 54,
+    "nationality": "France",
+    "clubId": "perpignan",
+    "role": "physio",
+    "medical": {
+      "treatment": 66,
+      "injuryPrevention": 60
+    }
+  },
+  {
+    "id": "perpignan-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "USA Perpignan scout",
+    "age": 47,
+    "nationality": "France",
+    "clubId": "perpignan",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 63,
+      "judgingPotential": 55,
+      "regionKnowledge": 67
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "montpellier-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "Montpellier Herault Rugby head-coach",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "montpellier",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 65,
+      "defence": 68,
+      "setPiece": 62,
+      "technical": 69,
+      "manManagement": 69
+    }
+  },
+  {
+    "id": "montpellier-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "Montpellier Herault Rugby attack-coach",
+    "age": 39,
+    "nationality": "France",
+    "clubId": "montpellier",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 71,
+      "defence": 63,
+      "setPiece": 60,
+      "technical": 67,
+      "manManagement": 66
+    }
+  },
+  {
+    "id": "montpellier-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "Montpellier Herault Rugby fitness",
+    "age": 39,
+    "nationality": "France",
+    "clubId": "montpellier",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 70,
+      "recovery": 62
+    }
+  },
+  {
+    "id": "montpellier-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "Montpellier Herault Rugby physio",
+    "age": 38,
+    "nationality": "France",
+    "clubId": "montpellier",
+    "role": "physio",
+    "medical": {
+      "treatment": 68,
+      "injuryPrevention": 69
+    }
+  },
+  {
+    "id": "montpellier-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "Montpellier Herault Rugby scout",
+    "age": 53,
+    "nationality": "France",
+    "clubId": "montpellier",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 62,
+      "judgingPotential": 67,
+      "regionKnowledge": 64
+    },
+    "homeRegion": "France"
+  },
+  {
+    "id": "montauban-staff-head-coach-1",
+    "firstName": "Staff",
+    "lastName": "US Montauban head-coach",
+    "age": 62,
+    "nationality": "France",
+    "clubId": "montauban",
+    "role": "coach",
+    "speciality": "head",
+    "coaching": {
+      "attack": 58,
+      "defence": 58,
+      "setPiece": 56,
+      "technical": 59,
+      "manManagement": 56
+    }
+  },
+  {
+    "id": "montauban-staff-attack-coach-2",
+    "firstName": "Staff",
+    "lastName": "US Montauban attack-coach",
+    "age": 56,
+    "nationality": "France",
+    "clubId": "montauban",
+    "role": "coach",
+    "speciality": "attack",
+    "coaching": {
+      "attack": 52,
+      "defence": 44,
+      "setPiece": 45,
+      "technical": 57,
+      "manManagement": 52
+    }
+  },
+  {
+    "id": "montauban-staff-fitness-3",
+    "firstName": "Staff",
+    "lastName": "US Montauban fitness",
+    "age": 47,
+    "nationality": "France",
+    "clubId": "montauban",
+    "role": "fitnessTrainer",
+    "fitness": {
+      "conditioning": 51,
+      "recovery": 58
+    }
+  },
+  {
+    "id": "montauban-staff-physio-4",
+    "firstName": "Staff",
+    "lastName": "US Montauban physio",
+    "age": 56,
+    "nationality": "France",
+    "clubId": "montauban",
+    "role": "physio",
+    "medical": {
+      "treatment": 51,
+      "injuryPrevention": 52
+    }
+  },
+  {
+    "id": "montauban-staff-scout-5",
+    "firstName": "Staff",
+    "lastName": "US Montauban scout",
+    "age": 34,
+    "nationality": "France",
+    "clubId": "montauban",
+    "role": "scout",
+    "scouting": {
+      "judgingAbility": 53,
+      "judgingPotential": 51,
+      "regionKnowledge": 56
     },
     "homeRegion": "France"
   }

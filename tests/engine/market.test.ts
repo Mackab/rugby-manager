@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
 import { MARKET } from '../../src/engine/config';
+import { seasonLengthInDays } from '../../src/engine/season/calendar';
 import {
   askingWageFrom,
   committedWagesPerWeek,
@@ -186,9 +187,14 @@ describe('contract state', () => {
   });
 
   it('measures time to expiry in days, across the season boundary', () => {
-    // The stub season runs 2025-08-01 to 2026-06-30: 334 days.
-    expect(daysUntilExpiry(contractRunning(1), NOW, SEASONS)).toBe(334);
-    expect(daysUntilExpiry(contractRunning(1), LATE, SEASONS)).toBe(85);
+    // Derived from the shipped season rather than hardcoded: a deal expiring on
+    // day 1 of next season has exactly one season's days left, whatever
+    // calendar the content ships. Hardcoding it made this a content test.
+    const season = Object.values(SEASONS).find((entry) => entry?.seasonNumber === NOW.season)!;
+    const length = seasonLengthInDays(season);
+
+    expect(daysUntilExpiry(contractRunning(1), NOW, SEASONS)).toBe(length - NOW.day + 1);
+    expect(daysUntilExpiry(contractRunning(1), LATE, SEASONS)).toBe(length - LATE.day + 1);
   });
 
   it('flags a deal only once it is inside its final months', () => {

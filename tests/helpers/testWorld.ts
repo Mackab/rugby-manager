@@ -60,6 +60,7 @@ export interface LeagueSpec {
   rounds: number;
   /** Clubs entering the playoff, or 0 for a league decided on the table. */
   playoffQualifiers?: number;
+  tryBonusMode?: 'threshold' | 'difference';
   tryBonusThreshold?: number;
   losingBonusMargin?: number;
 }
@@ -308,6 +309,7 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
           win: 4,
           draw: 2,
           loss: 0,
+          tryBonusMode: league.tryBonusMode ?? 'threshold',
           tryBonusThreshold: league.tryBonusThreshold ?? 4,
           tryBonusPoints: 1,
           losingBonusMargin: league.losingBonusMargin ?? 7,
@@ -319,6 +321,7 @@ export function buildTestWorld(options: TestWorldOptions = {}): TestWorld {
         qualifiers > 0
           ? {
               qualifiers,
+              byes: 0,
               qualifyBy: 'overall-rank',
               seeding: 'standard-bracket',
               homeAdvantageToHigherSeed: true,
@@ -459,6 +462,7 @@ function buildCup(
         win: 4,
         draw: 2,
         loss: 0,
+        tryBonusMode: 'threshold',
         tryBonusThreshold: 4,
         tryBonusPoints: 1,
         losingBonusMargin: 7,
@@ -468,6 +472,7 @@ function buildCup(
     },
     knockoutStage: {
       qualifiers: spec.knockoutQualifiers,
+      byes: 0,
       qualifyBy: 'group-position',
       seeding: 'standard-bracket',
       homeAdvantageToHigherSeed: true,

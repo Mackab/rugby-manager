@@ -1,0 +1,562 @@
+[
+  {
+    "id": "leinster",
+    "name": "Leinster Rugby",
+    "code": "LEI",
+    "league": "urc",
+    "country": "Ireland",
+    "colors": [
+      "#00337F",
+      "#FFFFFF"
+    ],
+    "strength": 92,
+    "budget": 290000,
+    "funds": 4200000
+  },
+  {
+    "id": "munster",
+    "name": "Munster Rugby",
+    "code": "MUN",
+    "league": "urc",
+    "country": "Ireland",
+    "colors": [
+      "#B01B2E",
+      "#FFFFFF"
+    ],
+    "strength": 84,
+    "budget": 215000,
+    "funds": 3100000
+  },
+  {
+    "id": "ulster",
+    "name": "Ulster Rugby",
+    "code": "ULS",
+    "league": "urc",
+    "country": "Ireland",
+    "colors": [
+      "#00256C",
+      "#E30613"
+    ],
+    "strength": 76,
+    "budget": 195000,
+    "funds": 2800000
+  },
+  {
+    "id": "connacht",
+    "name": "Connacht Rugby",
+    "code": "CON",
+    "league": "urc",
+    "country": "Ireland",
+    "colors": [
+      "#0B5C3E",
+      "#FFFFFF"
+    ],
+    "strength": 71,
+    "budget": 180000,
+    "funds": 2600000
+  },
+  {
+    "id": "glasgow",
+    "name": "Glasgow Warriors",
+    "code": "GLA",
+    "league": "urc",
+    "country": "Scotland",
+    "colors": [
+      "#1B1B1B",
+      "#E42313"
+    ],
+    "strength": 85,
+    "budget": 220000,
+    "funds": 3200000
+  },
+  {
+    "id": "edinburgh",
+    "name": "Edinburgh Rugby",
+    "code": "EDI",
+    "league": "urc",
+    "country": "Scotland",
+    "colors": [
+      "#1D1D3C",
+      "#C8102E"
+    ],
+    "strength": 76,
+    "budget": 205000,
+    "funds": 3000000
+  },
+  {
+    "id": "cardiff",
+    "name": "Cardiff Rugby",
+    "code": "CDF",
+    "league": "urc",
+    "country": "Wales",
+    "colors": [
+      "#0B2A5B",
+      "#000000"
+    ],
+    "strength": 68,
+    "budget": 165000,
+    "funds": 2400000
+  },
+  {
+    "id": "ospreys",
+    "name": "Ospreys",
+    "code": "OSP",
+    "league": "urc",
+    "country": "Wales",
+    "colors": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "strength": 70,
+    "budget": 180000,
+    "funds": 2600000
+  },
+  {
+    "id": "scarlets",
+    "name": "Scarlets",
+    "code": "SCA",
+    "league": "urc",
+    "country": "Wales",
+    "colors": [
+      "#E30613",
+      "#000000"
+    ],
+    "strength": 72,
+    "budget": 165000,
+    "funds": 2400000
+  },
+  {
+    "id": "dragons",
+    "name": "Dragons RFC",
+    "code": "DRA",
+    "league": "urc",
+    "country": "Wales",
+    "colors": [
+      "#000000",
+      "#C8102E"
+    ],
+    "strength": 60,
+    "budget": 140000,
+    "funds": 2000000
+  },
+  {
+    "id": "benetton",
+    "name": "Benetton Rugby",
+    "code": "BEN",
+    "league": "urc",
+    "country": "Italy",
+    "colors": [
+      "#00A650",
+      "#FFFFFF"
+    ],
+    "strength": 70,
+    "budget": 185000,
+    "funds": 2600000
+  },
+  {
+    "id": "zebre",
+    "name": "Zebre Parma",
+    "code": "ZEB",
+    "league": "urc",
+    "country": "Italy",
+    "colors": [
+      "#FFFFFF",
+      "#000000"
+    ],
+    "strength": 57,
+    "budget": 110000,
+    "funds": 1600000
+  },
+  {
+    "id": "bulls",
+    "name": "Bulls",
+    "code": "BUL",
+    "league": "urc",
+    "country": "South Africa",
+    "colors": [
+      "#0B2A5B",
+      "#FFFFFF"
+    ],
+    "strength": 86,
+    "budget": 215000,
+    "funds": 3100000
+  },
+  {
+    "id": "stormers",
+    "name": "Stormers",
+    "code": "STO",
+    "league": "urc",
+    "country": "South Africa",
+    "colors": [
+      "#0B2A5B",
+      "#E30613"
+    ],
+    "strength": 80,
+    "budget": 195000,
+    "funds": 2800000
+  },
+  {
+    "id": "sharks",
+    "name": "Sharks",
+    "code": "SHK",
+    "league": "urc",
+    "country": "South Africa",
+    "colors": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "strength": 79,
+    "budget": 215000,
+    "funds": 3100000
+  },
+  {
+    "id": "lions",
+    "name": "Lions",
+    "code": "LNS",
+    "league": "urc",
+    "country": "South Africa",
+    "colors": [
+      "#E30613",
+      "#FFFFFF"
+    ],
+    "strength": 68,
+    "budget": 155000,
+    "funds": 2300000
+  },
+  {
+    "id": "bath",
+    "name": "Bath Rugby",
+    "code": "BAT",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#0B2A5B",
+      "#000000"
+    ],
+    "strength": 89,
+    "budget": 220000,
+    "funds": 3200000
+  },
+  {
+    "id": "leicester",
+    "name": "Leicester Tigers",
+    "code": "LEC",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#0B5C3E",
+      "#E30613"
+    ],
+    "strength": 84,
+    "budget": 200000,
+    "funds": 2900000
+  },
+  {
+    "id": "bristol",
+    "name": "Bristol Bears",
+    "code": "BRI",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#0033A0",
+      "#E30613"
+    ],
+    "strength": 81,
+    "budget": 200000,
+    "funds": 2900000
+  },
+  {
+    "id": "saracens",
+    "name": "Saracens",
+    "code": "SAR",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#000000",
+      "#E30613"
+    ],
+    "strength": 82,
+    "budget": 215000,
+    "funds": 3100000
+  },
+  {
+    "id": "northampton",
+    "name": "Northampton Saints",
+    "code": "NOR",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#000000",
+      "#00A650"
+    ],
+    "strength": 83,
+    "budget": 210000,
+    "funds": 3000000
+  },
+  {
+    "id": "sale",
+    "name": "Sale Sharks",
+    "code": "SAL",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#0033A0",
+      "#FFFFFF"
+    ],
+    "strength": 79,
+    "budget": 190000,
+    "funds": 2700000
+  },
+  {
+    "id": "gloucester",
+    "name": "Gloucester Rugby",
+    "code": "GLO",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#E30613",
+      "#1B1B1B"
+    ],
+    "strength": 76,
+    "budget": 185000,
+    "funds": 2600000
+  },
+  {
+    "id": "harlequins",
+    "name": "Harlequins",
+    "code": "HAR",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#0B2A5B",
+      "#B5007C"
+    ],
+    "strength": 78,
+    "budget": 200000,
+    "funds": 2900000
+  },
+  {
+    "id": "exeter",
+    "name": "Exeter Chiefs",
+    "code": "EXE",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "strength": 72,
+    "budget": 170000,
+    "funds": 2500000
+  },
+  {
+    "id": "newcastle",
+    "name": "Newcastle Red Bulls",
+    "code": "NEW",
+    "league": "premiership",
+    "country": "England",
+    "colors": [
+      "#00205B",
+      "#DB0A40"
+    ],
+    "strength": 64,
+    "budget": 130000,
+    "funds": 1900000
+  },
+  {
+    "id": "toulouse",
+    "name": "Stade Toulousain",
+    "code": "TLS",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#E30613",
+      "#000000"
+    ],
+    "strength": 94,
+    "budget": 270000,
+    "funds": 3900000
+  },
+  {
+    "id": "bordeaux",
+    "name": "Union Bordeaux Begles",
+    "code": "UBB",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#7B1E28",
+      "#FFFFFF"
+    ],
+    "strength": 88,
+    "budget": 205000,
+    "funds": 2900000
+  },
+  {
+    "id": "la-rochelle",
+    "name": "Stade Rochelais",
+    "code": "LAR",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#F7C600",
+      "#000000"
+    ],
+    "strength": 85,
+    "budget": 205000,
+    "funds": 3000000
+  },
+  {
+    "id": "toulon",
+    "name": "RC Toulonnais",
+    "code": "TLN",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#E30613",
+      "#000000"
+    ],
+    "strength": 84,
+    "budget": 170000,
+    "funds": 2400000
+  },
+  {
+    "id": "racing92",
+    "name": "Racing 92",
+    "code": "R92",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#7BC4E8",
+      "#FFFFFF"
+    ],
+    "strength": 79,
+    "budget": 175000,
+    "funds": 2500000
+  },
+  {
+    "id": "stade-francais",
+    "name": "Stade Francais Paris",
+    "code": "SFP",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#E5A4CB",
+      "#0B2A5B"
+    ],
+    "strength": 77,
+    "budget": 160000,
+    "funds": 2300000
+  },
+  {
+    "id": "clermont",
+    "name": "ASM Clermont Auvergne",
+    "code": "CLE",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#F7C600",
+      "#0B2A5B"
+    ],
+    "strength": 78,
+    "budget": 175000,
+    "funds": 2600000
+  },
+  {
+    "id": "castres",
+    "name": "Castres Olympique",
+    "code": "CAS",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#0B2A5B",
+      "#F7C600"
+    ],
+    "strength": 74,
+    "budget": 150000,
+    "funds": 2200000
+  },
+  {
+    "id": "lyon",
+    "name": "Lyon OU",
+    "code": "LOU",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#E30613",
+      "#0B2A5B"
+    ],
+    "strength": 72,
+    "budget": 160000,
+    "funds": 2300000
+  },
+  {
+    "id": "pau",
+    "name": "Section Paloise",
+    "code": "PAU",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#00A650",
+      "#FFFFFF"
+    ],
+    "strength": 71,
+    "budget": 155000,
+    "funds": 2300000
+  },
+  {
+    "id": "bayonne",
+    "name": "Aviron Bayonnais",
+    "code": "BAY",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#0B2A5B",
+      "#FFFFFF"
+    ],
+    "strength": 73,
+    "budget": 140000,
+    "funds": 2000000
+  },
+  {
+    "id": "perpignan",
+    "name": "USA Perpignan",
+    "code": "PER",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#E30613",
+      "#F7C600"
+    ],
+    "strength": 63,
+    "budget": 120000,
+    "funds": 1700000
+  },
+  {
+    "id": "montpellier",
+    "name": "Montpellier Herault Rugby",
+    "code": "MHR",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#0B2A5B",
+      "#F7A800"
+    ],
+    "strength": 66,
+    "budget": 150000,
+    "funds": 2100000
+  },
+  {
+    "id": "montauban",
+    "name": "US Montauban",
+    "code": "USM",
+    "league": "top14",
+    "country": "France",
+    "colors": [
+      "#7B1E28",
+      "#000000"
+    ],
+    "strength": 55,
+    "budget": 95000,
+    "funds": 1300000
+  }
+]

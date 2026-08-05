@@ -9,6 +9,20 @@ export const leaguePointsSystemSchema = z.object({
   win: z.number().int().nonnegative(),
   draw: z.number().int().nonnegative(),
   loss: z.number().int().nonnegative(),
+  /**
+   * How the try bonus is earned. Not cosmetic - the two rules reward opposite
+   * things, and the Top 14 deliberately uses the second.
+   *
+   * `threshold`: score `tryBonusThreshold` tries or more, win or lose. Rewards
+   * attacking rugby on its own terms, and a beaten side can still take
+   * something home. Used by the URC and the Premiership (four tries).
+   *
+   * `difference`: outscore the opposition by `tryBonusThreshold` tries *and*
+   * win. Rewards dominance rather than volume, and gives a losing side nothing
+   * - which is exactly why the LNR adopted it, to stop a heavy defeat paying
+   * two bonus points.
+   */
+  tryBonusMode: z.enum(['threshold', 'difference']),
   tryBonusThreshold: z.number().int().positive(),
   tryBonusPoints: z.number().int().nonnegative(),
   losingBonusMargin: z.number().int().nonnegative(),
@@ -89,8 +103,18 @@ export const knockoutRoundSchema = z.object({
  * when the feeder stage completes.
  */
 export const knockoutStageSchema = z.object({
-  /** Clubs entering the bracket. Must equal `rounds[0].ties * 2`. */
+  /** Clubs entering the bracket, byes included. */
   qualifiers: z.number().int().positive(),
+  /**
+   * Top seeds that skip the first round and enter at the second.
+   *
+   * Not a rounding convenience - it is the shape of a real competition. The
+   * Top 14 qualifies six: third to sixth contest the barrages and the top two
+   * are held back to the semi-finals, which is the reward for finishing first
+   * or second. Without this the bracket would have to pretend the top two
+   * played a round they did not.
+   */
+  byes: z.number().int().nonnegative(),
   /**
    * `overall-rank` ranks every club in the competition into one list, which is
    * how a single-table league seeds its playoff. `group-position` ranks by
