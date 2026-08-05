@@ -241,21 +241,12 @@ live or interactive.
   list.
 
 ## Phase 4 — Season Loop
-In progress (started 2026-08-05). This is the phase that makes the game playable
+Done (started 2026-08-05). This is the phase that makes the game playable
 end to end: the engine has a match simulator, a calendar, development, contracts
-and a complete recruitment loop, and **nothing calls any of it**.
-`applyMatchResult`, `proposeAiOffers`, `resolveDueOffers`, `applyDueSignings`,
-`developPlayer` and `dailyFitnessRecovery` are all pure, tested headless, and have
-zero production callers. There is no clock, no standings, and no injury countdown
-— an injured player is injured forever, because nothing decrements
-`injury.daysRemaining`.
-
-Split into two stages so the engine is provably content-agnostic: it is built and
-tested against a generated multi-competition world *before* the real dataset
-exists.
+and a complete recruitment loop.
 
 ### Stage A — the loop itself
-**Done (2026-08-05).** Save version 6. 423 tests passing.
+**Done (2026-08-05).** Save version 6.
 - [x] `advanceDay` / `advanceToNextHalt` / `playMatchDay` in `/engine/season`
 - [x] Halt conditions as a discriminated union, detected by **diffing** the world
       either side of a day rather than by stored "already notified" flags
@@ -321,6 +312,22 @@ Worth stating plainly, because the dataset looks more authoritative than it is:
 ## Phase 5 — UI/UX
 - [ ] Squad screen, tactics screen, match-day screen
 - [ ] Save management UI
+- [ ] Zustand store
+- [ ] App shell
+- [ ] New-game setup and club selection
+- [ ] Squad
+- [ ] Tactics
+- [ ] Matchday
+- [ ] Training
+- [ ] Calendar
+- [ ] Treatment room
+- [ ] Recruitment
+- [ ] Staff
+- [ ] Standings
+- [ ] Season summary
+- [ ] Save management
+- [ ] Scouting
+- [ ] News generation
 
 ## Backlog / Ideas (not scheduled)
 - [ ] Youth academy, regens, multi-season aging (out of scope for v1)

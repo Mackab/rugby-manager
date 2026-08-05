@@ -85,7 +85,7 @@ FM-style three-zone shell:
 **Data table** (the most important component in the game)
 - Header row: `--surface-2`, labels 0.75rem muted, sortable columns show a direction glyph.
 - Rows: 36px tall (dense), zebra off, hover `--surface-2`, 1px `--line` rules between rows only.
-- Numeric columns right-aligned, tabular nums. Attribute values 1-20 rendered with a subtle 4-step color ramp (muted → text → positive tint at elite).
+- Numeric columns right-aligned, tabular nums. Attribute values 0-99 rendered with a subtle 4-step color ramp (muted → text → positive tint at elite).
 - Row click opens the entity (player/club); no inline expanding.
 
 **Player card**: hoop at top, name in Archivo, position badges, age/value/contract line, key attributes. Same component everywhere a player is summarized.
@@ -108,7 +108,8 @@ FM-style three-zone shell:
 
 - Name things by what the player controls: "Squad", "Transfers", "Scouting", not system terms.
 - One verb per button, same verb through the flow ("Make offer" → "Offer sent").
-- Errors state what happened and what to do: "Offer rejected - Leinster want at least a higher fee." No apologies, no vagueness.
+- Errors state what happened and what to do: "Offer rejected - he wants more
+  per week than you offered." No apologies, no vagueness.
 - Empty states point at the action: "No scout reports yet. Assign a scout to a region to start receiving them."
 - Numbers over adjectives wherever possible; this is a game about reading numbers.
 

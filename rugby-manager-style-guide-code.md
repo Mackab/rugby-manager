@@ -68,7 +68,7 @@ This rule exists so a full season can be simulated and tested from the command l
 
 - Files: `PascalCase.tsx` for components, `camelCase.ts` for everything else. One component per file.
 - Engine functions are verbs: `simulateMatch`, `advanceDay`, `resolveTransferWindow`. Selectors are `get*`/`select*`. Booleans are `is*`/`has*`/`can*`.
-- Rugby domain vocabulary is used precisely and consistently: `lineout`, `scrum`, `flyHalf`, `matchday23`. Position enum uses standard abbreviations (LH, HK, TH, L4, L5, FL, N8, SH, FH, W, IC, OC, FB).
+- Rugby domain vocabulary is used precisely and consistently: `lineout`, `scrum`, `flyHalf`, `matchday23`. Position enum uses standard abbreviations (LH, HK, TH, LO, OF, BF, N8, SH, FH, LW, RW, IC, OC, FB).
 - No magic numbers in the engine: tuning values (fatigue rates, injury probabilities, attribute weights) live in `/engine/config.ts` so balancing is one-file work.
 - Comments explain *why*, not *what*. Every engine module gets a top-of-file comment stating what real-world rugby behavior it models.
 

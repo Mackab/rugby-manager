@@ -57,6 +57,7 @@ Web-based, single package, no monorepo:
 - `pnpm test -- <name>` — run a single test file/pattern
 - `pnpm lint` — ESLint across the repo
 - `pnpm typecheck` — `tsc --noEmit`
+- `pnpm build:world`
 
 ## Architecture
 Repo structure (code style guide §2):
