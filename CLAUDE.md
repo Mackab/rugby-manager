@@ -98,8 +98,14 @@ real-world save timestamps); `Fixture.realDate` is an ISO **string**.
   `POSITION_ATTRIBUTE_WEIGHTS`. Those weights must sum to 1 per position —
   `assertWeightsNormalised()` checks it, and a test enforces it.
 - **Fitness and Energy are different things.** Fitness is persistent, 0-100,
-  on the player, and matches report a `fitnessDeltas` cost. Energy is in-match
-  only and is *never* written back to a player or a save.
+  on the player, and matches report a `fitnessDeltas` cost that
+  `applyMatchResult` writes back. Energy is in-match only and is *never*
+  written back to a player or a save — not to the result either, which is why
+  the energy tests read it through minutes played and substitutions instead.
+- **Low fitness penalties are slopes, not thresholds.** The energy drain and
+  the injury risk both taper linearly from full fitness
+  (`fitnessMultiplier` in `simulateMatch`). `FITNESS.unfitToStartThreshold` is
+  a *selection* rule only — it decides who can start, not how anyone performs.
 - **A player has one position; a teamsheet has 15 jerseys.** `SelectedPlayer`
   carries the shirt he was picked in, which is what ratings split the pack by.
 - **No transfer fees, no mid-contract transfers.** Recruitment is contract
@@ -123,19 +129,21 @@ Build order (code style guide §10): engine + data model → headless season sim
 passing tests → box-score match engine → transfers/scouting → UI screens →
 polish.
 
-**Current state.** The data model is on design brief v2 (save version 4).
+**Current state.** The data model is on design brief v2 (save version 5).
 Working: world loading and integrity checks, the seeded RNG, derived overall
 ratings, the calendar (real date ↔ game day, international windows, day
-arithmetic across season boundaries), the box-score match engine with
-Energy/Fitness/minutes/injury durations, player development and training, wages,
-contracts (players *and* staff), and the whole recruitment loop — negotiation
-with a club-set response deadline, willingness to move, AI clubs competing for
-the same targets, and pre-contracts becoming signings. `createNewGame()`
-generates contracts at kickoff.
+arithmetic across season boundaries), the box-score match engine with tactics,
+Energy/Fitness/minutes/injury durations and automatic substitutions, applying a
+result back to the world (`applyMatchResult`), player development and training,
+wages, contracts (players *and* staff), and the whole recruitment loop —
+negotiation with a club-set response deadline, willingness to move, AI clubs
+competing for the same targets, and pre-contracts becoming signings.
+`createNewGame()` generates contracts at kickoff.
 
 Not built: the day-by-day advance loop and halt conditions, league tables,
-applying match results to the world, tactics wired into match outcomes,
 scouting behaviour, news generation, and the entire UI and state layer.
+`applyMatchResult` is written and tested but, like the three market functions
+below, nothing calls it — that wiring is the day loop's job.
 
 The three market functions the day loop will call are written, pure and tested
 headless, but **nothing calls them yet**: `proposeAiOffers` (AI clubs open
@@ -163,10 +171,17 @@ moves happen at contract expiry for no fee.
   rolled alongside it, so the two can never disagree and the post-match event
   list is real rather than reconstructed. Do not collapse the engine to "just
   final numbers".
-- Tactics counter each other through a matchup matrix
-  (`ATTACK_VS_DEFENCE`, `BREAKDOWN_VS_ATTACK`, `GAMEPLAN_EFFECTS` in
-  `config.ts`), never as flat bonuses. The matrix exists but **is not yet wired
-  into `simulateMatch`** — that is the next piece of match-engine work.
+- Tactics counter each other through a matchup matrix, never as flat bonuses.
+  Every coefficient lives in the single `TACTICS` block in `config.ts`;
+  `tacticalMultipliers` in `/engine/match/tactics.ts` combines them and
+  `simulateMatch` applies them as multipliers on probabilities the ratings have
+  already decided — so no extra RNG draw, and tactics never determine an
+  outcome. Every row *and* column of `TACTICS.attackVsDefence` must average
+  1.00 (`assertMatrixBalanced`), or some option becomes a free win.
+- Gameplan is the odd axis out: it buys variance and indiscipline, not an edge,
+  through a form multiplier drawn **once per side per match**. Do not move that
+  draw inside the possession loop — sixty independent jitters average out and
+  leave the spread of final scores almost unchanged, which defeats the point.
 - See ROADMAP.md "Match Engine" section for current design status.
 
 ## Gotchas / decisions

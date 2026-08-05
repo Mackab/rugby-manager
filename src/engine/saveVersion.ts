@@ -13,4 +13,7 @@
 //   4 - recruitment: response time became a negotiation term
 //       (`responseDeadlineDays`), offers carry the target's own `decisionDate`,
 //       and a signed offer is a terminal status rather than a deleted row
-export const CURRENT_SAVE_VERSION = 4;
+//   5 - tactics wired into the match engine: a `MatchResult` records the
+//       `TacticSet` each side played, which is otherwise unrecoverable for an
+//       AI club that chose its own inside the simulation
+export const CURRENT_SAVE_VERSION = 5;

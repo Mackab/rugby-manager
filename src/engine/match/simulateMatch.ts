@@ -13,17 +13,34 @@
 // injury brings a replacement off the bench. A side playing short has its
 // ratings scaled down accordingly, so cards and injuries cost something.
 //
+// Both sides set four tactical instructions, and they counter each other in a
+// matchup matrix rather than as flat bonuses (see ./tactics.ts): the matrix
+// multiplies probabilities the ratings have already decided, so tactics shift
+// expected outcomes without ever determining them. Gameplan is the odd axis
+// out - it buys variance and indiscipline rather than an edge, through a form
+// multiplier drawn once per side before kickoff.
+//
 // Two separate condition systems (design brief v2):
 //   - Energy runs down across the 80 minutes and degrades what a side can do.
-//     It is in-match only and is never written back to the player.
+//     It is in-match only and is never written back to the player. From around
+//     the hour the bench empties, tiredest man first.
 //   - Fitness is the persistent one. The match reports what it cost each
-//     player as a delta; applying it is season-loop work.
+//     player as a delta; `applyMatchResult` writes it back.
 //
 // All randomness comes from the injected Rng: same fixture + same world +
 // same seed produces the same match, every time (code style guide §5).
-import { ENERGY, FITNESS, INJURY, MATCH, MATCH_PHASE_CHECKPOINTS, PLAYER_MATCH_RATING, SCORING } from '../config';
+import {
+  ENERGY,
+  FITNESS,
+  INJURY,
+  MATCH,
+  MATCH_PHASE_CHECKPOINTS,
+  PLAYER_MATCH_RATING,
+  SCORING,
+  SUBSTITUTION,
+} from '../config';
 import { isForwardPosition } from '../people/overall';
-import { pickWeighted, randomChance, randomInt, type Rng } from '../rng';
+import { pickWeighted, randomChance, randomInt, randomNormal, type Rng } from '../rng';
 import type {
   Club,
   Fixture,
@@ -35,9 +52,11 @@ import type {
   MatchResultId,
   Player,
   PlayerId,
+  TacticSet,
   TeamMatchStats,
   WorldState,
 } from '../types';
+import { chooseAiTactics } from './aiTactics';
 import {
   backAttribute,
   calculateTeamRatings,
@@ -46,6 +65,7 @@ import {
   type TeamRatings,
 } from './ratings';
 import { selectMatchdaySquad, type SelectedPlayer } from './selection';
+import { tacticalMultipliers, type TacticalMultipliers } from './tactics';
 
 type Side = 'home' | 'away';
 
@@ -55,6 +75,13 @@ export interface MatchOptions {
   awayCaptainId?: PlayerId;
   /** Players away with their union, or otherwise unavailable. */
   unavailablePlayerIds?: readonly PlayerId[];
+  /**
+   * What each side sets. Omit for a club with no manager behind it and
+   * `chooseAiTactics` picks from its squad profile, so an AI-versus-AI fixture
+   * needs nothing from the caller.
+   */
+  homeTactics?: TacticSet;
+  awayTactics?: TacticSet;
 }
 
 interface SinBinEntry {
@@ -80,10 +107,32 @@ interface TeamState {
   energy: Map<PlayerId, number>;
   minutes: Map<PlayerId, number>;
   captainId: PlayerId | undefined;
+  /** Rating points the venue is worth, added on top of the XV's own. */
+  homeBoost: number;
+  /**
+   * The current XV's ratings, venue included. Recomputed whenever the players
+   * on the field change - a frozen set would mean a replacement inherited the
+   * quality of the man he came on for, which makes every substitution free and
+   * turns a weak bench into an asset.
+   */
   baseRatings: TeamRatings;
   stats: TeamMatchStats;
   score: number;
+  /** Replacements made for fatigue. Injury cover is not counted here. */
+  substitutionsMade: number;
+  tactics: TacticSet;
+  multipliers: TacticalMultipliers;
+  /**
+   * How well this side is playing today, as a multiplier around 1. Drawn once
+   * before kickoff from the gameplan's spread - this is what makes two
+   * identical sides with identical tactics produce genuinely different matches
+   * rather than the same one with noise on top.
+   */
+  form: number;
 }
+
+/** A team before its tactics are known - the AI picks them from its ratings. */
+type TeamCore = Omit<TeamState, 'tactics' | 'multipliers' | 'form'>;
 
 function emptyStats(): TeamMatchStats {
   return {
@@ -116,43 +165,81 @@ function scaleByRatings(base: number, attacking: number, defending: number): num
   return clamp(base * (1 + MATCH.ratingInfluence * edge), 0, 1);
 }
 
-/** Place-kicking success, centred on the base rate for an average kicker. */
-function kickSuccessProbability(base: number, kicker: Player | undefined): number {
+/**
+ * Place-kicking success, centred on the base rate for an average kicker and
+ * discounted by how much is left in his legs - a fly-half kicking for the
+ * corner in the 78th minute is not the same kicker who started.
+ */
+function kickSuccessProbability(base: number, kicker: Player | undefined, condition: number): number {
   if (!kicker) {
     return base;
   }
   // 50/99 is an average kicker; each point either side moves the chance.
-  const skill = backAttribute(kicker, 'kicking');
+  const skill = backAttribute(kicker, 'kicking') * condition;
   return clamp(base + (skill - 50) * MATCH.kickingSkillInfluence, 0.05, 0.98);
+}
+
+/**
+ * Scales a penalty by how far below full fitness a player is: 1 at 100
+ * fitness, `atZero` at 0, straight line between.
+ *
+ * Used for both the energy drain and the injury risk, and linear on purpose.
+ * A threshold would make conditioning a pass/fail check - fine at 36, doomed
+ * at 35 - when what the brief describes is a player getting steadily easier to
+ * run into the ground.
+ */
+function fitnessMultiplier(player: Player, atZero: number): number {
+  return 1 + (atZero - 1) * (1 - clamp(player.fitness, 0, 100) / 100);
 }
 
 /**
  * How much of a player's ability is actually available right now. Energy runs
  * down within the match; fitness is what he brought into it. Both bite.
  */
-function conditionFactor(team: TeamState, selected: SelectedPlayer): number {
-  const energy = team.energy.get(selected.player.id) ?? ENERGY.startingEnergy;
+function playerCondition(team: TeamState, player: Player): number {
+  const energy = team.energy.get(player.id) ?? ENERGY.startingEnergy;
   const energyPenalty = ENERGY.maxAttributePenalty * (1 - energy / 100);
-  const fitnessPenalty = FITNESS.maxAttributePenalty * (1 - selected.player.fitness / 100);
+  const fitnessPenalty = FITNESS.maxAttributePenalty * (1 - player.fitness / 100);
   return clamp(1 - energyPenalty - fitnessPenalty, 0.3, 1);
 }
 
-/** Ratings as they stand right now: fewer bodies, and tireder ones. */
+/** Mean condition across everyone currently on the field. */
+function teamCondition(team: TeamState): number {
+  if (team.onField.length === 0) {
+    return 1;
+  }
+  return (
+    team.onField.reduce((total, { player }) => total + playerCondition(team, player), 0) /
+    team.onField.length
+  );
+}
+
+/**
+ * Ratings as they stand right now: fewer bodies, tireder ones, whatever form
+ * the side turned up in, and the price of its own breakdown choice.
+ *
+ * Form deliberately does not touch discipline. It is a performance multiplier,
+ * and letting it also buy a side out of penalties would mean a good day made
+ * you both better and better-behaved. Condition does touch it, because tired
+ * players concede penalties - that is the mechanic the energy model is for.
+ */
 function currentRatings(team: TeamState): TeamRatings {
   const scaled = scaleRatingsForNumbers(team.baseRatings, team.onField.length);
   if (team.onField.length === 0) {
     return scaled;
   }
 
-  const condition =
-    team.onField.reduce((total, selected) => total + conditionFactor(team, selected), 0) /
-    team.onField.length;
+  const condition = teamCondition(team);
+  const performance = condition * team.form;
 
   return {
     ...scaled,
-    attack: scaled.attack * condition,
-    defence: scaled.defence * condition,
-    setPiece: scaled.setPiece * condition,
+    attack: scaled.attack * performance,
+    // Counter-rucking commits forwards to the ruck, and they are not in the
+    // defensive line while they are there.
+    defence: scaled.defence * performance * team.multipliers.defenceDrag,
+    setPiece: scaled.setPiece * performance,
+    discipline: scaled.discipline * condition,
   };
 }
 
@@ -181,8 +268,12 @@ function pickOffender(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPla
 }
 
 function pickInjuryVictim(rng: Rng, onField: readonly SelectedPlayer[]): SelectedPlayer {
-  // Forwards take far more contact, so they pick up more knocks.
-  return pickWeighted(rng, onField, ({ position }) => (isForwardPosition(position) ? 2 : 1));
+  return pickWeighted(rng, onField, ({ player, position }) => {
+    // Forwards take far more contact, so they pick up more knocks - and a
+    // player carrying poor fitness into a match is the one who breaks down.
+    const contact = isForwardPosition(position) ? 2 : 1;
+    return contact * fitnessMultiplier(player, INJURY.riskMultiplierAtZeroFitness);
+  });
 }
 
 function buildTeam(
@@ -190,11 +281,10 @@ function buildTeam(
   world: WorldState,
   isHome: boolean,
   options: MatchOptions,
-): TeamState {
+): TeamCore {
   const { starters, bench } = selectMatchdaySquad(club, world, {
     unavailablePlayerIds: options.unavailablePlayerIds,
   });
-  const ratings = calculateTeamRatings(starters);
   const homeBoost = isHome ? MATCH.homeAdvantage : 0;
 
   const energy = new Map<PlayerId, number>();
@@ -202,7 +292,7 @@ function buildTeam(
     energy.set(player.id, ENERGY.startingEnergy);
   }
 
-  return {
+  const core: TeamCore = {
     club,
     selected: starters,
     onField: [...starters],
@@ -213,14 +303,50 @@ function buildTeam(
     energy,
     minutes: new Map(),
     captainId: isHome ? options.homeCaptainId : options.awayCaptainId,
-    baseRatings: {
-      ...ratings,
-      attack: ratings.attack + homeBoost,
-      defence: ratings.defence + homeBoost,
-      setPiece: ratings.setPiece + homeBoost,
-    },
+    homeBoost,
+    baseRatings: ratingsForField(starters, homeBoost),
     stats: emptyStats(),
     score: 0,
+    substitutionsMade: 0,
+  };
+  return core;
+}
+
+/** The ratings of whoever is currently on the field, plus the venue. */
+function ratingsForField(onField: readonly SelectedPlayer[], homeBoost: number): TeamRatings {
+  const ratings = calculateTeamRatings(onField);
+  return {
+    ...ratings,
+    attack: ratings.attack + homeBoost,
+    defence: ratings.defence + homeBoost,
+    setPiece: ratings.setPiece + homeBoost,
+  };
+}
+
+/**
+ * Re-reads the ratings from who is actually playing. Called by every mutator
+ * that changes the XV, so the two cannot drift apart - if they did, a side
+ * would keep the quality of players who had left the field.
+ */
+function refreshRatings(team: Pick<TeamState, 'onField' | 'homeBoost'> & { baseRatings: TeamRatings }): void {
+  team.baseRatings = ratingsForField(team.onField, team.homeBoost);
+}
+
+/**
+ * Locks in a side's tactics and rolls the form it turned up in.
+ *
+ * The form draw is normal rather than uniform and is taken once, here, rather
+ * than per possession: sixty independent per-possession jitters would average
+ * out and leave the spread of final scores almost untouched, which is the one
+ * thing the gameplan axis exists to move.
+ */
+function withTactics(core: TeamCore, mine: TacticSet, theirs: TacticSet, rng: Rng): TeamState {
+  const multipliers = tacticalMultipliers(mine, theirs);
+  return {
+    ...core,
+    tactics: mine,
+    multipliers,
+    form: clamp(randomNormal(rng, 1, multipliers.formSpread), 0.7, 1.3),
   };
 }
 
@@ -252,10 +378,10 @@ function advanceTimeOnField(team: TeamState, minutesElapsed: number, totalPosses
 
     team.minutes.set(player.id, (team.minutes.get(player.id) ?? 0) + minutesElapsed);
 
-    // Stamina offsets the drain; poor fitness accelerates it.
+    // Stamina offsets the drain; poor fitness accelerates it, on a slope
+    // rather than a threshold.
     const staminaRelief = 1 - ENERGY.staminaOffset * (player.attributes.stamina / 99);
-    const fitnessPenalty =
-      player.fitness <= FITNESS.unfitToStartThreshold ? ENERGY.lowFitnessDrainMultiplier : 1;
+    const fitnessPenalty = fitnessMultiplier(player, ENERGY.drainMultiplierAtZeroFitness);
     const captainRelief =
       player.id === team.captainId ? ENERGY.captainDrainMultiplier : 1;
 
@@ -275,6 +401,7 @@ function releaseFromSinBin(team: TeamState, minute: number): void {
   for (const entry of returning) {
     team.onField.push(entry.selected);
   }
+  refreshRatings(team);
 }
 
 function removeFromField(team: TeamState, playerId: PlayerId): SelectedPlayer | undefined {
@@ -282,7 +409,96 @@ function removeFromField(team: TeamState, playerId: PlayerId): SelectedPlayer | 
   if (index < 0) {
     return undefined;
   }
-  return (team.onField.splice(index, 1) as [SelectedPlayer])[0];
+  const removed = (team.onField.splice(index, 1) as [SelectedPlayer])[0];
+  refreshRatings(team);
+  return removed;
+}
+
+/**
+ * Brings the best available replacement on in a departing player's jersey.
+ *
+ * Cover is taken by position first, then from the same unit, then from whoever
+ * is left rather than leaving the side short. Position before unit matters: a
+ * bench is picked 5-3 and ordered HK, PR, PR, LO, FL, so taking the first
+ * forward available would put the reserve hooker into the first forward shirt
+ * to come free and burn specialist front-row cover on a second row.
+ */
+function bringOnReplacement(
+  team: TeamState,
+  departing: SelectedPlayer,
+  minute: number,
+  events: MatchEvent[],
+): SelectedPlayer | undefined {
+  const wantForward = isForwardPosition(departing.position);
+  const byPosition = team.bench.findIndex((s) => s.position === departing.position);
+  const byUnit = team.bench.findIndex((s) => isForwardPosition(s.position) === wantForward);
+  const index = byPosition >= 0 ? byPosition : byUnit >= 0 ? byUnit : 0;
+
+  const [replacement] = team.bench.splice(index, 1) as (SelectedPlayer | undefined)[];
+  if (!replacement) {
+    return undefined;
+  }
+
+  const arriving: SelectedPlayer = { player: replacement.player, position: departing.position };
+  team.onField.push(arriving);
+  team.appeared.push(arriving);
+  refreshRatings(team);
+  events.push({
+    type: 'substitution',
+    minute,
+    teamClubId: team.club.id,
+    playerOffId: departing.player.id,
+    playerOnId: replacement.player.id,
+  });
+  return arriving;
+}
+
+/**
+ * Runs the bench the way a coach would: from around the hour, the man with
+ * least left in his legs comes off.
+ *
+ * The manager never makes this call - the brief rules out intervening in a
+ * live match, not substitutions themselves. Without it the energy model has
+ * nowhere to land, a matchday 23 is really a 15, and naming a strong bench
+ * buys nothing.
+ */
+function maybeSubstitute(rng: Rng, team: TeamState, minute: number, events: MatchEvent[]): void {
+  if (
+    minute < SUBSTITUTION.windowOpensMinute ||
+    team.substitutionsMade >= SUBSTITUTION.maxPerSide ||
+    team.bench.length === 0
+  ) {
+    return;
+  }
+
+  let tiredest: SelectedPlayer | undefined;
+  let lowestEnergy: number = SUBSTITUTION.energyThreshold;
+  for (const selected of team.onField) {
+    const energy = team.energy.get(selected.player.id) ?? ENERGY.startingEnergy;
+    if (energy < lowestEnergy) {
+      tiredest = selected;
+      lowestEnergy = energy;
+    }
+  }
+
+  // Checked before rolling so a side with nobody tired enough doesn't burn a
+  // draw, which would make the RNG stream depend on how fresh the XV happened
+  // to be.
+  if (!tiredest || !randomChance(rng, SUBSTITUTION.chancePerPossession)) {
+    return;
+  }
+
+  removeFromField(team, tiredest.player.id);
+  if (bringOnReplacement(team, tiredest, minute, events)) {
+    team.substitutionsMade++;
+  } else {
+    // Unreachable - the bench was checked non-empty above and nothing since
+    // could have emptied it. Kept because the alternative to handling it is
+    // asserting it away, and a side quietly playing fourteen for the last
+    // twenty minutes is a bug that would never announce itself.
+    team.onField.push(tiredest);
+    refreshRatings(team);
+  }
 }
 
 export function simulateMatch(
@@ -297,8 +513,26 @@ export function simulateMatch(
     throw new Error(`Fixture ${fixture.id} references a club missing from the world`);
   }
 
-  const home = buildTeam(homeClub, world, true, options);
-  const away = buildTeam(awayClub, world, false, options);
+  const homeCore = buildTeam(homeClub, world, true, options);
+  const awayCore = buildTeam(awayClub, world, false, options);
+
+  // Both sides commit before kickoff and neither sees the other's sheet, so
+  // the AI picks from its own squad profile. Resolved home-then-away, and the
+  // form draws taken in the same order, to keep the RNG stream reproducible.
+  //
+  // Read from the XV alone, deliberately not from `baseRatings`, which has the
+  // venue folded into it. Home advantage lands on attack, defence and set
+  // piece but not on kicking or discipline, so a side reading its boosted
+  // ratings sees a mismatch that is really just the fixture list: the home
+  // team concludes it cannot kick and is a runaway favourite, the away team
+  // concludes the opposite, and both do it whoever they are playing.
+  const homeShape = calculateTeamRatings(homeCore.selected);
+  const awayShape = calculateTeamRatings(awayCore.selected);
+  const homeTactics = options.homeTactics ?? chooseAiTactics(homeShape, awayShape, rng);
+  const awayTactics = options.awayTactics ?? chooseAiTactics(awayShape, homeShape, rng);
+
+  const home = withTactics(homeCore, homeTactics, awayTactics, rng);
+  const away = withTactics(awayCore, awayTactics, homeTactics, rng);
   const teams: Record<Side, TeamState> = { home, away };
 
   const events: MatchEvent[] = [];
@@ -331,6 +565,8 @@ export function simulateMatch(
     releaseFromSinBin(away, minute);
     advanceTimeOnField(home, minutesPerPossession, totalPossessions);
     advanceTimeOnField(away, minutesPerPossession, totalPossessions);
+    maybeSubstitute(rng, home, minute, events);
+    maybeSubstitute(rng, away, minute, events);
 
     const side: Side = randomChance(rng, homePossessionShare(home, away)) ? 'home' : 'away';
     const attacking = teams[side];
@@ -367,6 +603,7 @@ export function simulateMatch(
     home: home.stats,
     away: away.stats,
     events,
+    tactics: { home: home.tactics, away: away.tactics },
     playerRatings: buildPlayerRatings([home, away], {
       tryScorers,
       successfulKicks,
@@ -399,24 +636,30 @@ function resolvePossession(context: PossessionContext): void {
   const attackRatings = currentRatings(attacking);
   const defenceRatings = currentRatings(defending);
 
-  if (
-    randomChance(
-      rng,
-      scaleByRatings(MATCH.baseTryProbability, attackRatings.attack, defenceRatings.defence),
-    )
-  ) {
+  // The matrix multiplies a probability that ratings have already decided, so
+  // tactics shift expected outcomes without ever determining them - and no
+  // extra draw is taken, which keeps the RNG stream tied to events rather than
+  // to how the two sides happened to set up.
+  const tryChance = clamp(
+    scaleByRatings(MATCH.baseTryProbability, attackRatings.attack, defenceRatings.defence) *
+      attacking.multipliers.scoring,
+    0,
+    1,
+  );
+  const penaltyChance = clamp(
+    scaleByRatings(
+      MATCH.basePenaltyWonProbability,
+      attackRatings.attack,
+      // A poorly disciplined defence concedes more penalties.
+      defenceRatings.discipline,
+    ) * attacking.multipliers.penaltyWon,
+    0,
+    1,
+  );
+
+  if (randomChance(rng, tryChance)) {
     scoreTry(context);
-  } else if (
-    randomChance(
-      rng,
-      scaleByRatings(
-        MATCH.basePenaltyWonProbability,
-        attackRatings.attack,
-        // A poorly disciplined defence concedes more penalties.
-        defenceRatings.discipline,
-      ),
-    )
-  ) {
+  } else if (randomChance(rng, penaltyChance)) {
     attemptPenalty(context);
   } else if (randomChance(rng, MATCH.baseDropGoalProbability)) {
     attemptDropGoal(context);
@@ -447,7 +690,11 @@ function scoreTry(context: PossessionContext): void {
   }
   const successful = randomChance(
     rng,
-    kickSuccessProbability(MATCH.conversionBaseProbability, kicker),
+    kickSuccessProbability(
+      MATCH.conversionBaseProbability,
+      kicker,
+      playerCondition(attacking, kicker),
+    ),
   );
   if (successful) {
     attacking.stats.conversions++;
@@ -473,7 +720,11 @@ function attemptPenalty(context: PossessionContext): void {
 
   const successful = randomChance(
     rng,
-    kickSuccessProbability(MATCH.penaltyGoalBaseProbability, kicker),
+    kickSuccessProbability(
+      MATCH.penaltyGoalBaseProbability,
+      kicker,
+      playerCondition(attacking, kicker),
+    ),
   );
   if (successful) {
     attacking.stats.penaltyGoals++;
@@ -492,7 +743,17 @@ function attemptPenalty(context: PossessionContext): void {
 function attemptDropGoal(context: PossessionContext): void {
   const { rng, minute, attacking, events, successfulKicks } = context;
   const kicker = currentGoalKicker(attacking);
-  if (!kicker || !randomChance(rng, kickSuccessProbability(MATCH.dropGoalBaseProbability, kicker))) {
+  if (
+    !kicker ||
+    !randomChance(
+      rng,
+      kickSuccessProbability(
+        MATCH.dropGoalBaseProbability,
+        kicker,
+        playerCondition(attacking, kicker),
+      ),
+    )
+  ) {
     return;
   }
 
@@ -510,10 +771,17 @@ function maybeCard(context: PossessionContext): void {
 
   // Cards are conceded by the defending side, and worse discipline means more
   // of them: at influence 1.5 a rating of 99 halves the base rate and a
-  // rating of 0 doubles it.
+  // rating of 0 doubles it. Read from current ratings rather than the base
+  // ones, so a side that has run itself into the ground starts giving away
+  // what it was keeping hold of at half time.
   const disciplineFactor =
-    1 + MATCH.disciplineInfluence * (0.5 - defending.baseRatings.discipline / 100);
-  if (!randomChance(rng, MATCH.baseCardProbabilityPerPossession * Math.max(0, disciplineFactor))) {
+    1 + MATCH.disciplineInfluence * (0.5 - currentRatings(defending).discipline / 100);
+  const cardChance =
+    MATCH.baseCardProbabilityPerPossession *
+    Math.max(0, disciplineFactor) *
+    // Jackalling and an aggressive gameplan both cost you here.
+    defending.multipliers.cardRisk;
+  if (!randomChance(rng, clamp(cardChance, 0, 1))) {
     return;
   }
 
@@ -561,9 +829,18 @@ function maybeInjury(context: PossessionContext): void {
     }
 
     // INJURY.baseMatchInjuryProbability is a per-player, per-match chance, so
-    // spread it across the possessions a side is involved in to get the odds
-    // that *someone* on this team goes down during this one.
-    const teamInjuriesPerMatch = INJURY.baseMatchInjuryProbability * team.onField.length;
+    // sum it across the XV and spread it over the possessions a side is
+    // involved in to get the odds that *someone* here goes down during this
+    // one. Summed rather than multiplied by the headcount because the players
+    // do not all carry the same risk: a squad running on fumes breaks down
+    // more often, which is what makes rotation worth doing.
+    const teamInjuriesPerMatch = team.onField.reduce(
+      (total, { player }) =>
+        total +
+        INJURY.baseMatchInjuryProbability *
+          fitnessMultiplier(player, INJURY.riskMultiplierAtZeroFitness),
+      0,
+    );
     const perPossession = teamInjuriesPerMatch / (MATCH.possessionsPerTeam * 2);
     if (!randomChance(rng, perPossession)) {
       continue;
@@ -589,21 +866,9 @@ function maybeInjury(context: PossessionContext): void {
     });
 
     removeFromField(team, victim.player.id);
-
-    // Bring on cover if there is any; otherwise the side plays short.
-    const replacement = team.bench.shift();
-    if (replacement) {
-      const arriving: SelectedPlayer = { player: replacement.player, position: victim.position };
-      team.onField.push(arriving);
-      team.appeared.push(arriving);
-      events.push({
-        type: 'substitution',
-        minute,
-        teamClubId: team.club.id,
-        playerOffId: victim.player.id,
-        playerOnId: replacement.player.id,
-      });
-    }
+    // Bring on cover if there is any; otherwise the side plays short. Forced
+    // changes do not count against the fatigue substitution budget.
+    bringOnReplacement(team, victim, minute, events);
   }
 }
 
@@ -672,22 +937,34 @@ function applyPossessionStats(
   const kickingEdge =
     (home.baseRatings.tacticalKicking - away.baseRatings.tacticalKicking) *
     MATCH.territoryKickingInfluence;
-  const homeTerritory = clamp(homePercent + kickingEdge, 5, 95);
+  // What each side was *trying* to do with the ball. Without this the four
+  // attack options are invisible in the only report the manager ever reads.
+  const tacticalEdge = home.multipliers.territoryShift - away.multipliers.territoryShift;
+  const homeTerritory = clamp(homePercent + kickingEdge + tacticalEdge, 5, 95);
   home.stats.territoryPercent = round1(homeTerritory);
   away.stats.territoryPercent = round1(100 - homeTerritory);
 }
 
 /**
  * Set pieces don't drive scoring in this model, but the box score reports
- * them, so they're rolled from the two packs' set-piece ratings.
+ * them, so they're rolled from the two packs' set-piece ratings - and from how
+ * much each side wanted to play there, since a team built around its set piece
+ * should visibly have more of them than one throwing it wide.
  */
 function simulateSetPieces(rng: Rng, home: TeamState, away: TeamState): void {
   for (const [team, opponent] of [
     [home, away],
     [away, home],
   ] as const) {
-    const scrums = randomInt(rng, 5, 12);
-    const lineouts = randomInt(rng, 8, 18);
+    const volume = team.multipliers.setPieceVolume;
+    const scrums = Math.max(
+      1,
+      Math.round(randomInt(rng, MATCH.minScrumsPerSide, MATCH.maxScrumsPerSide) * volume),
+    );
+    const lineouts = Math.max(
+      1,
+      Math.round(randomInt(rng, MATCH.minLineoutsPerSide, MATCH.maxLineoutsPerSide) * volume),
+    );
     const successRate = clamp(
       0.85 + (team.baseRatings.setPiece - opponent.baseRatings.setPiece) / 400,
       0.5,

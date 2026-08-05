@@ -13,6 +13,26 @@ export function randomChance(rng: Rng, probability: number): boolean {
 }
 
 /**
+ * A draw from a normal distribution, via Box-Muller.
+ *
+ * Everything else here samples uniformly, which is right for "did this happen",
+ * but wrong for "how good was this side today" - a bell is what makes middling
+ * form common and an outlier performance rare.
+ *
+ * Consumes exactly two draws, every time. Box-Muller produces a second normal
+ * value for free and the usual trick is to cache it for the next call, but
+ * that is deliberately not done here: a cache would make the result depend on
+ * how many times the function had been called before, which is precisely the
+ * hidden state the seeded-RNG rule exists to keep out (code style guide §5).
+ */
+export function randomNormal(rng: Rng, mean: number, stdDev: number): number {
+  // rng() can return 0, and log(0) is -Infinity, so nudge it off the floor.
+  const u = 1 - rng();
+  const v = rng();
+  return mean + stdDev * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/**
  * Picks one element with probability proportional to its weight. Items with
  * zero or negative weight are never chosen; if every weight is zero the pick
  * falls back to uniform.

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../../src/data/loadWorld';
-import { FITNESS, MATCH, MATCH_PHASE_CHECKPOINTS, SCORING } from '../../src/engine/config';
+import {
+  FITNESS,
+  MATCH,
+  MATCH_PHASE_CHECKPOINTS,
+  SCORING,
+  SUBSTITUTION,
+} from '../../src/engine/config';
 import {
   calculateTeamRatings,
   scaleRatingsForNumbers,
@@ -420,59 +426,274 @@ describe('simulateMatch', () => {
   });
 });
 
+// Energy is in-match only and is deliberately never exposed on the result, so
+// everything here reads it through what it actually changes: how long a player
+// lasts, and who ends up on the field.
+describe('Energy over the eighty minutes', () => {
+  const club = world.clubs[fixture.homeClubId]!;
+  const starter = selectMatchdaySquad(club, world).starters[3]!.player;
+
+  function meanMinutes(state: WorldState, playerId: PlayerId, options = {}, runs = 60): number {
+    let total = 0;
+    for (let seed = 0; seed < runs; seed++) {
+      total += simulateMatch(fixture, state, createRng(seed), options).minutesPlayed[playerId] ?? 0;
+    }
+    return total / runs;
+  }
+
+  function withFitness(playerId: PlayerId, fitness: number): WorldState {
+    return {
+      ...world,
+      players: {
+        ...world.players,
+        [playerId]: { ...world.players[playerId]!, fitness },
+      } as WorldState['players'],
+    };
+  }
+
+  it('empties the bench, so a matchday 23 is not really a 15', () => {
+    const result = simulate(4);
+    const played = Object.values(result.minutesPlayed).filter((m) => (m ?? 0) > 0).length;
+    // Fifteen a side start; anything above thirty means replacements got on.
+    expect(played).toBeGreaterThan(30);
+  });
+
+  it('makes replacements only from around the hour, unless someone goes down', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const result = simulate(seed);
+      for (const event of result.events) {
+        if (event.type !== 'substitution' || event.minute >= SUBSTITUTION.windowOpensMinute) {
+          continue;
+        }
+        // An early change has to be a forced one.
+        const forced = result.events.some(
+          (e) =>
+            e.type === 'injury' &&
+            e.minute === event.minute &&
+            e.teamClubId === event.teamClubId,
+        );
+        expect(forced, `substitution at ${event.minute}' with no injury`).toBe(true);
+      }
+    }
+  });
+
+  it('takes a badly conditioned player off sooner than a fresh one', () => {
+    const fresh = meanMinutes(withFitness(starter.id, 98), starter.id);
+    const jaded = meanMinutes(withFitness(starter.id, 40), starter.id);
+    expect(jaded).toBeLessThan(fresh);
+  });
+
+  it('keeps the captain on the field longer, because he drains more slowly', () => {
+    const asCaptain = meanMinutes(world, starter.id, { homeCaptainId: starter.id });
+    const asAnyone = meanMinutes(world, starter.id);
+    expect(asCaptain).toBeGreaterThan(asAnyone);
+  });
+
+  it('breaks down a jaded squad more often than a fresh one', () => {
+    const jadedWorld: WorldState = {
+      ...world,
+      players: Object.fromEntries(
+        Object.entries(world.players).map(([id, player]) => [
+          id,
+          { ...player!, fitness: Math.max(36, FITNESS.unfitToStartThreshold + 1) },
+        ]),
+      ) as WorldState['players'],
+    };
+    const freshWorld: WorldState = {
+      ...world,
+      players: Object.fromEntries(
+        Object.entries(world.players).map(([id, player]) => [id, { ...player!, fitness: 100 }]),
+      ) as WorldState['players'],
+    };
+
+    const count = (state: WorldState) => {
+      let total = 0;
+      for (let seed = 0; seed < 400; seed++) {
+        total += simulateMatch(fixture, state, createRng(seed)).injuriesGenerated.length;
+      }
+      return total / 400;
+    };
+
+    expect(count(jadedWorld)).toBeGreaterThan(count(freshWorld));
+  });
+
+  it('makes a weak bench cost something, so naming a strong 23 matters', () => {
+    // Ratings are re-read from whoever is on the field. Were they frozen at
+    // kickoff, a replacement would inherit the quality of the man he came on
+    // for while bringing fresh legs - every substitution a free win, and the
+    // best bench in the league worth exactly as much as the worst.
+    const starterIds = new Set(
+      selectMatchdaySquad(club, world).starters.map((s) => s.player.id),
+    );
+    const inSquad = new Set<PlayerId>(club.squadPlayerIds);
+
+    const withWeakerReserves = (drop: number): WorldState => ({
+      ...world,
+      players: Object.fromEntries(
+        Object.entries(world.players).map(([id, player]) => {
+          const playerId = id as PlayerId;
+          if (!inSquad.has(playerId) || starterIds.has(playerId)) {
+            return [id, player];
+          }
+          const attributes = Object.fromEntries(
+            Object.entries(player!.attributes).map(([key, value]) =>
+              typeof value === 'number' ? [key, Math.max(0, value - drop)] : [key, value],
+            ),
+          );
+          return [id, { ...player!, attributes }];
+        }),
+      ) as WorldState['players'],
+    });
+
+    // Only ever weakened, never strengthened: a stronger reserve would break
+    // into the XV and change the starters, which is a different experiment.
+    const meanPoints = (state: WorldState) => {
+      let total = 0;
+      for (let seed = 0; seed < 250; seed++) {
+        total += simulateMatch(fixture, state, createRng(seed)).phaseScores.at(-1)!.homeScore;
+      }
+      return total / 250;
+    };
+
+    expect(meanPoints(withWeakerReserves(30))).toBeLessThan(meanPoints(world));
+  });
+
+  it('sends on like-for-like cover where the bench has any', () => {
+    let samePosition = 0;
+    let total = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      for (const event of simulate(seed).events) {
+        if (event.type !== 'substitution') {
+          continue;
+        }
+        total++;
+        if (
+          world.players[event.playerOffId]!.position ===
+          world.players[event.playerOnId]!.position
+        ) {
+          samePosition++;
+        }
+      }
+    }
+    // Never all of them: a 5-3 bench carries no number 8, wing or fullback
+    // cover, so those shirts always fall back to the same unit.
+    expect(samePosition / total).toBeGreaterThan(0.45);
+  });
+
+  it('never writes Energy back to a player or leaks it onto the result', () => {
+    const result = simulate(5);
+    expect(result).not.toHaveProperty('energy');
+    for (const player of Object.values(world.players)) {
+      expect(player).not.toHaveProperty('energy');
+    }
+  });
+});
+
 // The canary the code style guide asks for (§9): statistical sanity over many
 // simulations, so a tuning change that makes rugby scores implausible fails
 // loudly rather than quietly skewing a whole season.
-describe('simulateMatch statistical sanity over 1,000 matches', () => {
-  const results = Array.from({ length: 1000 }, (_, seed) => simulate(seed));
+//
+// Bands are drawn round published top-flight European club rugby (URC,
+// Premiership, Top 14) and are deliberately tight - roughly ±15% of the real
+// figure rather than the "somewhere between 12 and 40 points" they started as.
+// Wiring tactics into the engine moved every one of these numbers, and bands
+// wide enough to survive that are bands that would not have caught it.
+//
+// Run over every fixture *and its mirror image*, because home advantage is
+// only measurable against the same pairs with the venues swapped. The stub
+// world has Leinster away in two of its three fixtures, so measuring home win
+// rate on the authored list alone measures Leinster, not home advantage.
+describe('simulateMatch statistical sanity', () => {
+  const authored = Object.values(world.fixtures) as Fixture[];
+  const bothWays: Fixture[] = [
+    ...authored,
+    ...authored.map((f) => ({
+      ...f,
+      id: `${f.id}-mirrored` as Fixture['id'],
+      homeClubId: f.awayClubId,
+      awayClubId: f.homeClubId,
+    })),
+  ];
+
+  const results = Array.from({ length: 3000 }, (_, seed) =>
+    simulateMatch(bothWays[seed % bothWays.length] as Fixture, world, createRng(seed)),
+  );
   const finals = results.map((r) => r.phaseScores.at(-1)!);
   const allScores = finals.flatMap((f) => [f.homeScore, f.awayScore]);
+  const sides = results.flatMap((r) => [r.home, r.away]);
   const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+  const share = (values: unknown[], matching: (v: never) => boolean) =>
+    values.filter(matching as (v: unknown) => boolean).length / values.length;
 
-  it('produces plausible average scores', () => {
-    const average = mean(allScores);
-    expect(average).toBeGreaterThan(12);
-    expect(average).toBeLessThan(40);
+  it('scores about 26 points a side', () => {
+    expect(mean(allScores)).toBeGreaterThan(23);
+    expect(mean(allScores)).toBeLessThan(29);
   });
 
-  it('produces plausible try counts', () => {
-    const tries = mean(results.flatMap((r) => [r.home.tries, r.away.tries]));
-    expect(tries).toBeGreaterThan(1.5);
-    expect(tries).toBeLessThan(6);
+  it('scores about 3.2 tries a side', () => {
+    const tries = mean(sides.map((s) => s.tries));
+    expect(tries).toBeGreaterThan(2.8);
+    expect(tries).toBeLessThan(3.7);
+  });
+
+  it('converts about 72% of tries, as top-flight kickers do', () => {
+    const rate = mean(sides.map((s) => s.conversions)) / mean(sides.map((s) => s.tries));
+    expect(rate).toBeGreaterThan(0.66);
+    expect(rate).toBeLessThan(0.78);
+  });
+
+  it('kicks about 1.8 penalty goals a side', () => {
+    const penalties = mean(sides.map((s) => s.penaltyGoals));
+    expect(penalties).toBeGreaterThan(1.4);
+    expect(penalties).toBeLessThan(2.3);
   });
 
   it('almost never produces a scoreless or absurd blowout scoreline', () => {
-    const shutouts = allScores.filter((score) => score === 0).length / allScores.length;
-    const absurd = allScores.filter((score) => score > 80).length / allScores.length;
-
-    expect(shutouts).toBeLessThan(0.05);
-    expect(absurd).toBeLessThan(0.01);
+    expect(share(allScores, (score: number) => score === 0)).toBeLessThan(0.02);
+    expect(share(allScores, (score: number) => score > 80)).toBeLessThan(0.005);
   });
 
   it('gives home advantage a real but non-decisive edge', () => {
-    const homeWins = finals.filter((f) => f.homeScore > f.awayScore).length / finals.length;
-    expect(homeWins).toBeGreaterThan(0.5);
-    expect(homeWins).toBeLessThan(0.8);
+    const homeWins = share(finals, (f: (typeof finals)[number]) => f.homeScore > f.awayScore);
+    expect(homeWins).toBeGreaterThan(0.54);
+    expect(homeWins).toBeLessThan(0.62);
+  });
+
+  it('is worth about four points to play at home', () => {
+    const margin = mean(finals.map((f) => f.homeScore - f.awayScore));
+    expect(margin).toBeGreaterThan(2);
+    expect(margin).toBeLessThan(7);
   });
 
   it('keeps draws rare, as they are in rugby', () => {
-    const draws = finals.filter((f) => f.homeScore === f.awayScore).length / finals.length;
-    expect(draws).toBeLessThan(0.08);
-  });
-
-  it('keeps cards uncommon', () => {
-    const cards = mean(
-      results.map(
-        (r) => r.home.yellowCards + r.home.redCards + r.away.yellowCards + r.away.redCards,
-      ),
+    expect(share(finals, (f: (typeof finals)[number]) => f.homeScore === f.awayScore)).toBeLessThan(
+      0.05,
     );
-    expect(cards).toBeGreaterThan(0);
-    expect(cards).toBeLessThan(3);
   });
 
-  it('injures players at a low rate', () => {
+  it('shows about one yellow card a match and a red once in fifteen', () => {
+    expect(mean(sides.map((s) => s.yellowCards)) * 2).toBeGreaterThan(0.7);
+    expect(mean(sides.map((s) => s.yellowCards)) * 2).toBeLessThan(1.6);
+    expect(mean(sides.map((s) => s.redCards)) * 2).toBeLessThan(0.15);
+  });
+
+  it('injures about one player a match', () => {
     const injuries = mean(results.map((r) => r.injuriesGenerated.length));
-    expect(injuries).toBeGreaterThan(0);
-    expect(injuries).toBeLessThan(3);
+    expect(injuries).toBeGreaterThan(0.7);
+    expect(injuries).toBeLessThan(1.6);
+  });
+
+  it('plays roughly a dozen scrums and two dozen lineouts', () => {
+    expect(mean(sides.map((s) => s.scrumsTotal)) * 2).toBeGreaterThan(9);
+    expect(mean(sides.map((s) => s.scrumsTotal)) * 2).toBeLessThan(16);
+    expect(mean(sides.map((s) => s.lineoutsTotal)) * 2).toBeGreaterThan(20);
+    expect(mean(sides.map((s) => s.lineoutsTotal)) * 2).toBeLessThan(32);
+  });
+
+  it('empties most of the bench, so naming a 23 means something', () => {
+    const subsPerSide =
+      mean(results.map((r) => r.events.filter((e) => e.type === 'substitution').length)) / 2;
+    expect(subsPerSide).toBeGreaterThan(3);
+    expect(subsPerSide).toBeLessThanOrEqual(8);
   });
 });

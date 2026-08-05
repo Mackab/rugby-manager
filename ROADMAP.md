@@ -146,9 +146,8 @@ real saves existed, so correctness was prioritised over migration convenience.
       2025/26 season with two international windows.
 
 ### Deliberately deferred
-- **Tactics are modelled but not wired into match outcomes.** The matrix
-  constants exist in `config.ts`; `simulateMatch` does not consume them yet.
-  This is the next piece of match-engine work.
+- ~~**Tactics are modelled but not wired into match outcomes.**~~ **Done** —
+  see the tactics entry at the bottom of this file.
 - `ScoutAssignment` and scouting behaviour — needs the season clock.
 - Competition tiebreakers and playoff formats — not modelled speculatively
   before anything consumes them.
@@ -194,13 +193,61 @@ replacement. Save version 4.
 - Staff accept any offer that was legal to make. They have no derived rating to
   price against until the hiring screen exists.
 
+## Tactics and the match engine — design brief v2 (2026-08-05)
+Done. Closes the "modelled but not wired" entry above. Save version 5. The match
+stays a result, a box score and an ordered event log — nothing here makes it
+live or interactive.
+
+- [x] **`TacticSet` is an input to `simulateMatch`**, via `MatchOptions`. Omit a
+      side's set and `chooseAiTactics` picks for it, so every fixture in the
+      world has two sets without the caller doing anything. The pair is recorded
+      on `MatchResult`, because an AI club's choice is made inside the
+      simulation and is otherwise unrecoverable.
+- [x] **A matchup matrix, not flat bonuses.** Multipliers on probabilities the
+      ratings have already decided, so tactics shift expected outcomes and never
+      determine them. Every row *and* column of the attack-versus-defence table
+      averages 1.00 — the brief's raw values had choke as a dominated defence
+      and wide-and-fast as a net-negative attack — and `assertMatrixBalanced`
+      checks it rather than trusting the table by eye. Reading the opposition
+      right is worth 4-8 points; picking blind is worth nothing.
+- [x] **Every coefficient in one `TACTICS` block** in `config.ts`, including a
+      global `influence` dial that collapses the matrix to no effect at zero,
+      which is what makes the axis testable in isolation.
+- [x] **Gameplan is a variance and discipline multiplier**, through a form draw
+      taken once per side before kickoff. Per-possession jitter was rejected:
+      sixty independent draws average out and barely move the spread of final
+      scores, which is the only thing the axis is for.
+- [x] **Energy bites.** Condition now drags discipline and the goal kicker as
+      well as the three team ratings, the drain is steep enough to matter, and
+      the bench empties from around the hour so a 23 is a 23. Low fitness scales
+      the drain and the injury risk on a slope rather than a threshold.
+- [x] **`applyMatchResult`** writes fitness loss and injuries back to the world,
+      physio quality applied as the lay-off lands.
+- [x] **AI clubs choose sensibly**, from where their advantages lie against this
+      particular opponent, weighted so a season covers the matrix.
+- [x] Recalibrated to ~26 points and 3.2 tries a side, 57% home wins; the
+      sanity suite runs mirrored fixtures and bands within ~15% of real
+      top-flight figures.
+
+### Deliberately deferred
+- **Set pieces still don't drive scoring.** A `set-pieces` attack raises the
+  number of scrums and lineouts in the box score, but winning them feeds
+  nothing. Making the set piece a source of possession is a match-engine
+  rewrite, not a tuning change.
+- **No tactical counter-reading by the AI.** A club picks from the mismatch,
+  never from what the opposition tends to play. Modelling a tendency needs
+  match history the day loop doesn't produce yet.
+- **Captaincy is still only reduced energy drain**, per the brief's out-of-scope
+  list.
+
 ## Phase 4 — Season Loop
 - [ ] The day-by-day advance loop and its halt conditions (own match day,
       contract responses, scout reports, injuries, international windows
       opening/closing, contracts entering their final months, season end)
 - [ ] Fixture scheduling across competitions
 - [ ] Standings/tables
-- [ ] Applying match results: fitness, injuries, table movement
+- [x] ~~Applying match results: fitness, injuries~~ — `applyMatchResult` is
+      written and tested; table movement still to do, and nothing calls it yet
 - [ ] Season-end processing and the final negotiation window
 
 ## Phase 5 — UI/UX

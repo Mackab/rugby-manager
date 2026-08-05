@@ -393,7 +393,15 @@ export function resolveDueOffers(
     }
 
     const isStaff = subject.subjectType === 'staff';
-    const acceptable = live.filter((offer) => isStaff || meetsDemand(world, offer));
+    // Weighed against every live offer, not just the ones he has got round to,
+    // so a better bid that lands first does not lose to a worse one that comes
+    // due first. But an offer he cannot answer inside its own deadline is not
+    // on the table at all, however good the money - a club that demands an
+    // answer faster than he gives one has already lost him, and it must not
+    // win here just because a rival's decision date happened to arrive first.
+    const acceptable = live.filter(
+      (offer) => decidesInTime(offer) && (isStaff || meetsDemand(world, offer)),
+    );
 
     if (acceptable.length === 0) {
       for (const offer of decided) {

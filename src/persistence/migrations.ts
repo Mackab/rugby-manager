@@ -94,6 +94,24 @@ export const migrations: Record<number, Migration> = {
       world: { ...world, negotiationOffers: migratedOffers },
     };
   },
+
+  // v4 -> v5: a MatchResult now records the tactics each side played.
+  //
+  // A v4 result cannot say what was set, because tactics reached the simulator
+  // through nothing at all - the matrix existed in config and was never read.
+  // Rather than invent a plausible-looking set, stored results are dropped.
+  // They are a match report and nothing reads them back into the world, so
+  // losing them costs a career its history and none of its state; fabricating
+  // four tactical choices per match would put authored-looking data in a save
+  // that nobody ever chose.
+  4: (save) => {
+    const world = (save.world ?? {}) as Record<string, unknown>;
+    return {
+      ...save,
+      saveVersion: 5,
+      world: { ...world, matchResults: {} },
+    };
+  },
 };
 
 /**

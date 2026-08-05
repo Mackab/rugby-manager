@@ -1,4 +1,11 @@
 export { simulateMatch, type MatchOptions } from './simulateMatch';
+export { applyMatchResult, MatchResultError } from './applyMatchResult';
+export { chooseAiTactics } from './aiTactics';
+export {
+  tacticalMultipliers,
+  assertMatrixBalanced,
+  type TacticalMultipliers,
+} from './tactics';
 export {
   selectMatchdaySquad,
   STARTING_POSITIONS,

@@ -24,7 +24,7 @@ import {
 } from '../../src/engine/market';
 import { calculateOverall } from '../../src/engine/people';
 import { createRng } from '../../src/engine/rng';
-import { addGameDays } from '../../src/engine/season/calendar';
+import { addGameDays, daysBetweenGameDates, isOnOrAfter } from '../../src/engine/season/calendar';
 import { assertWorldIntegrity } from '../../src/engine/worldIntegrity';
 import type {
   Club,
@@ -747,6 +747,63 @@ describe('the deadline is a real term', () => {
 
     const offers = resolveDueOffers(withOffer, impatient.responseDueDate, createRng(1));
     expect(offers[impatient.id]!.status).toBe('expired');
+  });
+
+  it('cannot be rescued by a rival offer coming due first', () => {
+    // The bug this pins down: the target weighs every live offer at once, so
+    // a rival's decision date pulls him into a decision early - and an
+    // impatient offer that must always lapse could be *accepted* in that
+    // window, however good the money. A deadline shorter than his thinking
+    // time has to mean he never answers, not "he never answers unless someone
+    // else asks him first".
+    const w = enriched(withContractEnd(world(), target, NEXT_SEASON), 'leinster');
+    const ask = askingWageFrom(w, target, clubOf(w, 'leinster'), LATE);
+
+    const terms = (responseDeadlineDays: number, wageMultiple: number) => ({
+      wagePerWeek: Math.round(ask * wageMultiple),
+      lengthSeasons: 3,
+      startDate: NEXT_SEASON,
+      responseDeadlineDays,
+    });
+
+    // Modest money, but the club waits, so this is the one he answers first.
+    const patient = makeOffer(
+      'offer-patient' as NegotiationOfferId,
+      clubOf(w, 'munster'),
+      { subjectType: 'player', playerId: target.id },
+      terms(MARKET.baseResponseDays + 30, 1.5),
+      w,
+      LATE,
+    );
+
+    // Enormous money, tabled a few days later, demanding an answer a day
+    // sooner than he gives one. Its deadline has NOT passed when the patient
+    // offer comes due - that gap is the window the bug lived in, and it is
+    // why offering later rather than earlier is what exposes it.
+    const thinkingDays = daysBetweenGameDates(w.seasons, LATE, patient.decisionDate);
+    const impatient = makeOffer(
+      'offer-impatient' as NegotiationOfferId,
+      clubOf(w, 'leinster'),
+      { subjectType: 'player', playerId: target.id },
+      terms(thinkingDays - 1, 10),
+      w,
+      addGameDays(w.seasons, LATE, 3),
+    );
+
+    const withOffers: WorldState = {
+      ...w,
+      negotiationOffers: { [impatient.id]: impatient, [patient.id]: patient },
+    };
+
+    // The window really is open: the impatient offer is still live, and still
+    // cannot be answered in time. If either stops holding the test is no
+    // longer exercising anything.
+    expect(isOnOrAfter(impatient.responseDueDate, patient.decisionDate)).toBe(true);
+    expect(isOnOrAfter(impatient.responseDueDate, impatient.decisionDate)).toBe(false);
+
+    const offers = resolveDueOffers(withOffers, patient.decisionDate, createRng(1));
+    expect(offers[impatient.id]?.status).not.toBe('accepted');
+    expect(offers[patient.id]!.status).toBe('accepted');
   });
 
   it('still answers when the club waits', () => {

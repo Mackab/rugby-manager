@@ -2,7 +2,13 @@
 // balancing is one-file work (code style guide §7). First-pass values;
 // expect these to be rebalanced as the engine fills out.
 
-import type { AttackTactic, BreakdownTactic, DefenceTactic, Position } from './types';
+import type {
+  AttackTactic,
+  BreakdownTactic,
+  DefenceTactic,
+  GameplanTactic,
+  Position,
+} from './types';
 
 /**
  * Fitness: the persistent condition, 0-100 on the player. Drops after each
@@ -28,21 +34,35 @@ export const FITNESS = {
  */
 export const ENERGY = {
   startingEnergy: 100,
-  /** Energy spent over a full match by a player of average stamina. */
-  fullMatchDrain: 55,
+  /**
+   * Energy spent over a full match by a player of average stamina. Set so a
+   * man who lasts the eighty finishes around 30 rather than the mid-forties:
+   * below that the drain never bites hard enough for the bench to be worth
+   * naming, which is the whole point of a 23.
+   */
+  fullMatchDrain: 85,
   /** Share of the drain that stamina can offset at 99 versus 0. */
   staminaOffset: 0.4,
   /** The captain's reduced drain, as a multiplier. */
   captainDrainMultiplier: 0.85,
   /** Most of a player's attributes that empty energy can strip away. */
   maxAttributePenalty: 0.3,
-  /** Below this fitness, energy drains faster. */
-  lowFitnessDrainMultiplier: 1.3,
+  /**
+   * Drain multiplier for a player on the floor of the fitness scale, tapering
+   * linearly to 1 at full fitness.
+   *
+   * Graded rather than a threshold on purpose. A step would mean a man at 36
+   * fitness lasts exactly as long as one at 99 and then falls off a cliff at
+   * 35, which is not what "low fitness drains energy faster" describes and
+   * would make conditioning a pass/fail check rather than something worth
+   * managing.
+   */
+  drainMultiplierAtZeroFitness: 1.3,
 } as const;
 
 export const INJURY = {
   /** Base probability of any given player picking up an injury in a match. */
-  baseMatchInjuryProbability: 0.03,
+  baseMatchInjuryProbability: 0.037,
   /** Relative weighting between severities once an injury occurs. */
   severityWeights: {
     knock: 0.45,
@@ -57,8 +77,13 @@ export const INJURY = {
     moderate: [22, 60],
     serious: [61, 180],
   },
-  /** Injury risk multiplier once fitness is below the threshold. */
-  lowFitnessRiskMultiplier: 1.8,
+  /**
+   * Injury risk for a player on the floor of the fitness scale, tapering
+   * linearly to 1 at full fitness. Graded for the same reason the energy drain
+   * is - see `ENERGY.drainMultiplierAtZeroFitness`. This is the term that makes
+   * rotating a squad worth doing rather than optional.
+   */
+  riskMultiplierAtZeroFitness: 1.8,
   /** Best share of recovery time a top physiotherapist can cut. */
   maxPhysioRecoveryReduction: 0.3,
 } as const;
@@ -76,8 +101,13 @@ export const MATCH = {
   /** Possessions each side gets in a notional even match. */
   possessionsPerTeam: 30,
   matchMinutes: 80,
-  /** Rating points added to the home side, standing for crowd and travel. */
-  homeAdvantage: 3,
+  /**
+   * Rating points added to the home side, standing for crowd and travel. Sized
+   * against the observed home win rate rather than by feel - it has to be big
+   * enough to survive the per-match form draw, which pulls every result
+   * towards a coin flip.
+   */
+  homeAdvantage: 9,
   /**
    * How strongly a rating advantage swings an outcome probability. At 0.6, a
    * 20-point rating edge multiplies the base chance by ~1.12.
@@ -87,15 +117,16 @@ export const MATCH = {
   possessionShareInfluence: 0.35,
 
   // Per-possession outcome chances for an average side against an average
-  // defence. Tuned so a typical match lands near 3 tries and 25 points a side.
-  baseTryProbability: 0.09,
-  basePenaltyWonProbability: 0.13,
+  // defence. Calibrated against top-flight European club rugby: roughly 3.3
+  // tries, 1.8 penalty goals and 26 points a side.
+  baseTryProbability: 0.104,
+  basePenaltyWonProbability: 0.116,
   /** Of penalties won in range, how often the shot at goal is taken. */
   penaltyKickAtGoalProbability: 0.6,
   baseDropGoalProbability: 0.008,
 
   // Place-kicking success for an average (50/99) kicker.
-  conversionBaseProbability: 0.65,
+  conversionBaseProbability: 0.61,
   penaltyGoalBaseProbability: 0.7,
   dropGoalBaseProbability: 0.7,
   /**
@@ -104,7 +135,7 @@ export const MATCH = {
    */
   kickingSkillInfluence: 0.003,
 
-  baseCardProbabilityPerPossession: 0.026,
+  baseCardProbabilityPerPossession: 0.023,
   /** Share of cards that are straight reds rather than yellows. */
   redCardShare: 0.05,
   /** Minutes a yellow-carded player spends in the sin bin. */
@@ -116,6 +147,17 @@ export const MATCH = {
   disciplineInfluence: 1.5,
   /** How strongly a tactical-kicking edge pulls territory away from possession. */
   territoryKickingInfluence: 0.25,
+
+  /**
+   * Set pieces a side is involved in, as inclusive ranges. These only feed the
+   * box score - set pieces do not drive scoring in this model - but they are
+   * pitched at the real thing: about a dozen scrums and two dozen lineouts
+   * across a match.
+   */
+  minScrumsPerSide: 3,
+  maxScrumsPerSide: 9,
+  minLineoutsPerSide: 9,
+  maxLineoutsPerSide: 16,
 } as const;
 
 /**
@@ -143,44 +185,212 @@ export const PLAYER_MATCH_RATING = {
 // Tactics
 // ---------------------------------------------------------------------------
 
+interface TacticCost {
+  cardRisk: number;
+  penaltyConceded: number;
+  defenceDrag: number;
+}
+
+interface GameplanEffect {
+  formSpread: number;
+  cardRisk: number;
+  penaltyConceded: number;
+  scoring: number;
+}
+
+interface AttackShape {
+  territory: number;
+  setPieceVolume: number;
+  penaltyWon: number;
+}
+
+interface TacticsConfig {
+  influence: number;
+  minSwing: number;
+  maxSwing: number;
+  attackVsDefence: Record<AttackTactic, Record<DefenceTactic, number>>;
+  breakdownVsAttack: Record<BreakdownTactic, Record<AttackTactic, number>>;
+  breakdownCost: Record<BreakdownTactic, TacticCost>;
+  gameplan: Record<GameplanTactic, GameplanEffect>;
+  baseFormSpread: number;
+  attackShape: Record<AttackTactic, AttackShape>;
+  ai: {
+    profileWeight: number;
+    decisiveRatingGap: number;
+    underdogAggressionWeight: number;
+    favouriteCautionWeight: number;
+  };
+}
+
 /**
- * The matchup matrix (design brief v2). Every option beats something and loses
- * to something - these are multipliers on the attacking side's scoring chance,
- * not flat bonuses, so no choice is universally best.
+ * Every tactical coefficient in the game, in one block so the matrix can be
+ * balanced in one place (code style guide §7).
  *
- * Derived from rugby logic rather than a dataset: opening values to balance,
- * not truth. The pairing worth getting right is wide-and-fast against blitz,
- * since stopping overlaps is exactly what blitz defence was invented for.
+ * The matchup matrix (design brief v2): every option beats something and loses
+ * to something. These are multipliers on a side's scoring chance, never flat
+ * bonuses, so no choice is universally best. Derived from rugby logic rather
+ * than a dataset - opening values to balance, not truth.
+ *
+ * The types above are explicit rather than inferred from `as const` on purpose:
+ * they make a missing tactic a compile error instead of an `undefined` lookup
+ * that silently reads as "no effect".
  */
-export const ATTACK_VS_DEFENCE: Record<AttackTactic, Record<DefenceTactic, number>> = {
-  kicking: { blitz: 1.15, drift: 0.88, choke: 1.12 },
-  'set-pieces': { blitz: 0.87, drift: 1.1, choke: 1.15 },
-  'pick-and-go': { blitz: 1.12, drift: 1.12, choke: 0.85 },
-  'wide-and-fast': { blitz: 0.82, drift: 0.9, choke: 1.18 },
-};
+export const TACTICS: TacticsConfig = {
+  /**
+   * Global dial on how much the whole matrix matters. 0 collapses every lookup
+   * to 1.0 and disables tactics entirely; 1 uses the tables as written; above 1
+   * exaggerates them. Balancing starts here, before individual cells.
+   */
+  influence: 1,
 
-/** Breakdown choice against the opposition's attack, same multiplier scale. */
-export const BREAKDOWN_VS_ATTACK: Record<BreakdownTactic, Record<AttackTactic, number>> = {
-  jackal: { kicking: 1.0, 'set-pieces': 0.88, 'pick-and-go': 0.86, 'wide-and-fast': 1.05 },
-  'counter-ruck': { kicking: 1.0, 'set-pieces': 1.02, 'pick-and-go': 0.87, 'wide-and-fast': 1.08 },
-  conservative: { kicking: 1.02, 'set-pieces': 1.05, 'pick-and-go': 1.08, 'wide-and-fast': 0.88 },
-};
+  /** Clamp on the compounded product of every tactical multiplier. */
+  minSwing: 0.6,
+  maxSwing: 1.6,
 
-/** What each breakdown choice costs the side that picks it. */
-export const BREAKDOWN_COST: Record<BreakdownTactic, { cardRisk: number; defenceDrag: number }> = {
-  jackal: { cardRisk: 1.35, defenceDrag: 1.0 },
-  'counter-ruck': { cardRisk: 1.1, defenceDrag: 0.94 },
-  conservative: { cardRisk: 0.9, defenceDrag: 1.0 },
+  /**
+   * ATTACK vs DEFENCE, indexed [myAttack][theirDefence]: a multiplier on the
+   * attacking side's try chance.
+   *
+   * Every row *and* every column averages 1.00, so neither an attack nor a
+   * defence choice is a net win against a uniformly random opponent - the only
+   * way to gain is to read what the opposition is doing. `assertMatrixBalanced`
+   * in /match/tactics.ts checks it, the same way `assertWeightsNormalised`
+   * guards POSITION_ATTRIBUTE_WEIGHTS below.
+   *
+   * The pairing worth getting right is wide-and-fast against blitz, since
+   * stopping overlaps is exactly what blitz defence was invented for.
+   */
+  attackVsDefence: {
+    //                blitz        drift        choke          row mean
+    kicking: { blitz: 1.1, drift: 0.84, choke: 1.06 }, //        1.000
+    'set-pieces': { blitz: 0.89, drift: 1.08, choke: 1.03 }, //  1.000
+    'pick-and-go': { blitz: 1.12, drift: 1.11, choke: 0.76 }, // 0.997
+    'wide-and-fast': { blitz: 0.88, drift: 0.95, choke: 1.16 }, //0.997
+    // col mean        0.998       0.995        1.003
+  },
+
+  /**
+   * BREAKDOWN vs the opposition's ATTACK, indexed [myBreakdown][theirAttack]:
+   * a multiplier on *their* scoring chance, so below 1.0 means I suppress them.
+   *
+   * Rows deliberately do not average 1.00. A breakdown that suppresses more
+   * pays for it in `breakdownCost` below: jackal buys the best ball-slowing in
+   * the game and pays in penalties and cards, while conservative is the cheap,
+   * permissive option that concedes quick ruck ball.
+   */
+  breakdownVsAttack: {
+    //              kicking  set-pieces  pick-and-go  wide-and-fast   row mean
+    jackal: {
+      kicking: 1.01,
+      'set-pieces': 0.89,
+      'pick-and-go': 0.9,
+      'wide-and-fast': 1.06,
+    }, //                                                             0.965
+    'counter-ruck': {
+      kicking: 0.99,
+      'set-pieces': 1.01,
+      'pick-and-go': 0.89,
+      'wide-and-fast': 1.07,
+    }, //                                                             0.990
+    conservative: {
+      kicking: 1.01,
+      'set-pieces': 1.06,
+      'pick-and-go': 1.15,
+      'wide-and-fast': 0.89,
+    }, //                                                             1.028
+  },
+
+  /**
+   * What each breakdown choice costs the side that picks it. `defenceDrag`
+   * multiplies my own defence rating: counter-rucking commits forwards to the
+   * ruck, and they are not in the defensive line while they are there.
+   */
+  breakdownCost: {
+    jackal: { cardRisk: 1.35, penaltyConceded: 1.2, defenceDrag: 1.0 },
+    'counter-ruck': { cardRisk: 1.1, penaltyConceded: 1.05, defenceDrag: 0.94 },
+    conservative: { cardRisk: 0.9, penaltyConceded: 0.95, defenceDrag: 1.0 },
+  },
+
+  /**
+   * GAMEPLAN is a variance and discipline multiplier rather than a counter
+   * (design brief v2). `formSpread` scales the per-match form draw;
+   * `scoring` applies to *both* sides, because defensive rugby drags the whole
+   * scoreline down rather than just the opposition's half of it.
+   */
+  gameplan: {
+    // The formSpread values are spread wide on purpose. They pass through the
+    // rating scale and then through `ratingInfluence` before they reach a
+    // scoreline, so a timid 1.3-vs-0.75 contrast arrives as a couple of points
+    // of standard deviation and the axis may as well not exist. The three
+    // still average ~1, so which gameplan a side sets moves the shape of the
+    // result without moving the league's scoring.
+    aggressive: { formSpread: 1.6, cardRisk: 1.4, penaltyConceded: 1.15, scoring: 1.06 },
+    passive: { formSpread: 1.0, cardRisk: 1.0, penaltyConceded: 1.0, scoring: 1.0 },
+    defensive: { formSpread: 0.5, cardRisk: 0.85, penaltyConceded: 0.9, scoring: 0.92 },
+  },
+
+  /**
+   * Standard deviation of each side's per-match form multiplier at a formSpread
+   * of 1.0. Drawn ONCE per side per match, deliberately not per possession:
+   * sixty independent per-possession jitters would average out and barely widen
+   * the spread of final scores, which is the entire point of the gameplan axis.
+   */
+  baseFormSpread: 0.06,
+
+  /**
+   * How each attack tactic bends the box score beyond raw scoring chance.
+   * `territory` is in percentage points pulled towards the side that picks it.
+   * Without this the four attack options would be indistinguishable to anyone
+   * reading the match report, which is all the manager ever sees.
+   */
+  attackShape: {
+    kicking: { territory: 6, setPieceVolume: 0.95, penaltyWon: 1.0 },
+    'set-pieces': { territory: 2, setPieceVolume: 1.25, penaltyWon: 1.1 },
+    'pick-and-go': { territory: -2, setPieceVolume: 1.05, penaltyWon: 1.08 },
+    'wide-and-fast': { territory: -4, setPieceVolume: 0.9, penaltyWon: 0.95 },
+  },
+
+  /** AI clubs picking their own tactics, following the MARKET.ai pattern. */
+  ai: {
+    /**
+     * How strongly a squad's profile steers its pick, as the exponent on a
+     * leaning of 1. At 1.0 the most lopsided fixture imaginable makes the
+     * favoured option about seven times likelier than the least favoured,
+     * which is a pronounced lean rather than a foregone conclusion. 0 is
+     * uniform random.
+     */
+    profileWeight: 1.0,
+    /** Overall-rating gap at which a side reads itself underdog or favourite. */
+    decisiveRatingGap: 4,
+    /**
+     * Weight uplift on the gameplan each situation favours. An underdog wants
+     * variance and reaches for aggressive; a clear favourite wants the spread
+     * narrowed and sits on defensive.
+     */
+    underdogAggressionWeight: 2.0,
+    favouriteCautionWeight: 1.6,
+  },
 };
 
 /**
- * Gameplan is a variance and discipline multiplier rather than a counter.
- * `scoring` applies to both sides - defensive rugby lowers the whole scoreline.
+ * Replacements. The manager never makes these live - the brief rules out
+ * in-match intervention, not substitutions themselves - so the sim runs the
+ * bench the way a coach would: forwards start coming off around the hour, and
+ * the tiredest man goes first.
  */
-export const GAMEPLAN_EFFECTS = {
-  aggressive: { variance: 1.3, cardRisk: 1.4, scoring: 1.06 },
-  passive: { variance: 1.0, cardRisk: 1.0, scoring: 1.0 },
-  defensive: { variance: 0.75, cardRisk: 0.85, scoring: 0.92 },
+export const SUBSTITUTION = {
+  /** Before this minute, only injuries empty a shirt. */
+  windowOpensMinute: 48,
+  /** Energy below which a player is a candidate to come off. */
+  energyThreshold: 55,
+  /** Replacements a side will make for fatigue, on top of injury cover. */
+  maxPerSide: 8,
+  /**
+   * Chance per possession that an eligible tired player is actually swapped.
+   * Pitched so a side with a full bench empties most of it by full time, which
+   * is what modern teams do.
+   */
+  chancePerPossession: 0.3,
 } as const;
 
 // ---------------------------------------------------------------------------

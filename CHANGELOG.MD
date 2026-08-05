@@ -4,6 +4,121 @@ All notable changes to this project, most recent first.
 
 ## [Unreleased]
 
+## 2026-08-05 — Tactics wired into the match engine
+The matchup matrix has existed in `config.ts` since the v2 rework and was
+imported by nothing. This connects it, gives Energy somewhere to land, and adds
+the write-back that turns a match into something that happened. The match is
+still a result, a box score and an ordered event log — nothing here makes it
+live or interactive. Save version 5.
+
+### Added
+- **`TacticSet` reaches the simulator.** `MatchOptions` gains `homeTactics` and
+  `awayTactics`; omit either and `chooseAiTactics` picks for that club, so an
+  AI-versus-AI fixture needs nothing from the caller. `MatchResult` records what
+  both sides played — an AI club's choice is made inside the simulation and
+  would otherwise be unrecoverable.
+- **The matrix, in one `TACTICS` block** (`/src/engine/config.ts`), replacing
+  four scattered constants. Every coefficient in the game is now in one place:
+  the two matrices, what each breakdown choice costs, the gameplan effects, the
+  attack shapes that bend the box score, the AI's weighting, a global
+  `influence` dial that collapses the whole thing to 1.0 at zero, and a clamp on
+  the compounded swing.
+- **`tacticalMultipliers`** (`/src/engine/match/tactics.ts`) combines the axes
+  multiplicatively, so reading the opposition right compounds instead of
+  averaging out. `assertMatrixBalanced` proves every row *and* column of the
+  attack-versus-defence table averages 1.00, mirroring `assertWeightsNormalised`
+  for the overall-rating weights.
+- **`chooseAiTactics`** (`/src/engine/match/aiTactics.ts`) picks from where a
+  club's advantages lie against this particular opponent — no peeking at their
+  choice, since both sides commit before kickoff. Weighted, not deterministic,
+  so a season covers the matrix rather than four cells of it.
+- **`applyMatchResult`** (`/src/engine/match/applyMatchResult.ts`) spends the
+  fitness the match reported and puts the injured in the treatment room with a
+  duration, physio quality applied as the lay-off lands. Pure, immutable,
+  called by nothing yet — the day loop is Phase 4.
+- **Automatic substitutions.** From around the hour the tiredest man comes off.
+  The brief rules out intervening in a live match, not substitutions themselves,
+  and without them the bench was reserve cover for injuries only — a matchday 23
+  was really a 15 and Energy had nowhere to bite.
+- `randomNormal` (Box–Muller) in `/src/engine/rng`. Everything else there
+  samples uniformly, which is right for "did this happen" and wrong for "how
+  well is this side playing today".
+
+### Changed
+- **Gameplan is variance, not an edge.** Each side draws a form multiplier once
+  before kickoff, with a spread its gameplan sets. Drawn per *match*, not per
+  possession: sixty independent jitters average out and would leave the spread
+  of final scores almost untouched, which is the one thing the axis exists to
+  move. Aggressive also concedes ~60% more yellow cards than defensive.
+- **Energy reaches more of the match.** Condition now drags `discipline` (a
+  tired side gives away what it was holding on to at half time) and the goal
+  kicker individually (a fly-half kicking in the 78th is not the one who
+  started). `fullMatchDrain` 55 → 85, so eighty minutes actually costs
+  something.
+- **Low fitness is a slope, not a cliff.** Both the energy drain and the injury
+  risk scaled off a threshold at fitness 35, which meant a player at 36 lasted
+  exactly as long as one at 99 and then fell off a ledge. Both now taper
+  linearly from full fitness, which is what the brief describes and what makes
+  conditioning worth managing rather than a pass/fail check. This also connects
+  `INJURY.riskMultiplierAtZeroFitness` (formerly `lowFitnessRiskMultiplier`),
+  which existed in config and was referenced nowhere.
+- **Recalibrated against top-flight European club rugby.** Over 3,000
+  simulations across every fixture and its mirror image: **26.6 points and 3.23
+  tries a side, 71.7% conversions, 1.79 penalty goals, 1.07 yellows and 0.08
+  reds a match, 1.16 injuries, 6.1 replacements a side, 57.5% home wins, 1.8%
+  draws**, home advantage worth 3.8 points. The statistical-sanity suite now
+  runs mirrored fixtures — the stub world has Leinster away in two of its three,
+  so the old single-fixture measure was reading Leinster, not home advantage —
+  and its bands are ±15% of the real figures rather than "somewhere between 12
+  and 40 points".
+- Scrum and lineout counts moved out of `simulateMatch` into `MATCH` and
+  repitched at the real thing: about a dozen scrums and two dozen lineouts.
+- Injury cover and fatigue replacements share one `bringOnReplacement`, which
+  takes cover from the same unit where the bench has any. Previously an injury
+  brought on whoever was first on the bench, so a prop could be replaced by a
+  scrum-half.
+
+### Fixed
+Found by code review of this change, all of it silent — nothing crashed, and
+every one of these left a perfectly valid world behind.
+
+- **An impatient offer could be accepted.** `resolveDueOffers` weighed every
+  live offer when the target made his mind up, including ones whose deadline
+  was shorter than his thinking time. Those must always lapse unanswered — it
+  is the whole point of the deadline being a term the club sets — but a rival's
+  decision date landing first pulled him into a decision while the doomed offer
+  was still on the table, and the biggest number won. Reachable with default AI
+  parameters (`minDeadlineDays` 10 against a thinking time of up to 14).
+- **A substitution used to be free.** Team ratings were computed once at
+  kickoff and never re-read, so a replacement inherited the quality of the man
+  he came on for and brought fresh legs with him. Naming your eight worst
+  players on the bench was strictly better than naming your eight best. Ratings
+  are now re-read from whoever is on the field, by every mutator that changes
+  it.
+- **AI clubs read the venue as squad shape.** `chooseAiTactics` was handed
+  ratings with home advantage already folded in. It lands on attack, defence
+  and set piece but not on kicking or discipline, so the home side concluded it
+  could not kick and was a runaway favourite — against everyone, everywhere. It
+  picked `kicking` 5.7% of the time at home and 67.7% away. It now reads the XV
+  alone.
+- **`applyMatchResult` was not idempotent and left the fixture untouched.**
+  Applying a match twice spent the fitness twice and landed every injury again;
+  nothing in the repo wrote `fixture.resultId` or `status`, so a day loop had no
+  way to tell a played fixture from an unplayed one. It now marks the fixture
+  and returns the world unchanged on a second application.
+- **Replacements matched unit, not position**, despite the comment promising a
+  prop for a prop. With the bench ordered HK, PR, PR, LO, FL, the reserve hooker
+  covered the first forward off and specialist front-row cover got burned on a
+  second-row shirt.
+- **`TACTICS.influence = 0` did not fully disable tactics.** `formSpread` was
+  the one multiplier that skipped the influence dial, so the gameplan axis
+  stayed live with everything else switched off.
+- `randomNormal`'s doc claimed one underlying draw; it takes two.
+
+### Removed
+- `TeamRatings.fitness`, a mean of the XV's stamina that nothing read.
+  Per-player stamina already drives the drain directly.
+
 ## 2026-08-05 — Recruitment: competing clubs, response deadlines, signings
 The data-model rework earlier today deleted the fee machinery. This completes
 the replacement it left behind: what makes a player hard to sign, rival clubs

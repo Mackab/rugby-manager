@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { clubIdSchema, fixtureIdSchema, matchResultIdSchema, playerIdSchema } from './ids';
 import { injurySeveritySchema } from './player';
+import { tacticSetSchema } from './tactics';
 
 // Ordered event log. v1 only renders aggregates, but the engine emits the
 // full sequence so staged reveal (and future commentary) can be built on
@@ -99,6 +100,12 @@ export const matchResultSchema = z.object({
   home: teamMatchStatsSchema,
   away: teamMatchStatsSchema,
   events: z.array(matchEventSchema),
+  /**
+   * What each side actually set. Recorded because the tactics an AI club chose
+   * are decided inside the simulation and would otherwise be unrecoverable,
+   * and a post-match report that can't say what was played is half a report.
+   */
+  tactics: z.object({ home: tacticSetSchema, away: tacticSetSchema }),
   playerRatings: z.record(playerIdSchema, z.number().min(0).max(10)),
   /** Minutes each player was on the field, for development and fitness. */
   minutesPlayed: z.record(playerIdSchema, z.number().min(0)),

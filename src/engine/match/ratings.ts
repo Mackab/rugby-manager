@@ -23,7 +23,6 @@ export interface TeamRatings {
   /** Kicking out of hand - what actually wins the field-position battle. */
   tacticalKicking: number;
   discipline: number;
-  fitness: number;
 }
 
 /** A full XV fields fifteen; used to scale a short side's ratings. */
@@ -58,7 +57,6 @@ export function calculateTeamRatings(selected: readonly SelectedPlayer[]): TeamR
     goalKicking: 0,
     tacticalKicking: 0,
     discipline: 0,
-    fitness: 0,
   };
   if (selected.length === 0) {
     // A club with nobody available still has to be given a match to lose.
@@ -107,7 +105,6 @@ export function calculateTeamRatings(selected: readonly SelectedPlayer[]): TeamR
     // penalties. A dedicated attribute would be better if discipline ever
     // becomes a thing the manager can coach.
     discipline: mean(all, (p) => p.attributes.intelligence),
-    fitness: mean(all, (p) => p.attributes.stamina),
   };
 }
 
